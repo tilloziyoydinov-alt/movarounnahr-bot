@@ -1,0 +1,9 @@
+{
+  "name": "movarounnahr-bot",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Movarounnahr choyxona: Telegram bot + Mini App (paketlarsiz)",
+  "main": "server.js",
+  "engines": { "node": ">=20" },
+  "scripts": { "start": "node server.js" }
+}
