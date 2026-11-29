@@ -22,6 +22,8 @@ const REMIND_MS = Math.max(20, +env('REMIND_SEC', '60') || 60) * 1000;
 const PORT = +env('PORT', '3000');
 const API = env('TG_API', 'https://api.telegram.org');
 const SECRET = TOKEN ? crypto.createHash('sha256').update('wh:' + TOKEN).digest('hex').slice(0, 40) : '';
+const ADMIN_KEY = TOKEN ? crypto.createHash('sha256').update('admin:' + TOKEN).digest('hex').slice(0, 32) : '';
+const keyOk = (k) => !!ADMIN_KEY && typeof k === 'string' && k.length === ADMIN_KEY.length && crypto.timingSafeEqual(Buffer.from(k), Buffer.from(ADMIN_KEY));
 const BY = Object.fromEntries(MENU.P.map((x) => [x.id, x]));
 const log = (...a) => console.log(new Date().toISOString(), ...a.map((x) => String(x).split(TOKEN || '\u0000').join('***')));
 
@@ -96,6 +98,7 @@ async function remind(o) {
     const m = await safe(tg('sendMessage', { chat_id: chat, text, parse_mode: 'HTML', reply_markup: kbNew(o) }));
     if (m) o.reminders.push({ chat, id: m.message_id });
   }
+  log('remind', o.no, o.n, 'sent', o.reminders.length);
   if (o.n % 4 === 0 && BASE) fetch(BASE + '/health').catch(() => {}); // Render uxlab qolmasin
   if (o.n >= 45) stopRemind(o);
 }
@@ -107,7 +110,9 @@ async function newOrder(user, body) {
   if (name.length < 2 || phone.replace(/\D/g, '').length < 9 || addr.length < 4) throw new Error("Ism, telefon va manzilni to'ldiring");
   const pr = priceOrder(body.items);
   const no = ++orderSeq;
-  const o = { no, chatId: user.id, total: pr.total, status: 'new', adminMsgs: [], reminders: [], n: 0, timer: null };
+  const o = { no, chatId: user.id, total: pr.total, status: 'new', stage: '', by: '', adminMsgs: [], reminders: [], n: 0, timer: null,
+    view: { name, phone, addr, user: user.username || '', time: String(f.time || 'Hozir').slice(0, 30), pay: String(f.pay || 'Naqd').slice(0, 20), note: String(f.note || '').slice(0, 300), lines: pr.lines, gifts: pr.gifts, fee: pr.fee, total: pr.total, at: Date.now() } };
+  for (const [k, v] of orders) if (Date.now() - (v.view ? v.view.at : 0) > 86400e3 && v.status !== 'new') orders.delete(k);
   const uname = user.username ? ` (@${esc(user.username)})` : '';
   o.text = `🔔 <b>YANGI BUYURTMA №${no}</b>\n\n👤 <b>${esc(name)}</b>${uname}\n📞 ${esc(phone)}\n📍 ${esc(addr)}\n🕒 ${esc(String(f.time || 'Hozir').slice(0, 30))} · 💳 ${esc(String(f.pay || 'Naqd').slice(0, 20))}\n\n` +
     pr.lines.map((l) => `• ${esc(l.txt)} — ${som(l.sum)}`).join('\n') +
@@ -126,6 +131,31 @@ async function newOrder(user, body) {
   return { no, total: pr.total };
 }
 
+
+/* ---------- qabul / bekor / holat (bot va kassa sahifasi uchun umumiy) ---------- */
+async function decide(no, chatId, ok, whoName, src) {
+  const o = orders.get(no);
+  if (o && o.status !== 'new') return { ok: false, msg: `Allaqachon: ${o.status === 'ok' ? 'qabul qilingan' : 'bekor qilingan'}` };
+  if (o) { o.status = ok ? 'ok' : 'cancel'; o.by = String(whoName).slice(0, 40); stopRemind(o); for (const r of o.reminders) safe(tg('deleteMessage', { chat_id: r.chat, message_id: r.id })); o.reminders = []; }
+  const mark = `\n\n${ok ? '✅ <b>Qabul qilindi</b>' : '❌ <b>Bekor qilindi</b>'} · ${esc(whoName)} · ${hhmm()}`;
+  const msgs = o ? o.adminMsgs : src ? [{ chat: src.chat, id: src.id }] : [];
+  const baseText = o ? o.text : esc((src && src.text) || '');
+  for (const am of msgs) safe(tg('editMessageText', { chat_id: am.chat, message_id: am.id, text: baseText + mark, parse_mode: 'HTML', reply_markup: ok ? kbStatus(no, chatId) : undefined }));
+  if (src && !msgs.some((x) => x.id === src.id && x.chat === src.chat)) safe(tg('deleteMessage', { chat_id: src.chat, message_id: src.id }));
+  await safe(tg('sendMessage', { chat_id: chatId, text: ok ? `✅ Choyxona buyurtmangizni (№${no}) qabul qildi! Tez orada tayyor bo'ladi.` : `❌ Kechirasiz, buyurtma №${no} bekor qilindi. Savollar uchun: ${MENU.PHONE}` }));
+  return { ok: true, msg: ok ? 'Qabul qilindi ✅' : 'Bekor qilindi' };
+}
+async function setStage(no, chatId, st, src) {
+  const o = orders.get(no);
+  if (o) o.stage = st;
+  await safe(tg('sendMessage', { chat_id: chatId, text: `${ST[st][0]} — №${no}\n${ST[st][1]}` }));
+  if (st === 'd') {
+    const done = { inline_keyboard: [[{ text: `📦 Yetkazildi · ${hhmm()}`, callback_data: 'n' }]] };
+    const msgs = o ? o.adminMsgs : src ? [src] : [];
+    for (const am of msgs) safe(tg('editMessageReplyMarkup', { chat_id: am.chat, message_id: am.id, reply_markup: done }));
+  }
+}
+
 /* ---------- bot yangilanishlari ---------- */
 const isAdmin = (id) => ADMINS.includes(String(id));
 async function onUpdate(u) {
@@ -133,10 +163,14 @@ async function onUpdate(u) {
     const m = u.message, chat = m.chat.id, t = (m.text || '').trim();
     if (m.chat.type !== 'private') return;
     if (t === '/myid' || t.startsWith('/myid@')) return tg('sendMessage', { chat_id: chat, parse_mode: 'HTML', text: `Sizning Telegram ID: <code>${m.from.id}</code>\n${isAdmin(m.from.id) ? '✅ Siz adminsiz.' : 'Admin qilish uchun shu raqamni ADMIN_IDS ga qo\'shing.'}` });
+    if ((t === '/kassa' || t.startsWith('/kassa@')) && isAdmin(m.from.id) && BASE) {
+      const link = `${BASE}/admin?k=${ADMIN_KEY}`;
+      return tg('sendMessage', { chat_id: chat, parse_mode: 'HTML', text: "🔔 <b>Kassa sahifasi</b>\n\nChoyxonadagi telefon yoki planshetda oching. Zakaz kelsa, <b>Qabul qilish</b> bosilmaguncha baland ovozda chalib turadi.\n\n• Brauzerda (Chrome/Safari) ochish tavsiya qilinadi\n• Ekran o'chmasin, quvvatga ulab qo'ying\n• Havolani begonalarga bermang", reply_markup: { inline_keyboard: [[{ text: '🌐 Brauzerda ochish', url: link }], [{ text: '📱 Telegram ichida ochish', web_app: { url: link } }]] } });
+    }
     if (t.startsWith('/start') || t) {
       return tg('sendMessage', {
         chat_id: chat, parse_mode: 'HTML',
-        text: `Assalomu alaykum, <b>${esc(m.from.first_name || '')}</b>! 👋\n\n<b>Movarounnahr choyxonasi</b>ga xush kelibsiz.\n🍚 Qozondan endi tushgan osh, qozon kabob, siltama va dimlama\n🎁 Har bir oshga <b>qalampir sho'rva sovg'a</b>\n🚚 ${som(MENU.FREE)}dan dostavka bepul\n\nPastdagi tugmani bosing 👇` + (isAdmin(m.from.id) ? '\n\n<i>Siz adminsiz: yangi buyurtmalar shu chatga keladi.</i>' : ''),
+        text: `Assalomu alaykum, <b>${esc(m.from.first_name || '')}</b>! 👋\n\n<b>Movarounnahr choyxonasi</b>ga xush kelibsiz.\n🍚 Qozondan endi tushgan osh, qozon kabob, siltama va dimlama\n🎁 Har bir oshga <b>qalampir sho'rva sovg'a</b>\n🚚 ${som(MENU.FREE)}dan dostavka bepul\n\nPastdagi tugmani bosing 👇` + (isAdmin(m.from.id) ? '\n\n<i>Siz adminsiz: yangi buyurtmalar shu chatga keladi. Jiringlaydigan kassa sahifasi: /kassa</i>' : ''),
         reply_markup: BASE ? { inline_keyboard: [[{ text: '🍽 Menyuni ochish', web_app: { url: BASE } }]] } : undefined,
       });
     }
@@ -144,23 +178,13 @@ async function onUpdate(u) {
   if (u.callback_query) {
     const q = u.callback_query, [k, noS, chatS, st] = String(q.data || '').split(':'), no = +noS, chatId = +chatS;
     if (!isAdmin(q.from.id)) return tg('answerCallbackQuery', { callback_query_id: q.id, text: "Ruxsat yo'q", show_alert: true });
-    const o = orders.get(no);
-    const who = esc(q.from.first_name || 'Admin');
+    const src = q.message ? { chat: q.message.chat.id, id: q.message.message_id, text: q.message.text } : null;
     if (k === 'a' || k === 'x') {
-      if (o && o.status !== 'new') return tg('answerCallbackQuery', { callback_query_id: q.id, text: `Allaqachon: ${o.status === 'ok' ? 'qabul qilingan' : 'bekor qilingan'}` });
-      const ok = k === 'a';
-      if (o) { o.status = ok ? 'ok' : 'cancel'; stopRemind(o); for (const r of o.reminders) safe(tg('deleteMessage', { chat_id: r.chat, message_id: r.id })); o.reminders = []; }
-      const mark = ok ? `\n\n✅ <b>Qabul qilindi</b> · ${who} · ${hhmm()}` : `\n\n❌ <b>Bekor qilindi</b> · ${who} · ${hhmm()}`;
-      const msgs = o ? o.adminMsgs : [{ chat: q.message.chat.id, id: q.message.message_id }];
-      const baseText = o ? o.text : esc(q.message.text || '');
-      for (const am of msgs) safe(tg('editMessageText', { chat_id: am.chat, message_id: am.id, text: baseText + mark, parse_mode: 'HTML', reply_markup: ok ? kbStatus(no, chatId) : undefined }));
-      if (q.message && !msgs.some((x) => x.id === q.message.message_id && x.chat === q.message.chat.id)) safe(tg('deleteMessage', { chat_id: q.message.chat.id, message_id: q.message.message_id }));
-      await safe(tg('sendMessage', { chat_id: chatId, text: ok ? `✅ Choyxona buyurtmangizni (№${no}) qabul qildi! Tez orada tayyor bo'ladi.` : `❌ Kechirasiz, buyurtma №${no} bekor qilindi. Savollar uchun: ${MENU.PHONE}` }));
-      return tg('answerCallbackQuery', { callback_query_id: q.id, text: ok ? 'Qabul qilindi ✅' : 'Bekor qilindi' });
+      const r = await decide(no, chatId, k === 'a', q.from.first_name || 'Admin', src);
+      return tg('answerCallbackQuery', { callback_query_id: q.id, text: r.msg });
     }
     if (k === 's' && ST[st]) {
-      await safe(tg('sendMessage', { chat_id: chatId, text: `${ST[st][0]} — №${no}\n${ST[st][1]}` }));
-      if (st === 'd' && q.message) safe(tg('editMessageReplyMarkup', { chat_id: q.message.chat.id, message_id: q.message.message_id, reply_markup: { inline_keyboard: [[{ text: `📦 Yetkazildi · ${hhmm()}`, callback_data: 'n' }]] } }));
+      await setStage(no, chatId, st, src);
       return tg('answerCallbackQuery', { callback_query_id: q.id, text: `Mijozga yuborildi: ${ST[st][0]}` });
     }
     return safe(tg('answerCallbackQuery', { callback_query_id: q.id }));
@@ -202,6 +226,25 @@ const server = http.createServer(async (req, res) => {
       const u = JSON.parse(await readBody(req));
       send(res, 200, { ok: true });
       return onUpdate(u).catch((e) => log('update', e.message));
+    }
+    if (url.pathname === '/admin' && (req.method === 'GET' || req.method === 'HEAD')) {
+      res.writeHead(200, { 'Content-Type': TYPES['.html'], 'Cache-Control': 'no-cache', 'X-Robots-Tag': 'noindex', 'Referrer-Policy': 'no-referrer' });
+      return req.method === 'HEAD' ? res.end() : fs.createReadStream(path.join(__dirname, 'admin.html')).pipe(res);
+    }
+    if (url.pathname === '/api/admin/orders') {
+      if (!keyOk(url.searchParams.get('k'))) return send(res, 401, { ok: false });
+      const list = [...orders.values()].filter((o) => o.view).sort((a, b) => b.view.at - a.view.at).slice(0, 60)
+        .map((o) => ({ no: o.no, chatId: o.chatId, status: o.status, stage: o.stage, by: o.by, n: o.n, ...o.view }));
+      return send(res, 200, { ok: true, now: Date.now(), orders: list });
+    }
+    if (req.method === 'POST' && url.pathname === '/api/admin/act') {
+      let b; try { b = JSON.parse(await readBody(req, 4096)); } catch { return send(res, 400, { ok: false }); }
+      if (!keyOk(b.k)) return send(res, 401, { ok: false });
+      const o = orders.get(+b.no);
+      if (!o) return send(res, 404, { ok: false, error: 'Buyurtma topilmadi' });
+      if (b.act === 'a' || b.act === 'x') { const r = await decide(o.no, o.chatId, b.act === 'a', 'Kassa', null); return send(res, 200, r); }
+      if (ST[b.act]) { await setStage(o.no, o.chatId, b.act, null); return send(res, 200, { ok: true }); }
+      return send(res, 400, { ok: false });
     }
     if (req.method === 'POST' && url.pathname === '/api/order') {
       let body; try { body = JSON.parse(await readBody(req)); } catch { return send(res, 400, { ok: false, error: "Noto'g'ri so'rov" }); }

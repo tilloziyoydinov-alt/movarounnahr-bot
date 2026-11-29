@@ -1,0 +1,119 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex">
+<title>Kassa · Movarounnahr</title>
+<script src="https://telegram.org/js/telegram-web-app.js"></script>
+<style>
+:root{color-scheme:dark;--bg:#141210;--card:#1F1B18;--card2:#29241F;--line:#3A332C;--gold:#F4C430;--red:#D62E25;--ink:#F7F1E6;--mute:#ABA295;--green:#3DBE73}
+[hidden]{display:none!important}*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 system-ui,-apple-system,Segoe UI,Roboto,sans-serif}
+button{font:inherit;color:inherit;border:0;cursor:pointer}
+.wrap{max-width:760px;margin:0 auto;padding:calc(12px + env(safe-area-inset-top)) 14px 40px}
+.top{display:flex;align-items:center;gap:10px;margin-bottom:12px}
+.top h1{font-size:20px;margin:0;flex:1}
+.st{font-size:14px;font-weight:700;display:flex;align-items:center;gap:6px;color:var(--mute)}
+.st i{width:10px;height:10px;border-radius:50%;background:#777}.st.on i{background:var(--green);box-shadow:0 0 0 4px #3dbe7333}.st.off i{background:var(--red)}
+.btn{height:46px;padding:0 16px;border-radius:12px;background:var(--card2);font-weight:700;font-size:15px}
+.gate{display:flex;flex-direction:column;align-items:center;text-align:center;gap:14px;padding:60px 10px}
+.gate .big{height:64px;padding:0 28px;border-radius:18px;background:var(--gold);color:#1a1206;font-size:20px;font-weight:800}
+.gate p{color:var(--mute);margin:0;max-width:460px}
+.alarm{position:sticky;top:0;z-index:5;background:var(--red);color:#fff;border-radius:16px;padding:14px 16px;font-weight:800;font-size:18px;margin-bottom:12px;animation:flash 1s infinite;text-align:center}
+@keyframes flash{50%{background:#8f1712}}
+.o{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:14px 16px;margin-bottom:12px}
+.o.new{border:3px solid var(--red);animation:glow 1.2s infinite}
+@keyframes glow{50%{border-color:var(--gold)}}
+.o.cancel{opacity:.5}
+.oh{display:flex;justify-content:space-between;align-items:baseline;gap:10px;flex-wrap:wrap}
+.oh b{font-size:22px}
+.tag{font-size:13px;font-weight:800;padding:3px 9px;border-radius:8px;background:var(--card2)}
+.tag.new{background:var(--red);color:#fff}.tag.ok{background:#1f4d33;color:#9ff0c0}.tag.cancel{background:#3a2a2a}
+.who{margin:8px 0;font-size:16px}.who a{color:var(--gold)}
+.ln{color:#e6dccb;font-size:15px;margin:2px 0}
+.tot{font-size:20px;font-weight:800;margin-top:8px}
+.note{background:var(--card2);border-radius:10px;padding:8px 10px;margin-top:8px;font-size:15px}
+.acts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:12px}
+.acc{grid-column:1/-1;height:64px;border-radius:14px;background:var(--green);color:#fff;font-size:22px;font-weight:900}
+.acts .x{background:#3a2522;color:#ffb3ab}
+.acts .stg.on{background:var(--gold);color:#1a1206}
+.empty{color:var(--mute);text-align:center;padding:50px 0}
+.muted{color:var(--mute);font-size:13px}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="top"><h1>Kassa · Movarounnahr</h1><span class="st" id="st"><i></i><span>…</span></span></div>
+  <div class="gate" id="gate">
+    <p>Zakaz kelganda bu sahifa <b>Qabul qilish</b> bosilmaguncha baland ovozda chalib turadi. Ovoz chiqishi uchun quyidagi tugmani bir marta bosing.</p>
+    <button class="big" id="startBtn">🔔 Kassa rejimini yoqish</button>
+    <p class="muted">Telefon ovozini baland qiling, ekranni o'chirmang va quvvatga ulab qo'ying.</p>
+  </div>
+  <div id="main" hidden>
+    <div id="alarm"></div>
+    <div style="display:flex;gap:8px;margin-bottom:12px;flex-wrap:wrap"><button class="btn" id="testBtn">Ovozni sinash</button><span class="muted" id="wl" style="align-self:center"></span></div>
+    <div id="list"><div class="empty">Zakazlar kutilmoqda…</div></div>
+  </div>
+</div>
+<script>
+{
+const $=s=>document.querySelector(s);
+const K=new URLSearchParams(location.search).get('k')||'';
+const tg=window.Telegram&&Telegram.WebApp&&Telegram.WebApp.initData?Telegram.WebApp:null;
+if(tg){try{tg.ready();tg.expand();tg.disableVerticalSwipes&&tg.disableVerticalSwipes();tg.enableClosingConfirmation&&tg.enableClosingConfirmation()}catch(e){}}
+const fmt=n=>String(Math.round(n)).replace(/\B(?=(\d{3})+(?!\d))/g,' ')+' so‘m';
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const STG={c:"Tayyorlanmoqda",r:"Yo'lda",d:"Yetkazildi"};
+
+/* qo'ng'iroqqa o'xshash ovoz: WAV fayl yaratamiz (iPhone ovozsiz rejimda ham <audio> chaladi) */
+function ringWav(){const sr=22050,dur=3,n=sr*dur,b=new ArrayBuffer(44+n*2),v=new DataView(b);
+ const w=(o,s)=>{for(let i=0;i<s.length;i++)v.setUint8(o+i,s.charCodeAt(i))};
+ w(0,'RIFF');v.setUint32(4,36+n*2,true);w(8,'WAVE');w(12,'fmt ');v.setUint32(16,16,true);v.setUint16(20,1,true);v.setUint16(22,1,true);v.setUint32(24,sr,true);v.setUint32(28,sr*2,true);v.setUint16(32,2,true);v.setUint16(34,16,true);w(36,'data');v.setUint32(40,n*2,true);
+ for(let i=0;i<n;i++){const t=i/sr,seg=t%1.5;let a=0;if(t<2.2&&seg<.9){const on=(Math.floor(seg/.15)%2)===0;const f=on?1046:1318;a=Math.sin(2*Math.PI*f*t)+.5*Math.sin(2*Math.PI*f*2*t);a=Math.max(-1,Math.min(1,a*1.4))*(on?1:.85)}
+  v.setInt16(44+i*2,a*32000*.9,true)}
+ return URL.createObjectURL(new Blob([b],{type:'audio/wav'}))}
+const au=new Audio(ringWav());au.loop=true;au.preload='auto';
+try{if(navigator.audioSession)navigator.audioSession.type='playback'}catch(e){}
+let ringing=false,unlocked=false,wake=null,vibIv=null,titleIv=null;
+function ring(on){if(on===ringing)return;ringing=on;
+ if(on){au.currentTime=0;au.play().catch(()=>{});vibIv=setInterval(()=>{try{navigator.vibrate&&navigator.vibrate([600,300,600])}catch(e){}try{tg&&tg.HapticFeedback.notificationOccurred('warning')}catch(e){}},1500);
+  let f=0;titleIv=setInterval(()=>{document.title=(f=!f)?'🔴 YANGI ZAKAZ!':'Kassa · Movarounnahr'},800)}
+ else{au.pause();clearInterval(vibIv);clearInterval(titleIv);document.title='Kassa · Movarounnahr'}}
+async function keepAwake(){try{if('wakeLock' in navigator){wake=await navigator.wakeLock.request('screen');$('#wl').textContent='Ekran o‘chmaydi ✓'}else $('#wl').textContent='Ekran o‘chib qolmasligini sozlamalardan tekshiring'}catch(e){$('#wl').textContent=''}}
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&unlocked){keepAwake();load()}});
+
+$('#startBtn').onclick=async()=>{try{await au.play();au.pause();au.currentTime=0}catch(e){}unlocked=true;$('#gate').hidden=true;$('#main').hidden=false;keepAwake();load()};
+$('#testBtn').onclick=()=>{if(ringing)return;au.currentTime=0;au.play().catch(()=>{});setTimeout(()=>{if(!ringing)au.pause()},3000)};
+
+let busy=false,last=[];
+async function load(){if(busy)return;busy=true;
+ try{const r=await fetch('/api/admin/orders?k='+encodeURIComponent(K),{cache:'no-store'});
+  if(r.status===401){$('#list').innerHTML='<div class="empty">Havola noto‘g‘ri. Botga /kassa deb yozib, yangisini oling.</div>';setSt('off','Ruxsat yo‘q');busy=false;return}
+  const j=await r.json();last=j.orders||[];render();setSt('on','Ulangan')}
+ catch(e){setSt('off','Internet yo‘q')}
+ busy=false}
+function setSt(c,t){const s=$('#st');s.className='st '+c;s.lastElementChild.textContent=t}
+function render(){const nw=last.filter(o=>o.status==='new');
+ $('#alarm').innerHTML=nw.length?`<div class="alarm">🔔 ${nw.length} ta yangi zakaz! Qabul qiling</div>`:'';
+ if(unlocked)ring(nw.length>0);
+ if(!last.length){$('#list').innerHTML='<div class="empty">Zakazlar kutilmoqda…</div>';return}
+ $('#list').innerHTML=last.map(o=>{const t=new Date(o.at);const hh=String(t.getHours()).padStart(2,'0')+':'+String(t.getMinutes()).padStart(2,'0');
+  const tag=o.status==='new'?'<span class="tag new">YANGI</span>':o.status==='ok'?`<span class="tag ok">Qabul: ${esc(o.by)}${o.stage?' · '+STG[o.stage]:''}</span>`:'<span class="tag cancel">Bekor</span>';
+  const acts=o.status==='new'?`<div class="acts"><button class="acc" data-a="a" data-no="${o.no}">✅ QABUL QILISH</button><button class="btn x" data-a="x" data-no="${o.no}">❌ Bekor</button></div>`
+   :o.status==='ok'&&o.stage!=='d'?`<div class="acts">${Object.entries(STG).map(([k,v])=>`<button class="btn stg${o.stage===k?' on':''}" data-a="${k}" data-no="${o.no}">${v}</button>`).join('')}</div>`:'';
+  return `<div class="o ${esc(o.status)}"><div class="oh"><b>№${o.no} · ${hh}</b>${tag}</div>
+  <div class="who"><b>${esc(o.name)}</b>${o.user?' (@'+esc(o.user)+')':''}<br><a href="tel:${esc(String(o.phone).replace(/[^\d+]/g,''))}">${esc(o.phone)}</a> · ${esc(o.addr)}<br><span class="muted">${esc(o.time)} · ${esc(o.pay)}</span></div>
+  ${o.lines.map(l=>`<div class="ln">• ${esc(l.txt)} — ${fmt(l.sum)}</div>`).join('')}${o.gifts?`<div class="ln">🎁 Qalampir sho‘rva × ${o.gifts} (sovg‘a)</div>`:''}
+  <div class="tot">Jami: ${fmt(o.total)}<span class="muted"> · dostavka ${o.fee?fmt(o.fee):'bepul'}</span></div>${o.note?`<div class="note">💬 ${esc(o.note)}</div>`:''}${acts}</div>`}).join('')}
+document.addEventListener('click',async e=>{const b=e.target.closest('[data-a]');if(!b||b.disabled)return;
+ if(b.dataset.a==='x'){if(b.dataset.c!=='1'){b.dataset.c='1';b.textContent='Rostdan bekor?';setTimeout(()=>{b.dataset.c='';b.textContent='❌ Bekor'},3000);return}}
+ b.disabled=true;b.style.opacity=.6;
+ try{await fetch('/api/admin/act',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({k:K,no:+b.dataset.no,act:b.dataset.a})})}catch(e){}
+ busy=false;await load()});
+setInterval(load,3000);
+if(!K){$('#gate').innerHTML='<p>Havola to‘liq emas. Botga /kassa deb yozib, yangisini oling.</p>'}
+}
+</script>
+</body>
+</html>
