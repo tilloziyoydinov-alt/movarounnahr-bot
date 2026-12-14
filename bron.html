@@ -1,0 +1,424 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Movarounnahr · joy band qilish</title>
+<meta name="claude:search" content="Choyxona uchun Telegram Mini App: kunduzi yoki 18:00 dan keyin xona band qilish. Mehmon sana, vaqt va odam sonini tanlaydi, xona turini va raqamini belgilaydi, servirovka bilan yoki servirovkasiz band qiladi. Qora-yog'och fon, oltin sarlavhalar, kechki choyxona surati.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@700;800;900&family=Manrope:wght@500;600;700;800&display=swap" rel="stylesheet">
+<script src="https://telegram.org/js/telegram-web-app.js"></script>
+<style>
+/* Movarounnahr — joy band qilish.
+   Namunalardan: N99 — qorong'i surat ustida premium sarlavha va pastdagi och "chek" kartasi;
+   Paw&Kin — qatlamli yumaloq bo'limlar, rasmli tanlov kartalari, sana "kapsulalari";
+   Scoopa — 1-2-3 qadamlar, katta tanlov tugmalari, holat chizig'i.
+   Rang: ko'mir #12100E, oltin #F4C430, vivesk qizili #C8324F, och krem chek #F5EFE4. */
+:root{color-scheme:dark;--bg:#12100E;--s1:#1C1815;--s2:#26211C;--s3:#302921;--line:#3B332A;--gold:#F4C430;--gold2:#FFD966;--red:#C8324F;--ink:#F7F1E6;--mute:#A89E90;--cream:#F5EFE4;--dark:#16120F;--green:#3DBE73;--r:22px}
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
+body{margin:0;background:#080706;color:var(--ink);font:16px/1.5 Manrope,system-ui,sans-serif;overflow-x:clip}
+button,input{font:inherit;color:inherit}button{cursor:pointer;border:0;background:none;padding:0}
+:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
+h1,h2,h3{font-family:Montserrat,sans-serif;margin:0;line-height:1.05}
+.app{max-width:520px;margin:0 auto;min-height:100vh;background:var(--bg);position:relative;padding-bottom:150px;box-shadow:0 0 80px #000}
+/* hero (N99) */
+.hero{position:relative;height:min(52vh,400px);min-height:330px;overflow:hidden;isolation:isolate}
+.hero img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 40%;z-index:-2;transform:scale(1.45);transform-origin:50% 42%;animation:drift 18s ease-in-out infinite alternate}
+@keyframes drift{to{transform:scale(1.55) translateY(-8px)}}
+.hero::after{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(180deg,#000c 0,#0003 24%,#12100Eaa 62%,var(--bg) 100%)}
+.topbar{position:absolute;top:0;left:0;right:0;display:flex;justify-content:space-between;gap:8px;padding:calc(12px + env(safe-area-inset-top)) 14px 0}
+.glass{height:40px;padding:0 14px;border-radius:999px;background:#0007;backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);border:1px solid #ffffff1f;font-weight:700;font-size:14px;display:inline-flex;align-items:center;gap:6px;color:#fff;text-decoration:none}
+.glass b{background:var(--gold);color:#1a1206;border-radius:999px;min-width:20px;height:20px;font-size:12px;display:grid;place-items:center;padding:0 5px}
+.hero-in{position:absolute;left:0;right:0;bottom:44px;padding:0 20px}
+.brand{font-family:Montserrat;font-weight:800;color:var(--gold);font-size:14px;display:flex;align-items:center;gap:8px}
+.brand i{width:8px;height:8px;border-radius:50%;background:var(--green);box-shadow:0 0 0 4px #3dbe7333}
+.hero h1{font-size:clamp(34px,10vw,46px);font-weight:900;margin:8px 0 12px;text-wrap:balance}
+.stat{display:flex;gap:8px;flex-wrap:wrap}
+.stat span{background:#0009;backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);border:1px solid #ffffff1a;border-radius:12px;padding:6px 10px;font-size:13px;font-weight:700}
+.stat em{font-style:normal;color:var(--gold)}
+/* layered panel (Paw&Kin) */
+.panel{position:relative;margin-top:-28px;background:var(--bg);border-radius:28px 28px 0 0;padding:10px 12px 0;z-index:2}
+.step{background:var(--s1);border-radius:var(--r);padding:16px 14px;margin-top:12px;border:1px solid #ffffff08}
+.sh{display:flex;align-items:center;gap:10px;margin-bottom:12px}
+.num{width:28px;height:28px;border-radius:50%;background:var(--s3);color:var(--gold);font:800 14px Montserrat;display:grid;place-items:center;flex:none}
+.done .num{background:var(--gold);color:#1a1206}
+.sh h2{font-size:19px;font-weight:800}
+.sh small{margin-left:auto;color:var(--mute);font-size:13px;font-weight:700;text-align:right}
+/* dates */
+.days{display:flex;gap:8px;overflow-x:auto;scroll-snap-type:x proximity;margin:0 -14px;padding:2px 14px 4px;scrollbar-width:none}
+.days::-webkit-scrollbar{display:none}
+.day{flex:none;width:62px;height:78px;border-radius:18px;background:var(--s2);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;scroll-snap-align:start;border:1px solid transparent;transition:transform .12s}
+.day small{font-size:12px;color:var(--mute);font-weight:700}
+.day b{font:800 22px Montserrat}
+.day.on{background:var(--gold);color:#1a1206}.day.on small{color:#1a1206bb}
+.day:active,.opt:active,.tile:active,.type:active{transform:scale(.96)}
+.slots{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:12px}
+.opt{border-radius:18px;background:var(--s2);padding:12px;text-align:left;border:2px solid transparent;display:flex;gap:10px;align-items:center;transition:transform .12s}
+.opt svg{width:34px;height:34px;flex:none}
+.opt b{display:block;font-size:15px;line-height:1.2}
+.opt small{color:var(--mute);font-size:13px;font-weight:600}
+.opt.on{border-color:var(--gold);background:var(--s3)}
+.opt[disabled]{opacity:.4}
+/* guests */
+.guests{display:flex;align-items:center;gap:12px}
+.pm{width:56px;height:56px;border-radius:18px;background:var(--s2);font-size:28px;font-weight:800;color:var(--gold);flex:none}
+.gbox{flex:1;height:56px;border-radius:18px;background:var(--s2);display:flex;align-items:center;justify-content:center;gap:8px}
+.gbox input{width:3.2ch;background:none;border:0;text-align:center;font:900 32px Montserrat;color:var(--ink);padding:0;-moz-appearance:textfield}
+.gbox input::-webkit-outer-spin-button,.gbox input::-webkit-inner-spin-button{-webkit-appearance:none;margin:0}
+.gbox span{color:var(--mute);font-weight:700}
+.quick{display:flex;gap:8px;margin-top:10px;flex-wrap:wrap}
+.quick button{height:36px;padding:0 14px;border-radius:999px;background:var(--s2);font-weight:700;font-size:14px;border:1px solid var(--line)}
+.quick button.on{border-color:var(--gold);color:var(--gold)}
+/* room types (Paw&Kin image cards) */
+.types{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.type{border-radius:18px;background:var(--s2);overflow:hidden;text-align:left;border:2px solid transparent;display:flex;flex-direction:column;transition:transform .12s}
+.type .pic{aspect-ratio:1;background:radial-gradient(circle at 50% 45%,#3a2c1c,#1d1915 75%);display:grid;place-items:center}
+.type .pic svg{width:88%;height:88%}
+.type .tb{padding:8px 10px 10px;background:var(--cream);color:var(--dark);margin:6px;border-radius:12px;display:flex;flex-direction:column;gap:1px}
+.type .tb b{font-size:14px;line-height:1.15}
+.type .tb small{font-size:12px;font-weight:700;color:#6d6256}
+.type .tb em{font-style:normal;font-size:12px;font-weight:800;color:#2f7d4f}
+.type.on{border-color:var(--gold)}
+.type.off{opacity:.38}
+.type.off .tb em{color:var(--red)}
+/* room tiles */
+.tiles{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px}
+.tile{aspect-ratio:1/1.08;border-radius:16px;background:var(--s2);display:flex;flex-direction:column;align-items:center;justify-content:center;border:2px solid #ffffff0d;transition:transform .12s}
+.tile b{font:800 21px Montserrat}
+.tile small{font-size:11px;font-weight:700;color:var(--green)}
+.tile.busy{background:repeating-linear-gradient(135deg,#1c1815 0 6px,#221d18 6px 12px);border-color:transparent;color:#6f665b}
+.tile.busy small{color:#8a5560}
+.tile.on{background:var(--gold);color:#1a1206;border-color:var(--gold)}.tile.on small{color:#1a1206}
+.legend{display:flex;gap:14px;margin-top:10px;font-size:13px;color:var(--mute);font-weight:600}
+.legend i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:6px;vertical-align:-1px}
+.empty{padding:14px;border-radius:14px;background:var(--s2);color:var(--mute);font-weight:600;font-size:14px;text-align:center}
+/* serving */
+.serve{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.serve .opt{flex-direction:column;align-items:stretch;padding:8px}
+.serve .opt .pic{border-radius:12px;background:radial-gradient(circle at 50% 50%,#3a2c1c,#1d1915 80%);aspect-ratio:16/10;display:grid;place-items:center}
+.serve .opt .pic svg{width:92%;height:92%}
+.serve .opt div:last-child{padding:4px 4px 2px}
+.serve .opt b{font-size:14px}
+/* bottom bar = cream receipt (N99) */
+.bar{position:fixed;left:50%;bottom:0;transform:translateX(-50%);width:min(520px,100%);padding:10px 10px calc(10px + env(safe-area-inset-bottom));z-index:30}
+.receipt{background:var(--cream);color:var(--dark);border-radius:24px;padding:10px 10px 10px 10px;display:flex;align-items:center;gap:10px;box-shadow:0 18px 50px #000d}
+.thumb{width:56px;height:56px;border-radius:16px;background:#1d1915;display:grid;place-items:center;flex:none;font:900 22px Montserrat;color:var(--gold)}
+.rt{flex:1;line-height:1.25}
+.rt b{display:block;font-size:15px}
+.rt small{font-size:13px;color:#6d6256;font-weight:700}
+.go{height:52px;padding:0 20px;border-radius:999px;background:var(--dark);color:#fff;font-weight:800;font-size:15px;flex:none}
+.go[disabled]{background:#cfc6b8;color:#7d7367}
+/* sheets */
+.veil{position:fixed;inset:0;background:#000b;opacity:0;pointer-events:none;transition:opacity .25s;z-index:40}
+.veil.on{opacity:1;pointer-events:auto}
+.sheet{position:fixed;left:50%;bottom:0;width:min(520px,100%);transform:translate(-50%,105%);transition:transform .32s cubic-bezier(.2,.9,.3,1);z-index:50;max-height:92vh;overflow:auto;padding:0 10px calc(10px + env(safe-area-inset-bottom))}
+.sheet.on{transform:translate(-50%,0)}
+.card{background:var(--cream);color:var(--dark);border-radius:28px;padding:18px}
+.grab{width:44px;height:5px;border-radius:9px;background:#d4cabb;margin:0 auto 14px}
+.card h3{font-size:24px;font-weight:900}
+.card .sub{color:#6d6256;font-weight:600;font-size:14px;margin:4px 0 14px}
+.rows{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));border-radius:18px;background:#fff;overflow:hidden}
+.rows div{padding:12px 14px;border-bottom:1px solid #eee5d8}
+.rows div:nth-child(odd){border-right:1px solid #eee5d8}
+.rows small{display:block;font-size:12px;color:#8a7f72;font-weight:700}
+.rows b{font-size:16px}
+.big{width:100%;height:56px;border-radius:999px;background:var(--dark);color:#fff;font-weight:800;font-size:16px;margin-top:14px}
+.big.gold{background:var(--gold);color:#1a1206}
+.big.ghost{background:#fff;color:var(--dark);margin-top:8px}
+.fine{font-size:12px;color:#8a7f72;text-align:center;margin:10px 0 0}
+/* success timeline (Scoopa) */
+.ok{width:84px;height:84px;border-radius:50%;background:var(--gold);display:grid;place-items:center;margin:4px auto 12px;box-shadow:0 0 0 10px #f4c43033;animation:pop .5s cubic-bezier(.2,1.6,.4,1)}
+@keyframes pop{from{transform:scale(.3)}}
+.ok svg{width:40px;height:40px}
+.track{background:#fff;border-radius:18px;padding:14px 16px;margin-top:14px}
+.tr{display:flex;gap:12px;position:relative;padding-bottom:14px}
+.tr:last-child{padding-bottom:0}
+.tr::before{content:"";position:absolute;left:11px;top:24px;bottom:0;width:2px;background:#e6dccd}
+.tr:last-child::before{display:none}
+.tr i{width:24px;height:24px;border-radius:50%;border:2px solid #d4cabb;background:#fff;flex:none;display:grid;place-items:center}
+.tr.d i{background:#1f6b45;border-color:#1f6b45}
+.tr.d i::after{content:"";width:8px;height:5px;border:2px solid #fff;border-top:0;border-right:0;transform:rotate(-45deg) translate(1px,-1px)}
+.tr b{display:block;font-size:15px;line-height:1.3}
+.tr small{color:#8a7f72;font-weight:600;font-size:13px}
+/* my bookings */
+.mine{display:grid;gap:10px}
+.mb{background:#fff;border-radius:18px;padding:12px;display:flex;gap:12px;align-items:center}
+.mb .thumb{width:52px;height:52px}
+.mb .rt b{font-size:15px}
+.mb button{height:40px;padding:0 12px;border-radius:12px;background:#f7e3e6;color:#a12640;font-weight:800;font-size:13px;flex:none}
+.toast{position:fixed;left:50%;top:calc(14px + env(safe-area-inset-top));transform:translate(-50%,-150%);visibility:hidden;background:var(--cream);color:var(--dark);padding:10px 16px;border-radius:14px;font-weight:700;font-size:14px;z-index:80;transition:transform .3s;max-width:92vw;text-align:center;box-shadow:0 10px 30px #000a}
+.toast.on{transform:translate(-50%,0);visibility:visible}
+.skel{background:linear-gradient(90deg,var(--s2),var(--s3),var(--s2));background-size:200% 100%;animation:sk 1.2s infinite}
+@keyframes sk{to{background-position:-200% 0}}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div class="app">
+  <header class="hero">
+    <img src="store.webp" alt="Movarounnahr choyxonasi kechqurun">
+    <div class="topbar">
+      <a class="glass" href="./" id="toMenu">🍽 Menyu</a>
+      <button class="glass" id="mineBtn">Bronlarim <b id="mineN" hidden>0</b></button>
+    </div>
+    <div class="hero-in">
+      <div class="brand"><i></i>Movarounnahr choyxonasi · 30 xona</div>
+      <h1>Davrangizga joy band qiling</h1>
+      <div class="stat" id="stat"><span class="skel" style="width:150px;height:30px"></span></div>
+    </div>
+  </header>
+
+  <main class="panel">
+    <section class="step" id="s1">
+      <div class="sh"><span class="num">1</span><h2>Qachon?</h2><small id="dayTxt"></small></div>
+      <div class="days" id="days"></div>
+      <div class="slots" id="slots"></div>
+    </section>
+
+    <section class="step" id="s2">
+      <div class="sh"><span class="num">2</span><h2>Necha kishi?</h2></div>
+      <div class="guests">
+        <button class="pm" id="minus" aria-label="Kamaytirish">−</button>
+        <label class="gbox"><input id="g" type="number" inputmode="numeric" min="1" max="200" aria-label="Kishi soni"><span>kishi</span></label>
+        <button class="pm" id="plus" aria-label="Ko'paytirish">+</button>
+      </div>
+      <div class="quick" id="quick"></div>
+    </section>
+
+    <section class="step" id="s3">
+      <div class="sh"><span class="num">3</span><h2>Xona turi</h2></div>
+      <div class="types" id="types"></div>
+    </section>
+
+    <section class="step" id="s4">
+      <div class="sh"><span class="num">4</span><h2>Xonani tanlang</h2><small id="freeTxt"></small></div>
+      <div class="tiles" id="tiles"></div>
+      <div class="legend"><span><i style="background:var(--s3);border:1px solid #ffffff22"></i>Bo'sh</span><span><i style="background:#3a2026"></i>Band</span><span><i style="background:var(--gold)"></i>Siz tanladingiz</span></div>
+    </section>
+
+    <section class="step" id="s5">
+      <div class="sh"><span class="num">5</span><h2>Servirovka</h2></div>
+      <div class="serve" id="serve"></div>
+    </section>
+  </main>
+</div>
+
+<div class="bar"><div class="receipt">
+  <div class="thumb" id="rThumb">?</div>
+  <div class="rt"><b id="rTitle">Xonani tanlang</b><small id="rSub">Sana, vaqt va odam soni</small></div>
+  <button class="go" id="go" disabled>Band qilish</button>
+</div></div>
+
+<div class="veil" id="veil"></div>
+<div class="sheet" id="sheet"><div class="card" id="sheetIn"></div></div>
+<div class="toast" id="toast"></div>
+
+<script>
+{
+const tg = window.Telegram && window.Telegram.WebApp;
+const DEMO = !!window.DEMO;
+const $ = (s) => document.querySelector(s);
+const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const hap = (t) => { try { tg && tg.HapticFeedback && (t === 'ok' || t === 'err' ? tg.HapticFeedback.notificationOccurred(t === 'ok' ? 'success' : 'error') : tg.HapticFeedback.impactOccurred(t || 'light')); } catch (e) {} };
+try { tg && (tg.ready(), tg.expand(), tg.setHeaderColor && tg.setHeaderColor('#12100E'), tg.setBackgroundColor && tg.setBackgroundColor('#12100E')); } catch (e) {}
+
+const TYPES = { small: { n: 'Kichik xona', l: '5–6 kishi', max: 6, rooms: [1, 10] }, medium: { n: "O'rta xona", l: '15–18 kishi', max: 18, rooms: [11, 20] }, large: { n: 'Katta xona', l: '20+ kishi', max: 80, rooms: [21, 30] } };
+const SLOT = { day: { n: 'Kunduzi', s: '18:00 gacha' }, evening: { n: 'Kechqurun', s: '18:00 dan keyin' } };
+const WD = ['Yak', 'Du', 'Se', 'Chor', 'Pay', 'Ju', 'Sha'], MON = ['yan', 'fev', 'mar', 'apr', 'may', 'iyun', 'iyul', 'avg', 'sen', 'okt', 'noy', 'dek'];
+const typeOf = (n) => (n <= 10 ? 'small' : n <= 20 ? 'medium' : 'large');
+const local = () => new Date(Date.now() + 300 * 60000);
+const todayStr = () => local().toISOString().slice(0, 10);
+const addDays = (d, n) => { const x = new Date(d + 'T00:00:00Z'); x.setUTCDate(x.getUTCDate() + n); return x.toISOString().slice(0, 10); };
+const dParts = (d) => { const x = new Date(d + 'T00:00:00Z'); return { wd: WD[x.getUTCDay()], d: x.getUTCDate(), m: MON[x.getUTCMonth()] }; };
+const dTxt = (d) => { const p = dParts(d); return `${p.wd}, ${p.d}-${p.m}`; };
+
+const S = { date: todayStr(), slot: local().getUTCHours() >= 18 ? 'evening' : 'day', guests: 6, type: 'small', room: null, serving: true, av: null, loading: false };
+
+/* ---------- API (demo rejimida shu brauzerning o'zida) ---------- */
+const mock = (() => {
+  const busy = new Map(); let seq = 100; const mineL = [];
+  const seed = (d) => { if (busy.has(d)) return; const s = new Set(); let h = 0; for (const c of d) h = (h * 31 + c.charCodeAt(0)) % 9973; for (let i = 0; i < 16; i++) { h = (h * 73 + 41) % 9973; s.add((1 + (h % 30)) + ':' + (h % 3 ? 'evening' : 'day')); } busy.set(d, s); };
+  return {
+    async availability(d) { seed(d); const s = busy.get(d); const t = todayStr(); return { date: d, today: t, open: { day: d > t || (d === t && local().getUTCHours() < 18), evening: d >= t }, rooms: Array.from({ length: 30 }, (_, i) => ({ number: i + 1, type: typeOf(i + 1), day: s.has(i + 1 + ':day') ? 'busy' : 'free', evening: s.has(i + 1 + ':evening') ? 'busy' : 'free' })) }; },
+    async create(b) { seed(b.date); const s = busy.get(b.date), k = b.room + ':' + b.slot; if (s.has(k)) throw new Error('Bu xona shu vaqtga hozirgina band qilindi. Boshqa xonani tanlang'); if (b.guests > TYPES[typeOf(b.room)].max) throw new Error(`${b.room}-xona ${TYPES[typeOf(b.room)].l}lik`); s.add(k); const x = { id: ++seq, ...b, status: 'active' }; mineL.push(x); return { bron: x }; },
+    async mine() { return { list: mineL.filter((x) => x.status === 'active') }; },
+    async cancel(id) { const x = mineL.find((y) => y.id === id); if (x) { x.status = 'cancelled'; busy.get(x.date).delete(x.room + ':' + x.slot); } return {}; },
+  };
+})();
+async function call(path, body) {
+  const r = await fetch(path, body ? { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ initData: tg ? tg.initData : '', ...body }) } : undefined);
+  const j = await r.json().catch(() => ({ ok: false, error: "Server javob bermadi" }));
+  if (!r.ok || !j.ok) { const e = new Error(j.error || 'Xato'); e.status = r.status; throw e; }
+  return j;
+}
+const api = DEMO ? mock : {
+  availability: (d) => call('api/bron/availability?date=' + d),
+  create: (b) => call('api/bron/create', b),
+  mine: () => call('api/bron/mine', {}),
+  cancel: (id) => call('api/bron/cancel', { id }),
+};
+const inTelegram = () => DEMO || (tg && tg.initData);
+
+/* ---------- rasmlar (SVG) ---------- */
+function roomSvg(type) {
+  const T = { small: { w: 54, c: 3 }, medium: { w: 96, c: 8 }, large: { w: 96, c: 8, two: 1 } }[type];
+  const table = (y) => { let s = `<rect x="${60 - T.w / 2}" y="${y}" width="${T.w}" height="22" rx="7" fill="#C9973A"/><rect x="${64 - T.w / 2}" y="${y + 4}" width="${T.w - 8}" height="14" rx="5" fill="#E8C06A"/>`;
+    const step = T.w / T.c; for (let i = 0; i < T.c; i++) { const x = 60 - T.w / 2 + step * i + step / 2 - 5; s += `<rect x="${x}" y="${y - 12}" width="10" height="9" rx="3" fill="#C8324F"/><rect x="${x}" y="${y + 25}" width="10" height="9" rx="3" fill="#C8324F"/>`; }
+    for (let i = 0; i < Math.min(T.c, 5); i++) { const x = 60 - T.w / 2 + 8 + i * (T.w - 16) / Math.max(1, Math.min(T.c, 5) - 1 || 1); s += `<circle cx="${x}" cy="${y + 11}" r="3" fill="#fff8"/>`; }
+    return s; };
+  const floor = `<rect x="4" y="4" width="112" height="112" rx="16" fill="#2a231c" stroke="#4a3e31" stroke-width="2"/><path d="M14 104h92" stroke="#F4C43055" stroke-width="2" stroke-dasharray="3 5"/>`;
+  return `<svg viewBox="0 0 120 120" aria-hidden="true">${floor}${T.two ? table(30) + table(70) : table(type === 'small' ? 48 : 49)}</svg>`;
+}
+const SERVE_SVG = (full) => `<svg viewBox="0 0 160 100" aria-hidden="true"><ellipse cx="80" cy="58" rx="74" ry="34" fill="#C9973A"/><ellipse cx="80" cy="55" rx="68" ry="29" fill="#E8C06A"/>
+${full ? `<circle cx="44" cy="52" r="15" fill="#c98a3e"/><circle cx="44" cy="52" r="9" fill="#e0aa5c"/><g fill="#8a5a22"><circle cx="41" cy="49" r="1.4"/><circle cx="47" cy="50" r="1.4"/><circle cx="44" cy="55" r="1.4"/></g>
+<circle cx="80" cy="46" r="11" fill="#f5efe4"/><circle cx="80" cy="46" r="7" fill="#3c9b54"/><circle cx="77" cy="44" r="2.2" fill="#d6352c"/><circle cx="83" cy="48" r="2.2" fill="#d6352c"/>
+<circle cx="104" cy="62" r="11" fill="#f5efe4"/><circle cx="104" cy="62" r="7" fill="#d6352c"/><circle cx="102" cy="60" r="2" fill="#f5efe4"/>
+<circle cx="70" cy="68" r="9" fill="#f5efe4"/><circle cx="70" cy="68" r="5.5" fill="#fff4dc"/>
+<g transform="translate(116 34)"><ellipse cx="10" cy="14" rx="12" ry="10" fill="#2f6fb5"/><path d="M-2 12h-6" stroke="#2f6fb5" stroke-width="3" stroke-linecap="round"/><rect x="6" y="2" width="8" height="4" rx="2" fill="#2f6fb5"/><path d="M2 14h16" stroke="#fff" stroke-width="2" stroke-dasharray="2 2"/></g>
+<g fill="#f5efe4" stroke="#2f6fb5" stroke-width="1.5"><circle cx="122" cy="72" r="5"/><circle cx="134" cy="64" r="5"/><circle cx="58" cy="38" r="5"/></g>
+<g fill="#7b2d8e"><circle cx="96" cy="76" r="3"/><circle cx="100" cy="79" r="3"/><circle cx="93" cy="80" r="3"/></g>`
+: `<g transform="translate(70 36)"><ellipse cx="10" cy="14" rx="12" ry="10" fill="#2f6fb5"/><path d="M-2 12h-6" stroke="#2f6fb5" stroke-width="3" stroke-linecap="round"/><rect x="6" y="2" width="8" height="4" rx="2" fill="#2f6fb5"/><path d="M2 14h16" stroke="#fff" stroke-width="2" stroke-dasharray="2 2"/></g>
+<g fill="#f5efe4" stroke="#2f6fb5" stroke-width="1.5"><circle cx="58" cy="66" r="5"/><circle cx="104" cy="64" r="5"/></g>`}</svg>`;
+const SUN = '<svg viewBox="0 0 34 34"><circle cx="17" cy="17" r="7" fill="#F4C430"/><g stroke="#F4C430" stroke-width="2.4" stroke-linecap="round"><path d="M17 3v4M17 27v4M3 17h4M27 17h4M7 7l3 3M24 24l3 3M7 27l3-3M24 10l3-3"/></g></svg>';
+const MOON = '<svg viewBox="0 0 34 34"><path d="M22 5a12 12 0 1 0 7 19A10 10 0 0 1 22 5z" fill="#F4C430"/><circle cx="9" cy="8" r="1.4" fill="#F4C430"/><circle cx="5" cy="15" r="1" fill="#F4C430"/></svg>';
+
+/* ---------- chizish ---------- */
+function renderDays() {
+  const t = todayStr(); let h = '';
+  for (let i = 0; i < 21; i++) { const d = addDays(t, i), p = dParts(d); h += `<button class="day${d === S.date ? ' on' : ''}" data-d="${d}"><small>${i === 0 ? 'Bugun' : i === 1 ? 'Ertaga' : p.wd}</small><b>${p.d}</b><small>${p.m}</small></button>`; }
+  $('#days').innerHTML = h;
+  $('#dayTxt').textContent = dTxt(S.date);
+}
+function free(slot, type) { if (!S.av) return null; return S.av.rooms.filter((r) => r[slot] === 'free' && (!type || r.type === type)).length; }
+function renderSlots() {
+  $('#slots').innerHTML = ['day', 'evening'].map((k) => { const open = !S.av || S.av.open[k], f = free(k, S.type);
+    return `<button class="opt${S.slot === k ? ' on' : ''}" data-s="${k}" ${open ? '' : 'disabled'}>${k === 'day' ? SUN : MOON}<span><b>${SLOT[k].n}</b><small>${open ? SLOT[k].s + (f == null ? '' : ` · ${f} bo'sh`) : "vaqti o'tdi"}</small></span></button>`; }).join('');
+}
+function renderGuests() {
+  $('#g').value = S.guests;
+  $('#quick').innerHTML = [4, 6, 10, 15, 20, 30].map((n) => `<button data-q="${n}" class="${S.guests === n ? 'on' : ''}">${n}</button>`).join('');
+}
+function renderTypes() {
+  $('#types').innerHTML = Object.entries(TYPES).map(([k, t]) => { const fits = S.guests <= t.max, f = free(S.slot, k);
+    return `<button class="type${S.type === k ? ' on' : ''}${fits ? '' : ' off'}" data-t="${k}" ${fits ? '' : 'aria-disabled="true"'}><div class="pic">${roomSvg(k)}</div><div class="tb"><b>${t.n}</b><small>${t.l}</small><em>${fits ? (f == null ? '…' : f + " ta bo'sh") : "sig'maydi"}</em></div></button>`; }).join('');
+}
+function renderTiles() {
+  const t = TYPES[S.type]; const f = free(S.slot, S.type);
+  $('#freeTxt').textContent = f == null ? '' : `${t.n}: ${f} bo'sh`;
+  if (!S.av) { $('#tiles').innerHTML = Array.from({ length: 10 }, () => '<div class="tile skel"></div>').join(''); return; }
+  if (!S.av.open[S.slot]) { $('#tiles').innerHTML = `<div class="empty" style="grid-column:1/-1">Bugun kunduzgi vaqt o'tib ketdi. «Kechqurun»ni yoki boshqa kunni tanlang.</div>`; return; }
+  let h = '';
+  for (let n = t.rooms[0]; n <= t.rooms[1]; n++) { const r = S.av.rooms[n - 1], busy = r[S.slot] !== 'free';
+    h += `<button class="tile${busy ? ' busy' : ''}${S.room === n ? ' on' : ''}" data-r="${n}" ${busy ? 'aria-disabled="true"' : ''}><b>${n}</b><small>${busy ? 'band' : S.room === n ? 'tanlandi' : "bo'sh"}</small></button>`; }
+  $('#tiles').innerHTML = h;
+}
+function renderServe() {
+  $('#serve').innerHTML = [[true, 'Servirovka bilan', 'Kelguningizcha dasturxon tayyor'], [false, 'Servirovkasiz', 'Kelgach o\'zingiz buyurtma berasiz']].map(([v, n, s]) =>
+    `<button class="opt${S.serving === v ? ' on' : ''}" data-v="${v ? 1 : 0}"><div class="pic">${SERVE_SVG(v)}</div><div><b>${n}</b><small style="display:block;margin-top:2px">${s}</small></div></button>`).join('');
+}
+function renderStat() {
+  if (!S.av) return;
+  const d = S.date === S.av.today ? 'Bugun' : dTxt(S.date);
+  $('#stat').innerHTML = `<span>${d} kunduzi: <em>${S.av.open.day ? free('day') + " bo'sh" : "o'tdi"}</em></span><span>Kechqurun: <em>${free('evening')} bo'sh</em></span>`;
+}
+function renderBar() {
+  const ok = S.room && S.av && S.av.open[S.slot] && S.av.rooms[S.room - 1][S.slot] === 'free';
+  $('#rThumb').textContent = S.room || '?';
+  $('#rTitle').textContent = S.room ? `${S.room}-xona · ${TYPES[typeOf(S.room)].n}` : 'Xonani tanlang';
+  $('#rSub').textContent = `${dTxt(S.date)} · ${SLOT[S.slot].s} · ${S.guests} kishi`;
+  $('#go').disabled = !ok;
+  ['s1', 's2', 's3', 's4', 's5'].forEach((id, i) => $('#' + id).classList.toggle('done', [true, S.guests > 0, !!S.type, !!S.room, true][i]));
+}
+function renderAll() { renderDays(); renderSlots(); renderGuests(); renderTypes(); renderTiles(); renderServe(); renderStat(); renderBar(); }
+
+/* ---------- ma'lumot ---------- */
+let reqId = 0;
+async function load(quiet) {
+  const id = ++reqId; if (!quiet) { S.av = null; renderSlots(); renderTypes(); renderTiles(); }
+  try { const a = await api.availability(S.date); if (id !== reqId) return; S.av = a;
+    if (!a.open[S.slot] && a.open.evening) S.slot = 'evening';
+    if (S.room && a.rooms[S.room - 1][S.slot] !== 'free') { if (quiet) toast(`${S.room}-xonani hozirgina boshqa mehmon band qildi`); S.room = null; }
+  } catch (e) { if (id !== reqId) return; toast(e.message || 'Internetni tekshiring'); }
+  renderSlots(); renderTypes(); renderTiles(); renderStat(); renderBar();
+}
+function fitType() { if (S.guests > TYPES[S.type].max || (S.type !== 'small' && S.guests <= 6 && !S.room)) { S.type = S.guests <= 6 ? 'small' : S.guests <= 18 ? 'medium' : 'large'; } if (S.room && S.guests > TYPES[typeOf(S.room)].max) S.room = null; }
+function setGuests(n) { n = Math.max(1, Math.min(200, Math.round(+n) || 1)); if (n === S.guests) return renderGuests(); const was = S.type; S.guests = n; fitType(); if (was !== S.type && S.room && typeOf(S.room) !== S.type) S.room = null; renderGuests(); renderTypes(); renderTiles(); renderBar(); }
+
+/* ---------- hodisalar ---------- */
+$('#days').addEventListener('click', (e) => { const b = e.target.closest('[data-d]'); if (!b || b.dataset.d === S.date) return; hap(); S.date = b.dataset.d; S.room = null; if (S.date !== todayStr()) S.slot = S.slot; renderDays(); load(); });
+$('#slots').addEventListener('click', (e) => { const b = e.target.closest('[data-s]'); if (!b || b.disabled) return; hap(); S.slot = b.dataset.s; if (S.room && S.av && S.av.rooms[S.room - 1][S.slot] !== 'free') S.room = null; renderSlots(); renderTypes(); renderTiles(); renderStat(); renderBar(); });
+$('#minus').onclick = () => { hap(); setGuests(S.guests - 1); };
+$('#plus').onclick = () => { hap(); setGuests(S.guests + 1); };
+$('#g').addEventListener('change', (e) => setGuests(e.target.value));
+$('#g').addEventListener('focus', (e) => e.target.select());
+$('#quick').addEventListener('click', (e) => { const b = e.target.closest('[data-q]'); if (b) { hap(); setGuests(+b.dataset.q); } });
+$('#types').addEventListener('click', (e) => { const b = e.target.closest('[data-t]'); if (!b) return; const k = b.dataset.t;
+  if (S.guests > TYPES[k].max) { hap('err'); return toast(`${TYPES[k].n} ${TYPES[k].l}lik. ${S.guests} kishiga sig'maydi`); }
+  hap(); S.type = k; if (S.room && typeOf(S.room) !== k) S.room = null; renderSlots(); renderTypes(); renderTiles(); renderBar(); $('#s4').scrollIntoView({ behavior: 'smooth', block: 'start' }); });
+$('#tiles').addEventListener('click', (e) => { const b = e.target.closest('[data-r]'); if (!b) return; const n = +b.dataset.r;
+  if (b.classList.contains('busy')) { hap('err'); return toast(`${n}-xona bu vaqtga band. Boshqasini tanlang`); }
+  hap('medium'); S.room = S.room === n ? null : n; renderTiles(); renderBar(); if (S.room) setTimeout(() => $('#s5').scrollIntoView({ behavior: 'smooth', block: 'center' }), 120); });
+$('#serve').addEventListener('click', (e) => { const b = e.target.closest('[data-v]'); if (!b) return; hap(); S.serving = b.dataset.v === '1'; renderServe(); });
+$('#go').onclick = confirmSheet;
+$('#mineBtn').onclick = openMine;
+$('#veil').onclick = closeSheet;
+$('#toMenu').addEventListener('click', (e) => { if (DEMO) { e.preventDefault(); toast('Bu demoda menyu ochilmaydi'); } });
+
+let tt; function toast(m) { const t = $('#toast'); t.textContent = m; t.classList.add('on'); clearTimeout(tt); tt = setTimeout(() => t.classList.remove('on'), 2600); }
+function openSheet(html) { $('#sheetIn').innerHTML = '<div class="grab"></div>' + html; $('#sheet').classList.add('on'); $('#veil').classList.add('on'); try { tg && tg.BackButton.show(); } catch (e) {} }
+function closeSheet() { $('#sheet').classList.remove('on'); $('#veil').classList.remove('on'); try { tg && tg.BackButton.hide(); } catch (e) {} }
+try { tg && tg.BackButton.onClick(closeSheet); } catch (e) {}
+
+function confirmSheet() {
+  if (!inTelegram()) return toast('Bron qilish uchun sahifani botdagi «Joy band qilish» tugmasidan oching');
+  hap('medium');
+  openSheet(`<h3>Tasdiqlaysizmi?</h3><p class="sub">Movarounnahr choyxonasi · ${TYPES[typeOf(S.room)].n}</p>
+  <div class="rows"><div><small>Xona</small><b>${S.room}-xona</b></div><div><small>Kishi</small><b>${S.guests} kishi</b></div>
+  <div><small>Sana</small><b>${dTxt(S.date)}</b></div><div><small>Vaqt</small><b>${SLOT[S.slot].s}</b></div>
+  <div style="grid-column:1/-1;border-right:0"><small>Servirovka</small><b>${S.serving ? 'Bilan: dasturxon tayyor turadi' : "Yo'q"}</b></div></div>
+  <button class="big" id="doBook">Band qilish</button><p class="fine">Bron bepul. Rejangiz o'zgarsa, «Bronlarim»dan bekor qiling.</p>`);
+  $('#doBook').onclick = book;
+}
+let busyBook = false;
+async function book() {
+  if (busyBook) return; busyBook = true; const btn = $('#doBook'); btn.textContent = 'Band qilinmoqda…'; btn.disabled = true;
+  try {
+    const r = await api.create({ room: S.room, date: S.date, slot: S.slot, guests: S.guests, serving: S.serving });
+    hap('ok'); const b = r.bron; S.room = null; load(true); refreshMine();
+    openSheet(`<div class="ok"><svg viewBox="0 0 40 40"><path d="M9 21l7 7 15-16" fill="none" stroke="#1a1206" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+    <h3 style="text-align:center">Joy band qilindi!</h3><p class="sub" style="text-align:center">${b.room}-xona · ${dTxt(b.date)} · ${SLOT[b.slot].s}</p>
+    <div class="track"><div class="tr d"><i></i><span><b>Bron qabul qilindi</b><small>№${b.id} · ${b.guests} kishi${b.serving ? ' · servirovka bilan' : ''}</small></span></div>
+    <div class="tr d"><i></i><span><b>Choyxonaga xabar berildi</b><small>Tasdiq Telegram'ga ham keldi</small></span></div>
+    <div class="tr"><i></i><span><b>Sizni kutamiz</b><small>${dTxt(b.date)}, ${SLOT[b.slot].s}</small></span></div></div>
+    <button class="big gold" id="toFood">🍽 Menyuni ko'rish</button><button class="big ghost" id="close2">Yopish</button>`);
+    $('#toFood').onclick = () => { if (DEMO) return toast('Bu demoda menyu ochilmaydi'); location.href = './'; };
+    $('#close2').onclick = closeSheet;
+  } catch (e) {
+    hap('err'); closeSheet(); toast(e.message || 'Xato. Qayta urinib ko\'ring');
+    if (e.status === 409 || /band/.test(e.message)) { S.room = null; load(true); }
+  } finally { busyBook = false; }
+}
+let mineList = [];
+async function refreshMine() { if (!inTelegram()) return; try { mineList = (await api.mine()).list.filter((x) => x.status === 'active'); } catch (e) { mineList = []; } $('#mineN').hidden = !mineList.length; $('#mineN').textContent = mineList.length; }
+async function openMine() {
+  if (!inTelegram()) return toast('Bronlaringizni ko\'rish uchun botdan oching');
+  await refreshMine();
+  openSheet(`<h3>Bronlarim</h3><p class="sub">${mineList.length ? 'Faol bronlar' : "Hozircha faol bron yo'q"}</p><div class="mine">${mineList.map((b) =>
+    `<div class="mb"><div class="thumb">${b.room}</div><div class="rt"><b>${dTxt(b.date)} · ${SLOT[b.slot].s}</b><small>${TYPES[typeOf(b.room)].n} · ${b.guests} kishi${b.serving ? ' · servirovka' : ''}</small></div><button data-c="${b.id}">Bekor qilish</button></div>`).join('')}</div>
+    <button class="big ghost" id="close3">Yopish</button>`);
+  $('#close3').onclick = closeSheet;
+  $('#sheetIn').querySelectorAll('[data-c]').forEach((b) => b.onclick = async () => {
+    const id = +b.dataset.c, go = () => doCancel(id);
+    if (tg && tg.showConfirm && !DEMO) tg.showConfirm('Bronni bekor qilasizmi?', (y) => y && go()); else go();
+  });
+}
+async function doCancel(id) { try { await api.cancel(id); hap('ok'); toast('Bron bekor qilindi'); load(true); await openMine(); } catch (e) { toast(e.message); } }
+
+/* ---------- boshlash ---------- */
+renderAll(); load(); refreshMine();
+setInterval(() => { if (!document.hidden) load(true); }, 30000);
+document.addEventListener('visibilitychange', () => { if (!document.hidden) load(true); });
+}
+</script>
+</body>
+</html>

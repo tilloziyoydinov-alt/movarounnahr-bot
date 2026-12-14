@@ -1,0 +1,196 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex">
+<title>Movarounnahr · bronlar jadvali</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@800;900&family=Manrope:wght@500;600;700;800&display=swap" rel="stylesheet">
+<script src="https://telegram.org/js/telegram-web-app.js"></script>
+<style>
+:root{color-scheme:dark;--bg:#12100E;--s1:#1C1815;--s2:#26211C;--s3:#302921;--line:#3B332A;--gold:#F4C430;--red:#C8324F;--ink:#F7F1E6;--mute:#A89E90;--cream:#F5EFE4;--dark:#16120F;--green:#3DBE73}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.45 Manrope,system-ui,sans-serif}
+button,input,textarea{font:inherit;color:inherit}button{cursor:pointer;border:0;background:none;padding:0}
+:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
+h1,h2,h3{font-family:Montserrat,sans-serif;margin:0}
+.wrap{max-width:1100px;margin:0 auto;padding:calc(12px + env(safe-area-inset-top)) 12px 40px}
+header{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+header h1{font-size:22px;font-weight:900}header h1 em{font-style:normal;color:var(--gold)}
+.live{margin-left:auto;font-size:13px;color:var(--mute);font-weight:700;display:flex;align-items:center;gap:6px}
+.live i{width:8px;height:8px;border-radius:50%;background:var(--green)}
+.nav{display:flex;gap:8px;align-items:center;margin-top:12px}
+.nav button{height:44px;min-width:44px;padding:0 12px;border-radius:14px;background:var(--s2);font-weight:800}
+.nav .d{flex:1;text-align:center;font:800 17px Montserrat;background:var(--s1);border-radius:14px;height:44px;display:flex;align-items:center;justify-content:center;gap:8px;position:relative}
+.nav input[type=date]{position:absolute;inset:0;opacity:0;cursor:pointer}
+.kpi{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin-top:12px}
+.kpi div{background:var(--s1);border-radius:16px;padding:10px 12px}
+.kpi small{display:block;color:var(--mute);font-size:12px;font-weight:700}
+.kpi b{font:900 24px Montserrat}
+.kpi .g b{color:var(--gold)}
+.tabs{display:flex;gap:6px;margin:14px 0 8px;overflow-x:auto}
+.tabs button{height:36px;padding:0 14px;border-radius:999px;background:var(--s2);font-weight:800;font-size:13px;white-space:nowrap}
+.tabs button.on{background:var(--gold);color:#1a1206}
+.grp{margin-top:14px}
+.grp h2{font-size:15px;font-weight:800;color:var(--mute);margin:0 0 8px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:8px}
+.room{background:var(--s1);border-radius:16px;padding:8px;border:1px solid #ffffff08}
+.rh{display:flex;align-items:center;gap:6px;padding:2px 4px 6px}
+.rh b{font:900 18px Montserrat}
+.rh small{color:var(--mute);font-weight:700;font-size:12px}
+.rh button{margin-left:auto;font-size:12px;color:var(--mute);font-weight:700;padding:4px 6px;border-radius:8px}
+.room.closed{opacity:.55}
+.room.closed .rh button{color:var(--gold)}
+.cell{display:block;width:100%;text-align:left;border-radius:12px;padding:8px 10px;margin-top:6px;min-height:52px}
+.cell small{display:block;font-size:11px;font-weight:800;letter-spacing:.02em;text-transform:uppercase;color:var(--mute)}
+.cell.free{background:var(--s2);border:1px dashed var(--line)}
+.cell.free span{color:var(--green);font-weight:800;font-size:13px}
+.cell.busy{background:#3a2a12;border:1px solid #F4C43044}
+.cell.busy span{font-weight:800;font-size:13px;display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.cell.busy em{font-style:normal;font-size:12px;color:#e9d9b3}
+.cell.man{background:#2a1e2a;border-color:#C8324F55}
+.cell[disabled]{opacity:.5;cursor:default}
+.veil{position:fixed;inset:0;background:#000b;display:none;z-index:40;align-items:flex-end;justify-content:center}
+.veil.on{display:flex}
+.card{background:var(--cream);color:var(--dark);border-radius:26px 26px 0 0;width:min(520px,100%);padding:18px 16px calc(16px + env(safe-area-inset-bottom));max-height:92vh;overflow:auto}
+@media (min-width:700px){.veil{align-items:center}.card{border-radius:26px}}
+.card h3{font-size:22px;font-weight:900}
+.card .sub{color:#6d6256;font-weight:600;font-size:14px;margin:2px 0 12px}
+.f{display:block;margin-top:10px}
+.f span{display:block;font-size:12px;font-weight:800;color:#6d6256;margin-bottom:4px}
+.f input,.f textarea{width:100%;border:1px solid #e0d6c6;background:#fff;border-radius:12px;padding:12px;font-size:16px;color:var(--dark)}
+.row2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.seg{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;background:#fff;border-radius:12px;padding:4px;border:1px solid #e0d6c6}
+.seg button{height:40px;border-radius:9px;font-weight:800;font-size:14px}
+.seg button.on{background:var(--dark);color:#fff}
+.rows{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));border-radius:16px;background:#fff;overflow:hidden}
+.rows div{padding:10px 12px;border-bottom:1px solid #eee5d8}
+.rows small{display:block;font-size:11px;color:#8a7f72;font-weight:800}
+.rows b{font-size:15px;word-break:break-word}
+.rows a{color:#1f5fa8;font-weight:800}
+.big{width:100%;height:52px;border-radius:999px;background:var(--dark);color:#fff;font-weight:800;margin-top:14px}
+.big.red{background:#a12640}
+.big.ghost{background:#fff;color:var(--dark);margin-top:8px;border:1px solid #e0d6c6}
+.err{color:#a12640;font-weight:700;font-size:14px;margin-top:8px;min-height:1px}
+.toast{position:fixed;left:50%;top:14px;transform:translate(-50%,-150%);visibility:hidden;background:var(--cream);color:var(--dark);padding:10px 16px;border-radius:14px;font-weight:700;z-index:80;transition:transform .3s;max-width:92vw;text-align:center}
+.toast.on{transform:translate(-50%,0);visibility:visible}
+.gate{margin-top:40px;text-align:center;color:var(--mute);font-weight:600}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header><h1>Movarounnahr <em>bronlar</em></h1><span class="live"><i></i><span id="upd">…</span></span></header>
+  <div class="nav">
+    <button id="prev" aria-label="Oldingi kun">‹</button>
+    <label class="d"><span id="dTxt"></span><input type="date" id="dPick" aria-label="Sana"></label>
+    <button id="next" aria-label="Keyingi kun">›</button>
+    <button id="tod">Bugun</button>
+  </div>
+  <div class="kpi" id="kpi"></div>
+  <div class="tabs" id="tabs"></div>
+  <div id="list"></div>
+</div>
+<div class="veil" id="veil"><div class="card" id="card"></div></div>
+<div class="toast" id="toast"></div>
+<script>
+{
+const tg = window.Telegram && window.Telegram.WebApp; try { tg && (tg.ready(), tg.expand()); } catch (e) {}
+const DEMO = !!window.DEMO;
+const K = new URLSearchParams(location.search).get('k') || '';
+const $ = (s) => document.querySelector(s);
+const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const TYPES = { small: { n: 'Kichik', l: '5–6 kishi', max: 6 }, medium: { n: "O'rta", l: '15–18 kishi', max: 18 }, large: { n: 'Katta', l: '20+ kishi', max: 80 } };
+const SLOT = { day: '18:00 gacha', evening: '18:00 dan keyin' };
+const WD = ['Yakshanba', 'Dushanba', 'Seshanba', 'Chorshanba', 'Payshanba', 'Juma', 'Shanba'], MON = ['yanvar', 'fevral', 'mart', 'aprel', 'may', 'iyun', 'iyul', 'avgust', 'sentabr', 'oktabr', 'noyabr', 'dekabr'];
+const todayStr = () => new Date(Date.now() + 300 * 60000).toISOString().slice(0, 10);
+const addDays = (d, n) => { const x = new Date(d + 'T00:00:00Z'); x.setUTCDate(x.getUTCDate() + n); return x.toISOString().slice(0, 10); };
+const dTxt = (d) => { const x = new Date(d + 'T00:00:00Z'); return `${WD[x.getUTCDay()]}, ${x.getUTCDate()}-${MON[x.getUTCMonth()]}`; };
+const typeOf = (n) => (n <= 10 ? 'small' : n <= 20 ? 'medium' : 'large');
+let S = { date: todayStr(), data: null, tab: 'all' };
+
+const mock = (() => { const db = new Map(), closed = new Set([17]); let seq = 500;
+  const names = ['Akmal aka', 'Jasur', 'Rustam', 'Bekzod', 'Sardor', 'Shoxrux', 'Dilshod', 'Ulug\'bek'];
+  const seed = (d) => { if (db.has(d)) return; const m = new Map(); let h = 7; for (const c of d) h = (h * 31 + c.charCodeAt(0)) % 9973;
+    for (let i = 0; i < 18; i++) { h = (h * 73 + 41) % 9973; const r = 1 + (h % 30), s = h % 3 ? 'evening' : 'day'; if (m.has(r + ':' + s)) continue; const t = TYPES[typeOf(r)];
+      m.set(r + ':' + s, { id: ++seq, room: r, date: d, slot: s, guests: Math.max(2, t.max - (h % 4)), serving: !!(h % 2), source: h % 5 ? 'miniapp' : 'manual', name: names[h % names.length], phone: h % 5 ? null : '+998 90 ' + (100 + h % 900) + ' 45 67', username: h % 5 ? 'mehmon' + (h % 97) : null, note: null }); }
+    db.set(d, m); };
+  return { async schedule(d) { seed(d); const m = db.get(d); return { date: d, today: todayStr(), rooms: Array.from({ length: 30 }, (_, i) => ({ number: i + 1, type: typeOf(i + 1), closed: closed.has(i + 1), day: m.get(i + 1 + ':day') || null, evening: m.get(i + 1 + ':evening') || null })) }; },
+    async create(b) { seed(b.date); const m = db.get(b.date); if (m.has(b.room + ':' + b.slot)) throw new Error('Bu xona shu vaqtga band'); m.set(b.room + ':' + b.slot, { id: ++seq, ...b, source: 'manual' }); },
+    async cancel(id) { for (const m of db.values()) for (const [k, v] of m) if (v.id === id) m.delete(k); },
+    async close(room, c) { c ? closed.add(room) : closed.delete(room); } }; })();
+async function call(path, body) {
+  const r = await fetch(path + (body ? '' : (path.includes('?') ? '&' : '?') + 'k=' + encodeURIComponent(K)), body ? { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ k: K, ...body }) } : { cache: 'no-store' });
+  const j = await r.json().catch(() => ({ ok: false, error: 'Server javob bermadi' })); if (!r.ok || !j.ok) throw new Error(j.error || 'Xato'); return j;
+}
+const api = DEMO ? mock : { schedule: (d) => call('../api/admin/bron?date=' + d), create: (b) => call('../api/admin/bron/create', b), cancel: (id) => call('../api/admin/bron/cancel', { id }), close: (room, closed) => call('../api/admin/bron/close', { room, closed }) };
+
+let tt; const toast = (m) => { const t = $('#toast'); t.textContent = m; t.classList.add('on'); clearTimeout(tt); tt = setTimeout(() => t.classList.remove('on'), 2600); };
+async function load() {
+  try { S.data = await api.schedule(S.date); $('#upd').textContent = 'yangilandi ' + new Date().toTimeString().slice(0, 5); }
+  catch (e) { $('#upd').textContent = 'aloqa yo\'q'; if (!S.data) $('#list').innerHTML = `<p class="gate">${esc(e.message)}. Botda /bron buyrug'ini qayta yuboring.</p>`; return; }
+  render();
+}
+function render() {
+  const d = S.data; $('#dTxt').textContent = (S.date === d.today ? 'Bugun · ' : '') + dTxt(S.date); $('#dPick').value = S.date;
+  const all = d.rooms.flatMap((r) => [r.day, r.evening]).filter(Boolean);
+  const guests = all.reduce((s, b) => s + b.guests, 0), open = d.rooms.filter((r) => !r.closed);
+  $('#kpi').innerHTML = `<div class="g"><small>Bronlar</small><b>${all.length}</b></div><div><small>Mehmonlar</small><b>${guests}</b></div><div><small>Kunduzi bo'sh</small><b>${open.filter((r) => !r.day).length}</b></div><div><small>Kechqurun bo'sh</small><b>${open.filter((r) => !r.evening).length}</b></div>`;
+  $('#tabs').innerHTML = [['all', 'Hammasi'], ['small', 'Kichik 1–10'], ['medium', "O'rta 11–20"], ['large', 'Katta 21–30']].map(([k, n]) => `<button data-tab="${k}" class="${S.tab === k ? 'on' : ''}">${n}</button>`).join('');
+  const cell = (r, s) => { const b = r[s];
+    if (b) return `<button class="cell busy${b.source === 'manual' ? ' man' : ''}" data-b="${r.number}:${s}"><small>${SLOT[s]}${b.source === 'manual' ? ' · qo\'lda' : ''}</small><span>${esc(b.name || 'Mehmon')}</span><em>${b.guests} kishi${b.serving ? ' · servirovka' : ''}</em></button>`;
+    return `<button class="cell free" data-f="${r.number}:${s}" ${r.closed ? 'disabled' : ''}><small>${SLOT[s]}</small><span>${r.closed ? 'yopiq' : '+ Bo\'sh'}</span></button>`; };
+  $('#list').innerHTML = Object.keys(TYPES).filter((t) => S.tab === 'all' || S.tab === t).map((t) => `<section class="grp"><h2>${TYPES[t].n} xonalar · ${TYPES[t].l}</h2><div class="grid">${
+    d.rooms.filter((r) => r.type === t).map((r) => `<div class="room${r.closed ? ' closed' : ''}"><div class="rh"><b>${r.number}</b><small>xona</small><button data-c="${r.number}">${r.closed ? 'Ochish' : 'Yopish'}</button></div>${cell(r, 'day')}${cell(r, 'evening')}</div>`).join('')}</div></section>`).join('');
+}
+const modal = (h) => { $('#card').innerHTML = h; $('#veil').classList.add('on'); };
+const ask = (m) => new Promise((ok) => { if (DEMO) return ok(true); try { if (tg && tg.initData && tg.showConfirm) return tg.showConfirm(m, (y) => ok(!!y)); } catch (e) {} ok(window.confirm(m)); });
+const shut = () => $('#veil').classList.remove('on');
+$('#veil').addEventListener('click', (e) => { if (e.target.id === 'veil') shut(); });
+document.addEventListener('keydown', (e) => { if (e.key === 'Escape') shut(); });
+$('#tabs').addEventListener('click', (e) => { const b = e.target.closest('[data-tab]'); if (b) { S.tab = b.dataset.tab; render(); } });
+$('#prev').onclick = () => { S.date = addDays(S.date, -1); load(); };
+$('#next').onclick = () => { S.date = addDays(S.date, 1); load(); };
+$('#tod').onclick = () => { S.date = todayStr(); load(); };
+$('#dPick').onchange = (e) => { if (e.target.value) { S.date = e.target.value; load(); } };
+$('#list').addEventListener('click', async (e) => {
+  const f = e.target.closest('[data-f]'), b = e.target.closest('[data-b]'), c = e.target.closest('[data-c]');
+  if (c) { const n = +c.dataset.c, r = S.data.rooms[n - 1]; if (!r.closed && !(await ask(`${n}-xonani yopasizmi? Mehmonlar uni bron qila olmaydi (mavjud bronlar qoladi).`))) return;
+    try { await api.close(n, !r.closed); toast(r.closed ? `${n}-xona ochildi` : `${n}-xona yopildi`); load(); } catch (er) { toast(er.message); } return; }
+  if (f && !f.disabled) { const [n, s] = f.dataset.f.split(':'); manual(+n, s); }
+  if (b) { const [n, s] = b.dataset.b.split(':'); details(S.data.rooms[n - 1][s]); }
+});
+function manual(n, slot) {
+  const t = TYPES[typeOf(n)]; let serving = true;
+  modal(`<h3>${n}-xona · qo'lda bron</h3><p class="sub">${dTxt(S.date)} · ${SLOT[slot]} · ${t.n} (${t.l})</p>
+  <div class="row2"><label class="f"><span>Necha kishi *</span><input id="mG" type="number" inputmode="numeric" min="1" max="${t.max}" value="${Math.min(t.max, typeOf(n) === 'small' ? 6 : typeOf(n) === 'medium' ? 15 : 20)}"></label>
+  <div class="f"><span>Servirovka</span><div class="seg" id="mS"><button data-v="1" class="on">Bilan</button><button data-v="0">Siz</button></div></div></div>
+  <label class="f"><span>Ism</span><input id="mN" maxlength="60" autocomplete="off" placeholder="Masalan: Akmal aka"></label>
+  <label class="f"><span>Telefon</span><input id="mP" type="tel" maxlength="20" autocomplete="off" placeholder="+998"></label>
+  <label class="f"><span>Izoh</span><input id="mT" maxlength="200" autocomplete="off" placeholder="Masalan: 19:30 da keladi"></label>
+  <p class="err" id="mE"></p><button class="big" id="mOk">Band qilish</button><button class="big ghost" id="mX">Bekor</button>`);
+  $('#mS').onclick = (e) => { const b = e.target.closest('[data-v]'); if (!b) return; serving = b.dataset.v === '1'; $('#mS').querySelectorAll('button').forEach((x) => x.classList.toggle('on', x === b)); };
+  $('#mX').onclick = shut;
+  $('#mOk').onclick = async () => { const g = +$('#mG').value; if (!(g >= 1)) return $('#mE').textContent = 'Necha kishi ekanini yozing'; if (g > t.max) return $('#mE').textContent = `${n}-xona ${t.l}lik`;
+    $('#mOk').disabled = true; $('#mOk').textContent = 'Saqlanmoqda…';
+    try { await api.create({ room: n, date: S.date, slot, guests: g, serving, name: $('#mN').value.trim(), phone: $('#mP').value.trim(), note: $('#mT').value.trim() }); shut(); toast(`${n}-xona band qilindi`); load(); }
+    catch (er) { $('#mE').textContent = er.message; $('#mOk').disabled = false; $('#mOk').textContent = 'Band qilish'; load(); } };
+  setTimeout(() => $('#mG').focus(), 50);
+}
+function details(b) {
+  const tgLink = b.username ? `<a href="https://t.me/${encodeURIComponent(b.username)}" target="_blank" rel="noopener">@${esc(b.username)}</a>` : b.telegramId ? `<a href="tg://user?id=${encodeURIComponent(b.telegramId)}">Telegram'da ochish</a>` : '—';
+  modal(`<h3>${b.room}-xona · №${b.id}</h3><p class="sub">${dTxt(b.date)} · ${SLOT[b.slot]} · ${b.source === 'manual' ? "qo'lda kiritilgan" : 'botdan'}</p>
+  <div class="rows"><div><small>Mehmon</small><b>${esc(b.name || '—')}</b></div><div><small>Kishi</small><b>${b.guests} kishi</b></div>
+  <div><small>Telegram</small><b>${tgLink}</b></div><div><small>Telefon</small><b>${b.phone ? `<a href="tel:${esc(b.phone.replace(/[^\d+]/g, ''))}">${esc(b.phone)}</a>` : '—'}</b></div>
+  <div><small>Servirovka</small><b>${b.serving ? 'Bilan' : "Yo'q"}</b></div><div><small>Izoh</small><b>${esc(b.note || '—')}</b></div></div>
+  <button class="big red" id="dX">Bronni bekor qilish</button><button class="big ghost" id="dC">Yopish</button>`);
+  $('#dC').onclick = shut;
+  $('#dX').onclick = async () => { if (!(await ask(`${b.room}-xonadagi bron bekor qilinsinmi? Mehmonga xabar boradi.`))) return;
+    try { await api.cancel(b.id); shut(); toast('Bron bekor qilindi'); load(); } catch (er) { toast(er.message); } };
+}
+if (!K && !DEMO) $('#list').innerHTML = '<p class="gate">Bu sahifani botdagi /bron buyrug\'idan oching.</p>';
+else { load(); setInterval(() => { if (!document.hidden && !$('#veil').classList.contains('on')) load(); }, 30000); }
+}
+</script>
+</body>
+</html>

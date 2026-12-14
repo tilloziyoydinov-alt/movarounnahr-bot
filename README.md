@@ -1,10 +1,14 @@
 # Movarounnahr choyxona — Telegram bot + Mini App
 
-Bitta Node.js server (paketlarsiz): Mini App sahifasi, bot va buyurtmalar.
+Bitta Node.js server: bot, taom buyurtma sahifasi (menyu) va joy band qilish sahifasi.
+Bot `/start` da ikkita tugma beradi: **🍽 Taom buyurtma qilish** va **🪑 Joy band qilish**.
 
 ## Fayllar
 - `menu.js` — **menyu va narxlar** (narxni shu yerda o'zgartiring)
-- `index.html` — Mini App dizayni
+- `index.html` — taom buyurtma sahifasi (menyu)
+- `bron.html` — joy band qilish sahifasi (`/bron`)
+- `bron-admin.html` — admin uchun bronlar jadvali (`/admin/bron`, botda `/bron` buyrug'i)
+- `bron.js` — bron qoidalari va baza (Postgres)
 - `server.js` — bot, buyurtma qabul qilish, adminga eslatmalar
 - `*.webp` — taom rasmlari
 
@@ -15,6 +19,9 @@ Bitta Node.js server (paketlarsiz): Mini App sahifasi, bot va buyurtmalar.
 | `ADMIN_IDS` | Adminlar ID'si, vergul bilan. ID'ni bilish: botga `/myid` |
 | `MANAGER_IDS` | (ixtiyoriy) 3-eslatmadan keyin xabar oladiganlar |
 | `REMIND_SEC` | Eslatma oralig'i, soniya (standart 60) |
+| `DATABASE_URL` | Bronlar uchun Neon bazasi manzili (Neon → Connect → connection string). Faqat shu yerga yoziladi, kodga emas |
+
+Render → Settings → **Build Command**: `npm install` (bron uchun `pg` paketi kerak).
 
 ## Qanday ishlaydi
 1. Mijoz botda **Menyu**ni ochadi → buyurtma beradi (narx serverda qayta hisoblanadi).
@@ -22,4 +29,12 @@ Bitta Node.js server (paketlarsiz): Mini App sahifasi, bot va buyurtmalar.
 3. Qabul qilinmaguncha har daqiqada yangi eslatma keladi (har biri ovozli bildirishnoma). 3-eslatmadan keyin rahbarga ham boradi.
 4. Qabul qilingach: **Tayyorlanmoqda / Yo'lda / Yetkazildi** → har biri mijozga xabar.
 
-Tekshirish: `<sayt>/health` → `"webhook":"ok"` bo'lishi kerak.
+## Joy band qilish
+- 30 xona: 1–10 kichik (5–6 kishi), 11–20 o'rta (15–18 kishi), 21–30 katta (20+).
+- Har xona kuniga 2 marta: **18:00 gacha** va **18:00 dan keyin**.
+- Mehmon faqat sana, vaqt, **kishi soni**, xona va servirovkani tanlaydi. Ism Telegram'dan olinadi.
+- Bir joyga ikki bron tushmaydi: baza o'zi to'xtatadi (bir vaqtda bosilsa ham). Bekor qilinsa, joy yana bo'shaydi.
+- Admin: botda `/bron` → jadval. Bo'sh katakni bosib qo'lda bron, band katakni bosib bekor qilish, xonani ta'mirga yopish.
+- Yangi bron va bekor qilish adminga Telegram'da keladi.
+
+Tekshirish: `<sayt>/health` → `"webhook":"ok"` va `"bron":"ok"` bo'lishi kerak.

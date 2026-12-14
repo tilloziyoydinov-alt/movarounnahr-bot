@@ -4,13 +4,15 @@
    ADMIN_IDS   — adminlarning Telegram ID'lari, vergul bilan (botga /myid yozib bilinadi)
    MANAGER_IDS — (ixtiyoriy) 3-eslatmadan keyin xabar oladigan rahbar ID'lari
    PUBLIC_URL  — (ixtiyoriy) sayt manzili; Render'da avtomatik RENDER_EXTERNAL_URL olinadi
-   REMIND_SEC  — eslatma oralig'i, soniya (standart 60) */
+   REMIND_SEC  — eslatma oralig'i, soniya (standart 60)
+   DATABASE_URL — Neon (PostgreSQL) manzili: joy band qilish (bron) uchun shart */
 'use strict';
 const http = require('http');
 const fs = require('fs');
 const path = require('path');
 const crypto = require('crypto');
 const MENU = require('./menu.js');
+const BRON = require('./bron.js');
 
 const env = (k, d = '') => String(process.env[k] ?? d).trim();
 const TOKEN = env('BOT_TOKEN');
@@ -31,6 +33,10 @@ const log = (...a) => console.log(new Date().toISOString(), ...a.map((x) => Stri
 const esc = (s) => String(s ?? '').replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 const som = (n) => String(Math.round(n)).replace(/\B(?=(\d{3})+(?!\d))/g, ' ') + " so'm";
 const kgs = (g) => String(+(g / 1000).toFixed(1)).replace('.', ',') + ' kg';
+const SLOT_TXT = { day: "Kunduzi · 18:00 gacha", evening: '18:00 dan keyin' };
+const WD = ['Yak', 'Du', 'Se', 'Chor', 'Pay', 'Ju', 'Sha'];
+const MON = ['yan', 'fev', 'mar', 'apr', 'may', 'iyun', 'iyul', 'avg', 'sen', 'okt', 'noy', 'dek'];
+const dTxt = (d) => { const x = new Date(d + 'T00:00:00Z'); return `${x.getUTCDate()}-${MON[x.getUTCMonth()]}, ${WD[x.getUTCDay()]}`; };
 const hhmm = () => new Date(Date.now() + 5 * 3600e3).toISOString().slice(11, 16); // UZ/KZ vaqti (UTC+5)
 
 async function tg(method, body) {
@@ -156,6 +162,31 @@ async function setStage(no, chatId, st, src) {
   }
 }
 
+/* ---------- bron xabarlari ---------- */
+const bronMsgs = new Map(); // bron id -> [{chat,id,text}]
+function bronText(b) {
+  const who = b.source === 'manual' ? `✍️ Qo'lda: ${esc(b.name || '—')}${b.phone ? ' · ' + esc(b.phone) : ''}` : `👤 ${esc(b.name || 'Mehmon')}${b.username ? ' (@' + esc(b.username) + ')' : ''}${b.telegramId ? ` · <a href="tg://user?id=${b.telegramId}">yozish</a>` : ''}`;
+  return `🪑 <b>YANGI BRON №${b.id}</b>\n\n🚪 <b>${b.room}-xona</b> · ${esc(BRON.TYPES[b.type].label)}\n📅 ${dTxt(b.date)} · ${SLOT_TXT[b.slot]}\n👥 <b>${b.guests} kishi</b> · ${b.serving ? '🍽 servirovka bilan' : 'servirovkasiz'}\n${who}${b.note ? '\n💬 ' + esc(b.note) : ''}`;
+}
+async function bronCreated(b) {
+  const text = bronText(b), list = [];
+  for (const chat of ADMINS) {
+    const m = await safe(tg('sendMessage', { chat_id: chat, text, parse_mode: 'HTML', disable_web_page_preview: true, reply_markup: { inline_keyboard: [[{ text: '❌ Bekor qilish', callback_data: `bx:${b.id}` }]] } }));
+    if (m) list.push({ chat, id: m.message_id, text });
+  }
+  bronMsgs.set(b.id, list);
+  if (b.telegramId && b.source === 'miniapp') safe(tg('sendMessage', { chat_id: b.telegramId, parse_mode: 'HTML', text: `✅ Joy band qilindi!\n\n🚪 <b>${b.room}-xona</b>\n📅 ${dTxt(b.date)} · ${SLOT_TXT[b.slot]}\n👥 ${b.guests} kishi · ${b.serving ? 'servirovka bilan' : 'servirovkasiz'}\n\nRejangiz o'zgarsa, «Joy band qilish» → «Bronlarim» bo'limidan bekor qiling. Savollar: ${MENU.PHONE}`, reply_markup: BASE ? { inline_keyboard: [[{ text: '🍽 Menyuni ko\'rish', web_app: { url: BASE } }]] } : undefined }));
+  log('bron', b.id, b.room, b.date, b.slot);
+}
+function bronCancelled(b, by) {
+  const mark = `\n\n❌ <b>Bekor qilindi</b> · ${esc(by)} · ${hhmm()}`;
+  const list = bronMsgs.get(b.id);
+  if (list && list.length) for (const am of list) safe(tg('editMessageText', { chat_id: am.chat, message_id: am.id, text: am.text.replace('YANGI BRON', 'BRON') + mark, parse_mode: 'HTML', disable_web_page_preview: true }));
+  else for (const chat of ADMINS) safe(tg('sendMessage', { chat_id: chat, parse_mode: 'HTML', text: `❌ <b>Bron №${b.id} bekor qilindi</b> (${esc(by)})\n🚪 ${b.room}-xona · ${dTxt(b.date)} · ${SLOT_TXT[b.slot]}` }));
+  bronMsgs.delete(b.id);
+  if (b.telegramId && by !== 'Mehmon') safe(tg('sendMessage', { chat_id: b.telegramId, text: `❌ Kechirasiz, ${b.room}-xona (${dTxt(b.date)}, ${SLOT_TXT[b.slot]}) broningiz bekor qilindi. Savollar uchun: ${MENU.PHONE}` }));
+}
+
 /* ---------- bot yangilanishlari ---------- */
 const isAdmin = (id) => ADMINS.includes(String(id));
 async function onUpdate(u) {
@@ -167,17 +198,28 @@ async function onUpdate(u) {
       const link = `${BASE}/admin?k=${ADMIN_KEY}`;
       return tg('sendMessage', { chat_id: chat, parse_mode: 'HTML', text: "🔔 <b>Kassa sahifasi</b>\n\nChoyxonadagi telefon yoki planshetda oching. Zakaz kelsa, <b>Qabul qilish</b> bosilmaguncha baland ovozda chalib turadi.\n\n• Brauzerda (Chrome/Safari) ochish tavsiya qilinadi\n• Ekran o'chmasin, quvvatga ulab qo'ying\n• Havolani begonalarga bermang", reply_markup: { inline_keyboard: [[{ text: '🌐 Brauzerda ochish', url: link }], [{ text: '📱 Telegram ichida ochish', web_app: { url: link } }]] } });
     }
+    if ((t === '/bron' || t.startsWith('/bron@')) && isAdmin(m.from.id) && BASE) {
+      const link = `${BASE}/admin/bron?k=${ADMIN_KEY}`;
+      return tg('sendMessage', { chat_id: chat, parse_mode: 'HTML', text: "🗓 <b>Bronlar jadvali</b>\n\n30 ta xona, kunduzi va kechqurun. Bo'sh katakni bossangiz qo'lda bron qo'shasiz, band katakni bossangiz bekor qilasiz.\n\n• Havolani begonalarga bermang", reply_markup: { inline_keyboard: [[{ text: '🌐 Brauzerda ochish', url: link }], [{ text: '📱 Telegram ichida ochish', web_app: { url: link } }]] } });
+    }
     if (t.startsWith('/start') || t) {
       return tg('sendMessage', {
         chat_id: chat, parse_mode: 'HTML',
-        text: `Assalomu alaykum, <b>${esc(m.from.first_name || '')}</b>! 👋\n\n<b>Movarounnahr choyxonasi</b>ga xush kelibsiz.\n🍚 Qozondan endi tushgan osh, qozon kabob, siltama va dimlama\n🎁 Har bir oshga <b>qalampir sho'rva sovg'a</b>\n🚚 ${som(MENU.FREE)}dan dostavka bepul\n\nPastdagi tugmani bosing 👇` + (isAdmin(m.from.id) ? '\n\n<i>Siz adminsiz: yangi buyurtmalar shu chatga keladi. Jiringlaydigan kassa sahifasi: /kassa</i>' : ''),
-        reply_markup: BASE ? { inline_keyboard: [[{ text: '🍽 Menyuni ochish', web_app: { url: BASE } }]] } : undefined,
+        text: `Assalomu alaykum, <b>${esc(m.from.first_name || '')}</b>! 👋\n\n<b>Movarounnahr choyxonasi</b>ga xush kelibsiz.\n\nNima qilamiz?\n🍽 <b>Taom buyurtma qilish</b> — osh, qozon kabob, siltama va boshqalar uyingizga\n🪑 <b>Joy band qilish</b> — davrangiz uchun xona: kunduzi yoki 18:00 dan keyin` + (isAdmin(m.from.id) ? '\n\n<i>Siz adminsiz. Buyurtma va bronlar shu chatga keladi. Kassa sahifasi: /kassa · Bronlar jadvali: /bron</i>' : ''),
+        reply_markup: BASE ? { inline_keyboard: [[{ text: '🍽 Taom buyurtma qilish', web_app: { url: BASE } }], [{ text: '🪑 Joy band qilish', web_app: { url: BASE + '/bron' } }]] } : undefined,
       });
     }
   }
   if (u.callback_query) {
     const q = u.callback_query, [k, noS, chatS, st] = String(q.data || '').split(':'), no = +noS, chatId = +chatS;
     if (!isAdmin(q.from.id)) return tg('answerCallbackQuery', { callback_query_id: q.id, text: "Ruxsat yo'q", show_alert: true });
+    if (k === 'bx') {
+      try {
+        const b = await BRON.cancel(no, { admin: q.from.first_name || 'Admin' });
+        bronCancelled(b, q.from.first_name || 'Admin');
+        return tg('answerCallbackQuery', { callback_query_id: q.id, text: 'Bron bekor qilindi' });
+      } catch (e) { return tg('answerCallbackQuery', { callback_query_id: q.id, text: e.message, show_alert: true }); }
+    }
     const src = q.message ? { chat: q.message.chat.id, id: q.message.message_id, text: q.message.text } : null;
     if (k === 'a' || k === 'x') {
       const r = await decide(no, chatId, k === 'a', q.from.first_name || 'Admin', src);
@@ -193,7 +235,7 @@ async function onUpdate(u) {
 
 /* ---------- HTTP server ---------- */
 const TYPES = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.webp': 'image/webp' };
-const PUBLIC = new Set(['index.html', 'menu.js', ...fs.readdirSync(__dirname).filter((f) => f.endsWith('.webp'))]);
+const PUBLIC = new Set(['index.html', 'menu.js', 'bron.html', ...fs.readdirSync(__dirname).filter((f) => f.endsWith('.webp'))]);
 let setupInfo = { webhook: 'tekshirilmagan' };
 
 function send(res, code, obj) { res.writeHead(code, { 'Content-Type': 'application/json; charset=utf-8' }); res.end(JSON.stringify(obj)); }
@@ -206,7 +248,7 @@ async function setup() {
   if (!BASE) { setupInfo = { webhook: "PUBLIC_URL yo'q" }; return; }
   try {
     await tg('setWebhook', { url: `${BASE}/telegram/webhook`, secret_token: SECRET, allowed_updates: ['message', 'callback_query'], drop_pending_updates: false });
-    await safe(tg('setMyCommands', { commands: [{ command: 'start', description: 'Menyu' }, { command: 'myid', description: 'Telegram ID' }] }));
+    await safe(tg('setMyCommands', { commands: [{ command: 'start', description: 'Taom buyurtma / Joy band qilish' }, { command: 'myid', description: 'Telegram ID' }] }));
     await safe(tg('setChatMenuButton', { menu_button: { type: 'web_app', text: 'Menyu', web_app: { url: BASE } } }));
     const me = await tg('getMe');
     setupInfo = { webhook: 'ok', bot: '@' + me.username };
@@ -214,12 +256,57 @@ async function setup() {
   } catch (e) { setupInfo = { webhook: 'xato: ' + e.message }; log('setup', e.message); }
 }
 
+/* ---------- bron API ---------- */
+const lastBronAt = new Map();
+async function bronApi(req, res, url) {
+  const p = url.pathname;
+  const fail = (e) => send(res, e instanceof BRON.BronError ? e.status : 500, { ok: false, error: e instanceof BRON.BronError ? e.message : 'Server xatosi, qayta urinib ko\'ring' });
+  try {
+    if (req.method === 'GET' && p === '/api/bron/availability') return send(res, 200, { ok: true, ...(await BRON.availability(url.searchParams.get('date') || BRON.today())) });
+    if (p.startsWith('/api/bron/')) {
+      if (req.method !== 'POST') return send(res, 405, { ok: false });
+      let b; try { b = JSON.parse(await readBody(req, 8192)); } catch { return send(res, 400, { ok: false, error: "Noto'g'ri so'rov" }); }
+      const user = checkInitData(b.initData);
+      if (!user || !user.id) return send(res, 401, { ok: false, error: 'Botni qayta oching' });
+      if (p === '/api/bron/mine') return send(res, 200, { ok: true, list: await BRON.mine(user.id) });
+      if (p === '/api/bron/cancel') { const x = await BRON.cancel(b.id, { telegramId: user.id }); bronCancelled(x, 'Mehmon'); return send(res, 200, { ok: true }); }
+      if (p === '/api/bron/create') {
+        if (Date.now() - (lastBronAt.get(user.id) || 0) < 5000) return send(res, 429, { ok: false, error: 'Biroz kuting' });
+        lastBronAt.set(user.id, Date.now());
+        const x = await BRON.create(b, { source: 'miniapp', user });
+        bronCreated(x).catch((e) => log('bron notify', e.message));
+        return send(res, 200, { ok: true, bron: { id: x.id, room: x.room, date: x.date, slot: x.slot, guests: x.guests, serving: x.serving } });
+      }
+      return send(res, 404, { ok: false });
+    }
+    /* admin: kalit (k) bilan, kassa sahifasi bilan bir xil */
+    if (req.method === 'GET' && p === '/api/admin/bron') {
+      if (!keyOk(url.searchParams.get('k'))) return send(res, 401, { ok: false, error: 'Havola eskirgan' });
+      return send(res, 200, { ok: true, ...(await BRON.schedule(url.searchParams.get('date') || BRON.today())) });
+    }
+    if (req.method === 'POST' && p.startsWith('/api/admin/bron/')) {
+      let b; try { b = JSON.parse(await readBody(req, 8192)); } catch { return send(res, 400, { ok: false }); }
+      if (!keyOk(b.k)) return send(res, 401, { ok: false, error: 'Havola eskirgan' });
+      if (p === '/api/admin/bron/create') { const x = await BRON.create(b, { source: 'manual', admin: 'Admin panel' }); bronCreated(x).catch(() => {}); return send(res, 200, { ok: true, bron: x }); }
+      if (p === '/api/admin/bron/cancel') { const x = await BRON.cancel(b.id, { admin: 'Admin panel' }); bronCancelled(x, 'Admin panel'); return send(res, 200, { ok: true }); }
+      if (p === '/api/admin/bron/close') { await BRON.setClosed(b.room, !!b.closed); return send(res, 200, { ok: true }); }
+    }
+    return send(res, 404, { ok: false });
+  } catch (e) { if (!(e instanceof BRON.BronError)) log('bron', e.message); return fail(e); }
+}
+
 const server = http.createServer(async (req, res) => {
   try {
     const url = new URL(req.url, 'http://x');
     if (url.pathname === '/health') {
       if (TOKEN && setupInfo.webhook !== 'ok') await setup();
-      return send(res, 200, { ok: true, token: !!TOKEN, admins: ADMINS.length, managers: MANAGERS.length, url: BASE || null, pending: [...orders.values()].filter((o) => o.status === 'new').length, ...setupInfo });
+      return send(res, 200, { ok: true, token: !!TOKEN, admins: ADMINS.length, managers: MANAGERS.length, url: BASE || null, pending: [...orders.values()].filter((o) => o.status === 'new').length, ...setupInfo, bron: await BRON.ping() });
+    }
+    if (url.pathname.startsWith('/api/bron') || url.pathname.startsWith('/api/admin/bron')) return bronApi(req, res, url);
+    if ((url.pathname === '/bron' || url.pathname === '/admin/bron') && (req.method === 'GET' || req.method === 'HEAD')) {
+      const f = url.pathname === '/bron' ? 'bron.html' : 'bron-admin.html';
+      res.writeHead(200, { 'Content-Type': TYPES['.html'], 'Cache-Control': 'no-cache', 'X-Content-Type-Options': 'nosniff', ...(f !== 'bron.html' ? { 'X-Robots-Tag': 'noindex', 'Referrer-Policy': 'no-referrer' } : {}) });
+      return req.method === 'HEAD' ? res.end() : fs.createReadStream(path.join(__dirname, f)).pipe(res);
     }
     if (req.method === 'POST' && url.pathname === '/telegram/webhook') {
       if (!SECRET || req.headers['x-telegram-bot-api-secret-token'] !== SECRET) return send(res, 401, { ok: false });
@@ -267,5 +354,9 @@ const server = http.createServer(async (req, res) => {
   } catch (e) { log('http', e.message); if (!res.headersSent) send(res, 500, { ok: false, error: 'Server xatosi' }); }
 });
 
+(function initDb(n) { // baza uyg'onguncha qayta urinadi
+  BRON.init(env('DATABASE_URL')).then((ok) => log('bron db:', ok ? 'ok' : "DATABASE_URL yo'q — bron o'chiq"))
+    .catch((e) => { log('bron db xato:', String(e.message).replace(/postgres(ql)?:\/\/\S+/g, 'postgres://***')); setTimeout(() => initDb(n + 1), Math.min(60, 5 * n) * 1000); });
+})(1);
 server.listen(PORT, () => { log(`server :${PORT}`, 'admins:', ADMINS.length, 'url:', BASE || '-'); setup(); });
 process.on('unhandledRejection', (e) => log('unhandled', e && e.message));
