@@ -70,7 +70,8 @@ Ikkalasidan biri ulanishi bilan sinov rejimi o'zi o'chadi (majburan yoqish: `PAY
 
 ## Admin panel sayti
 - Manzil: `https://movarounnahr-bot.onrender.com/panel` — Telegram'siz, oddiy brauzerda (choyxonadagi kompyuter / monoblokda doim ochiq turadi).
-- Birinchi kirish: Telegram botda admin **/panel** yozadi → rahbar logini va paroli keladi. Parol unutilsa — o'sha xabardagi «Rahbar parolini yangilash».
+- Rahbar logini va paroli Render → Environment'da: `PANEL_LOGIN`, `PANEL_PASSWORD`. Keyin ularni panelning o'zidan («Xodimlar» → «Login va parolim») o'zgartirsa bo'ladi; paneldagi o'zgarish server qayta ishga tushganda qaytib ketmaydi. Environment'dagi qiymat o'zgartirilsa — o'shasi qo'llanadi.
+- Parol esdan chiqsa: botda admin **/panel** → «Parol esdan chiqdi» tugmasi yangi parolni Telegram'ga yuboradi.
 - Rahbar «Xodimlar» bo'limida kassirlarga alohida login beradi — har bir zakazda kim qabul qilgani yoziladi.
 - Yangi zakaz kelganda **qabul qilinmaguncha siren chaladi**, ekran qizil miltillaydi. Panelni ochgach bir marta **«Panelni ishga tushirish»** bosiladi (brauzer ovozga ruxsat so'raydi). Kompyuterda ovoz baland bo'lsin, ekran o'chmasin.
 - Bo'limlar: Zakazlar (Yangi → Oshxonada → Yo'lda → Yetkazildi), Tarix, Bronlar, Mijozlar (keshbek balansi bilan), Sharhlar, Xodimlar.

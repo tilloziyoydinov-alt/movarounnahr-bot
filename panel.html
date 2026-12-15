@@ -223,7 +223,7 @@ input:focus,textarea:focus,select:focus{border-color:var(--acc)}
     <label for="lp">Parol</label><input id="lp" type="password" autocomplete="current-password" required>
     <div class="err" id="lerr"></div>
     <button class="btn w" type="submit">Kirish</button>
-    <p style="color:var(--mute);font-size:12.5px;margin:16px 0 0">Birinchi kirish: Telegram botda <b>/panel</b> buyrug'ini bering — login va parol keladi.</p>
+    
   </form>
 </div>
 
@@ -289,8 +289,8 @@ input:focus,textarea:focus,select:focus{border-color:var(--acc)}
           <form class="cardx" id="addStaff"><h3>Yangi xodim</h3><p style="color:var(--mute);margin:0;font-size:13.5px">Har bir kassir/admin o'z logini bilan kiradi — kim qabul qilgani ko'rinadi.</p>
             <label>Ismi</label><input id="sn" placeholder="Masalan, Dilshod" required><label>Login (lotin harflarda)</label><input id="sl" placeholder="dilshod" required><label>Parol (kamida 6 belgi)</label><input id="sp" required minlength="6">
             <div class="err" id="serr"></div><button class="btn w" type="submit">Qo'shish</button></form>
-          <form class="cardx" id="myPass" style="margin-top:14px"><h3>Parolimni o'zgartirish</h3>
-            <label>Eski parol</label><input id="po" type="password" autocomplete="current-password" required><label>Yangi parol</label><input id="pn" type="password" autocomplete="new-password" minlength="6" required>
+          <form class="cardx" id="myPass" style="margin-top:14px"><h3>Login va parolim</h3><p style="color:var(--mute);margin:0;font-size:13.5px">Faqat o'zgartirmoqchi bo'lganingizni yozing. Tasdiqlash uchun joriy parol kerak.</p>
+            <label>Login</label><input id="pl" autocomplete="username"><label>Yangi parol (o'zgarmasa — bo'sh qoldiring)</label><input id="pn" type="password" autocomplete="new-password" minlength="6"><label>Joriy parol</label><input id="po" type="password" autocomplete="current-password" required>
             <div class="err" id="perr"></div><button class="btn w" type="submit">Saqlash</button></form>
         </div>
       </div>
@@ -439,11 +439,11 @@ async function loadReviews(){const j=await api('/api/panel/reviews').catch(()=>n
  (j.list.map(r=>`<div class="rv${r.hidden?' hid':''}"><div><b>${esc(r.name||'Mehmon')}</b> <span class="s">${'★'.repeat(r.rating)}${'☆'.repeat(5-r.rating)}</span> <span style="color:var(--mute);font-size:13px">· ${dmy(r.created_at)}${r.order_no?' · №'+r.order_no:''}</span>${r.text?`<p>${esc(r.text)}</p>`:''}</div><button class="btn ${r.hidden?'':'g'} s" data-rid="${r.id}" data-hide="${r.hidden?0:1}">${r.hidden?'Ko‘rsatish':'Yashirish'}</button></div>`).join('')||'<div class="empty">Hali sharh yo‘q</div>')}
 
 /* ---------- xodimlar ---------- */
-async function loadStaff(){const owner=ME.me.role==='owner';$('#addStaff').hidden=!owner;if(!owner){$('#staffList').innerHTML='<div class="cardx"><h3>Hisobim</h3><p style="color:var(--mute)">'+esc(ME.me.name)+' · '+esc(ME.me.login)+'</p></div>';return}
+async function loadStaff(){const owner=ME.me.role==='owner';$('#pl').value=ME.me.login;$('#addStaff').hidden=!owner;if(!owner){$('#staffList').innerHTML='<div class="cardx"><h3>Hisobim</h3><p style="color:var(--mute)">'+esc(ME.me.name)+' · '+esc(ME.me.login)+'</p></div>';return}
  const j=await api('/api/panel/staff').catch(()=>null);if(!j)return;
  $('#staffList').innerHTML=`<table class="tbl"><tr><th>Ism</th><th>Login</th><th>Roli</th><th>Oxirgi kirish</th><th></th></tr>${j.list.map(s=>`<tr><td><b>${esc(s.name)}</b></td><td>${esc(s.login)}</td><td>${s.role==='owner'?'<span class="stt ok">Rahbar</span>':'Xodim'}</td><td>${s.lastLogin?dmy(s.lastLogin):'—'}</td><td style="text-align:right">${s.role==='owner'?'':`<button class="btn g s" data-rsstaff="${s.id}">Parolni yangilash</button> <button class="btn r s" data-rmstaff="${s.id}">O‘chirish</button>`}</td></tr>`).join('')}</table>`}
 $('#addStaff').onsubmit=async e=>{e.preventDefault();$('#serr').textContent='';try{await api('/api/panel/staff/add',{name:$('#sn').value,login:$('#sl').value,password:$('#sp').value});['#sn','#sl','#sp'].forEach(x=>$(x).value='');toast('Xodim qo‘shildi');loadStaff()}catch(er){$('#serr').textContent=er.message}};
-$('#myPass').onsubmit=async e=>{e.preventDefault();$('#perr').textContent='';try{await api('/api/panel/password',{old:$('#po').value,password:$('#pn').value});$('#po').value=$('#pn').value='';toast('Parol o‘zgardi')}catch(er){$('#perr').textContent=er.message}};
+$('#myPass').onsubmit=async e=>{e.preventDefault();$('#perr').textContent='';try{const j=await api('/api/panel/password',{old:$('#po').value,login:$('#pl').value,password:$('#pn').value});$('#po').value=$('#pn').value='';ME.me=j.me;$('#pl').value=j.me.login;$('#meBox small').textContent=(ME.me.role==='owner'?'Rahbar':'Xodim')+' · '+ME.me.login;toast('Saqlandi')}catch(er){$('#perr').textContent=er.message}};
 
 $('#clock').textContent=hm(Date.now());document.body.dataset.tab='orders';
 boot().then(()=>{if(!ME)showLogin()});

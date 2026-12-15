@@ -24,6 +24,7 @@ async function init(p, secretSeed) {
       created_at TIMESTAMPTZ NOT NULL DEFAULT now(),
       last_login TIMESTAMPTZ
     );
+    CREATE TABLE IF NOT EXISTS panel_meta (k TEXT PRIMARY KEY, v TEXT NOT NULL);
   `);
   pool = p;
   return true;
@@ -112,4 +113,32 @@ async function ensureOwner(reset) {
   return { login: 'admin', password: pw, created: true };
 }
 
-module.exports = { init, enabled, current, login, sign, cookieHeader, list, add, remove, setPassword, ensureOwner, pub, DAYS };
+/* Render → Environment: PANEL_LOGIN va PANEL_PASSWORD — rahbar hisobi.
+   Faqat qiymatlar o'zgarganda qo'llanadi: paneldan o'zgartirilgan login/parol server qayta ishga tushganda qaytib ketmaydi. */
+async function applyEnvOwner(loginName, pw) {
+  if (!pool || !loginName || !pw) return false;
+  const lg = cleanLogin(loginName);
+  if (lg.length < 3 || String(pw).length < 6) return false;
+  const fp = crypto.createHash('sha256').update(lg + '\n' + pw).digest('hex');
+  const was = (await pool.query("SELECT v FROM panel_meta WHERE k = 'env_owner'")).rows[0];
+  if (was && was.v === fp) return false;
+  const o = (await pool.query("SELECT id FROM staff WHERE role = 'owner' ORDER BY id LIMIT 1")).rows[0];
+  await pool.query('DELETE FROM staff WHERE login = $1 AND role <> \'owner\'', [lg]);
+  if (o) await pool.query('UPDATE staff SET login = $2, pass = $3, active = TRUE WHERE id = $1', [o.id, lg, hash(pw)]);
+  else await pool.query("INSERT INTO staff (login, name, pass, role) VALUES ($1,'Rahbar',$2,'owner')", [lg, hash(pw)]);
+  await pool.query("INSERT INTO panel_meta (k, v) VALUES ('env_owner', $1) ON CONFLICT (k) DO UPDATE SET v = EXCLUDED.v", [fp]);
+  return true;
+}
+/* o'z login va/yoki parolini o'zgartirish (eski parol tekshirilgandan keyin) */
+async function changeOwn(id, { login: l, password }) {
+  if (l !== undefined && l !== null && String(l).trim()) {
+    const lg = cleanLogin(l);
+    if (lg.length < 3) throw new Error("Login kamida 3 ta lotin harf/raqam bo'lsin");
+    try { await pool.query('UPDATE staff SET login = $2 WHERE id = $1', [id, lg]); }
+    catch (e) { if (e.code === '23505') throw new Error('Bunday login band'); throw e; }
+  }
+  if (password) await setPassword(id, password);
+  return (await pool.query('SELECT * FROM staff WHERE id = $1', [id])).rows[0];
+}
+
+module.exports = { applyEnvOwner, changeOwn, init, enabled, current, login, sign, cookieHeader, list, add, remove, setPassword, ensureOwner, pub, DAYS };

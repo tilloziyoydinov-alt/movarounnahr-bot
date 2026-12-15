@@ -299,8 +299,7 @@ async function onUpdate(u) {
     }
     if ((t === '/panel' || t.startsWith('/panel@')) && isAdmin(m.from.id)) {
       if (!PANEL.enabled() || !BASE) return tg('sendMessage', { chat_id: chat, text: "Admin panel uchun baza (DATABASE_URL) kerak." });
-      const o = await PANEL.ensureOwner(false);
-      return tg('sendMessage', { chat_id: chat, parse_mode: 'HTML', text: `🖥 <b>Admin panel</b> — choyxonadagi kompyuterda doim ochiq turadigan sayt:\n${BASE}/panel\n\n` + (o.password ? `Login: <code>${o.login}</code>\nParol: <code>${o.password}</code>\n\n<i>Parolni hech kimga bermang. Xodimlar uchun alohida login panelning «Xodimlar» bo'limida qo'shiladi.</i>` : `Rahbar logini: <code>${o.login}</code>\nParolni unutgan bo'lsangiz — pastdagi tugma yangisini beradi.`), reply_markup: { inline_keyboard: [[{ text: '🌐 Panelni ochish', url: `${BASE}/panel` }], ...(o.password ? [] : [[{ text: '🔑 Rahbar parolini yangilash', callback_data: 'pw' }]])] } });
+      return tg('sendMessage', { chat_id: chat, parse_mode: 'HTML', text: `🖥 <b>Admin panel</b> — choyxonadagi kompyuterda doim ochiq turadigan sayt:\n${BASE}/panel\n\nLogin va parolni panelning «Xodimlar» bo'limida o'zgartirish mumkin.`, reply_markup: { inline_keyboard: [[{ text: '🌐 Panelni ochish', url: `${BASE}/panel` }], [{ text: '🆘 Parol esdan chiqdi — yangisini berish', callback_data: 'pw' }]] } });
     }
     if ((t === '/kabinet' || t.startsWith('/kabinet@')) && BASE) {
       await CLUB.touch(m.from).catch(() => null);
@@ -534,11 +533,11 @@ async function panelApi(req, res, url) {
     }
     if (p === '/api/panel/review') { await CLUB.hideReview(b.id, !!b.hidden); return send(res, 200, { ok: true }); }
     if (p === '/api/panel/password') {
-      try { await PANEL.login(clientIp(req), me.login, b.old); } catch (e) { return send(res, 400, { ok: false, error: "Eski parol noto'g'ri" }); }
-      try { await PANEL.setPassword(me.id, b.password); } catch (e) { return send(res, 400, { ok: false, error: e.message }); }
-      const s = await PANEL.login(clientIp(req), me.login, b.password);
+      try { await PANEL.login(clientIp(req), me.login, b.old); } catch (e) { return send(res, 400, { ok: false, error: "Joriy parol noto'g'ri" }); }
+      let s;
+      try { s = await PANEL.changeOwn(me.id, { login: b.login, password: b.password || '' }); } catch (e) { return send(res, 400, { ok: false, error: e.message }); }
       res.setHeader('Set-Cookie', PANEL.cookieHeader(PANEL.sign(s), PANEL.DAYS * 86400));
-      return send(res, 200, { ok: true });
+      return send(res, 200, { ok: true, me: PANEL.pub(s) });
     }
     if (!owner) return send(res, 403, { ok: false, error: 'Faqat rahbar uchun' });
     if (p === '/api/panel/staff/add') { try { return send(res, 200, { ok: true, staff: await PANEL.add(b) }); } catch (e) { return send(res, 400, { ok: false, error: e.message }); } }
@@ -634,6 +633,7 @@ function initClub(n) { // kabinet/keshbek jadvallari
   CLUB.init(BRON.db()).then(async () => {
     log('club db: ok');
     await PAY.init(BRON.db()); await PANEL.init(BRON.db(), TOKEN || env('PANEL_SECRET'));
+    if (await PANEL.applyEnvOwner(env('PANEL_LOGIN'), env('PANEL_PASSWORD'))) log('panel: rahbar login/paroli Environment dan qo\'yildi');
     log('pay:', JSON.stringify(PAY.methods()), 'panel: ok');
     await restorePending().catch((e) => log('restore', e.message));
     setInterval(() => CLUB.expireUnpaid(30).then((list) => list.forEach((r) => safe(tg('sendMessage', { chat_id: r.telegram_id, text: `⌛ Buyurtma №${r.no} 30 daqiqada to'lanmadi va bekor qilindi.${r.cb_used ? `\n💚 ${som(r.cb_used)} keshbek qaytarildi.` : ''}` })))).catch((e) => log('expire', e.message)), 60e3);
