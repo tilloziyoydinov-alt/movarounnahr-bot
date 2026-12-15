@@ -113,6 +113,7 @@ table.g{border-collapse:separate;border-spacing:0;width:max-content;min-width:10
 @keyframes fresh{50%{box-shadow:inset 0 0 0 3px var(--green)}}
 .rh .cl{font-size:11px}
 @media (max-width:600px){.kpi{grid-template-columns:repeat(2,minmax(0,1fr))}.g td{width:78px;min-width:78px}.views{margin-left:0}}
+.embed header h1{display:none}.embed header{padding-top:6px}
 </style>
 </head>
 <body>
@@ -152,6 +153,9 @@ const isPast = (d, s) => { const t = todayStr(); return d < t || (d === t && s =
 let saved = 0; try { saved = +localStorage.getItem('bronView') || 0; } catch (e) {}
 const S = { from: /^\d{4}-\d{2}-\d{2}$/.test(Q.get('d') || '') ? Q.get('d') : todayStr(), view: saved || (innerWidth >= 900 ? 7 : 3), data: null, tab: 'all', seen: null, fresh: new Map(), fails: 0 };
 if (S.view === 1 || Q.get('d')) S.from = Q.get('d') || S.from;
+const EMBED = Q.get('embed') === '1', QUIET = Q.get('quiet') === '1';
+if (+Q.get('v') > 0) S.view = +Q.get('v');
+if (EMBED) document.documentElement.classList.add('embed');
 const mock = (() => { const db = new Map(), closed = new Set([17]); let seq = 500;
   const names = ['Akmal aka', 'Jasur', 'Rustam', 'Bekzod', 'Sardor', 'Shoxrux', 'Dilshod', 'Ulug\'bek'];
   const seed = (d) => { if (db.has(d)) return; const m = new Map(); let h = 7; for (const c of d) h = (h * 31 + c.charCodeAt(0)) % 9973;
@@ -184,7 +188,7 @@ async function load() {
     const d = await (DEMO ? mock.range(S.from, S.view) : api.range(S.from, S.view));
     S.fails = 0; S.data = d;
     const now = Date.now(), ids = new Set(d.items.map((b) => b.id));
-    if (S.seen) { const nw = d.items.filter((b) => !S.seen.has(b.id)); if (nw.length) { nw.forEach((b) => S.fresh.set(b.id, now)); toast(`Yangi bron: ${nw.map((b) => b.room + '-xona').join(', ')}`); beep(); } }
+    if (S.seen) { const nw = d.items.filter((b) => !S.seen.has(b.id)); if (nw.length) { nw.forEach((b) => S.fresh.set(b.id, now)); if (!QUIET) { toast(`Yangi bron: ${nw.map((b) => b.room + '-xona').join(', ')}`); beep(); } } }
     S.seen = new Set([...(S.seen || []), ...ids]);
     for (const [id, t] of S.fresh) if (now - t > 90000) S.fresh.delete(id);
     $('#upd').textContent = 'yangilandi ' + new Date().toTimeString().slice(0, 5);
@@ -239,7 +243,7 @@ $('#veil').addEventListener('click', (e) => { if (e.target.id === 'veil') shut()
 document.addEventListener('keydown', (e) => { if (e.key === 'Escape') shut(); });
 $('#tabs').addEventListener('click', (e) => { const b = e.target.closest('[data-tab]'); if (b) { S.tab = b.dataset.tab; render(); } });
 const step = () => (S.view === 1 ? 1 : S.view);
-const setView = (v) => { S.view = v; try { localStorage.setItem('bronView', v); } catch (e) {} load(); };
+const setView = (v) => { S.view = v; if (!EMBED) try { localStorage.setItem('bronView', v); } catch (e) {} load(); };
 $('#views').addEventListener('click', (e) => { const b = e.target.closest('[data-v]'); if (b) setView(+b.dataset.v); });
 $('#prev').onclick = () => { S.from = addDays(S.from, -step()); load(); };
 $('#next').onclick = () => { S.from = addDays(S.from, step()); load(); };

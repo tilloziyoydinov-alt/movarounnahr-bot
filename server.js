@@ -14,6 +14,7 @@ const crypto = require('crypto');
 const MENU = require('./menu.js');
 const BRON = require('./bron.js');
 const CLUB = require('./club.js');
+const CA = require('./club-admin.js');
 
 const env = (k, d = '') => String(process.env[k] ?? d).trim();
 const TOKEN = env('BOT_TOKEN');
@@ -124,7 +125,7 @@ async function newOrder(user, body) {
   if (cb) { no = cb.no; pr.used = cb.used; pr.total = cb.total; } else no = ++orderSeq;
   while (orders.has(no)) no = ++orderSeq;
   const o = { no, chatId: user.id, total: pr.total, status: 'new', stage: '', by: '', adminMsgs: [], reminders: [], n: 0, timer: null,
-    view: { name, phone, addr, user: user.username || '', time: String(f.time || 'Hozir').slice(0, 30), pay: String(f.pay || 'Naqd').slice(0, 20), note: String(f.note || '').slice(0, 300), lines: pr.lines, gifts: pr.gifts, fee: pr.fee, total: pr.total, at: Date.now() } };
+    view: { name, phone, addr, user: user.username || '', time: String(f.time || 'Hozir').slice(0, 30), pay: String(f.pay || 'Naqd').slice(0, 20), note: String(f.note || '').slice(0, 300), lines: pr.lines, gifts: pr.gifts, fee: pr.fee, total: pr.total, used: pr.used || 0, at: Date.now() } };
   for (const [k, v] of orders) if (Date.now() - (v.view ? v.view.at : 0) > 86400e3 && v.status !== 'new') orders.delete(k);
   const uname = user.username ? ` (@${esc(user.username)})` : '';
   o.text = `🔔 <b>YANGI BUYURTMA №${no}</b>\n\n👤 <b>${esc(name)}</b>${uname}\n📞 ${esc(phone)}\n📍 ${esc(addr)}\n🕒 ${esc(String(f.time || 'Hozir').slice(0, 30))} · 💳 ${esc(String(f.pay || 'Naqd').slice(0, 20))}\n\n` +
@@ -148,6 +149,7 @@ async function newOrder(user, body) {
 /* ---------- qabul / bekor / holat (bot va kassa sahifasi uchun umumiy) ---------- */
 async function decide(no, chatId, ok, whoName, src) {
   const o = orders.get(no);
+  if (o && o.restored && src && /YANGI BUYURTMA/.test(src.text || '') && !o.adminMsgs.some((x) => x.id === src.id && x.chat === src.chat)) o.adminMsgs.push({ chat: src.chat, id: src.id });
   if (o && o.status !== 'new') return { ok: false, msg: `Allaqachon: ${o.status === 'ok' ? 'qabul qilingan' : 'bekor qilingan'}` };
   if (o) { o.status = ok ? 'ok' : 'cancel'; o.by = String(whoName).slice(0, 40); stopRemind(o); for (const r of o.reminders) safe(tg('deleteMessage', { chat_id: r.chat, message_id: r.id })); o.reminders = []; }
   const mark = `\n\n${ok ? '✅ <b>Qabul qilindi</b>' : '❌ <b>Bekor qilindi</b>'} · ${esc(whoName)} · ${hhmm()}`;
@@ -182,8 +184,8 @@ function bronText(b) {
   const who = b.source === 'manual' ? `✍️ Qo'lda: ${esc(b.name || '—')}${b.phone ? ' · ' + esc(b.phone) : ''}` : `👤 ${esc(b.name || 'Mehmon')}${b.username ? ' (@' + esc(b.username) + ')' : ''}${b.telegramId ? ` · <a href="tg://user?id=${b.telegramId}">yozish</a>` : ''}`;
   return `🪑 <b>YANGI BRON №${b.id}</b>\n\n🚪 <b>${b.room}-xona</b> · ${esc(BRON.TYPES[b.type].label)}\n📅 ${dTxt(b.date)} · ${SLOT_TXT[b.slot]}\n👥 <b>${b.guests} kishi</b> · ${b.serving ? '🍽 servirovka bilan' : 'servirovkasiz'}\n${who}${b.note ? '\n💬 ' + esc(b.note) : ''}`;
 }
-const panelUrl = (kind, q = '') => `${BASE}/admin${kind === 'bron' ? '/bron' : ''}?k=${ADMIN_KEY}${q}`;
-const adminKb = () => ({ keyboard: [[{ text: '🧾 Buyurtmalar paneli', web_app: { url: panelUrl('kassa') } }, { text: '🗓 Bronlar paneli', web_app: { url: panelUrl('bron') } }]], resize_keyboard: true, is_persistent: true });
+const panelUrl = (kind, q = '') => `${BASE}/admin${kind === 'bron' ? '/bron' : kind === 'kassa' ? '/kassa' : ''}?k=${ADMIN_KEY}${q}`;
+const adminKb = () => ({ keyboard: [[{ text: '🧭 Admin panel', web_app: { url: panelUrl('panel') } }], [{ text: '🧾 Buyurtmalar', web_app: { url: panelUrl('kassa') } }, { text: '🗓 Bronlar grafigi', web_app: { url: panelUrl('bron') } }]], resize_keyboard: true, is_persistent: true });
 async function bronCreated(b) {
   const text = bronText(b), list = [];
   for (const chat of ADMINS) {
@@ -219,24 +221,28 @@ async function onUpdate(u) {
       return tg('sendMessage', { chat_id: chat, parse_mode: 'HTML', text: '👤 <b>Shaxsiy kabinet</b>\nKeshbek balansi, buyurtmalar tarixi, bronlaringiz va sharhlaringiz.', reply_markup: { inline_keyboard: [[{ text: '👤 Kabinetni ochish', web_app: { url: `${BASE}/#kabinet` } }]] } });
     }
     if (t === '/myid' || t.startsWith('/myid@')) return tg('sendMessage', { chat_id: chat, parse_mode: 'HTML', text: `Sizning Telegram ID: <code>${m.from.id}</code>\n${isAdmin(m.from.id) ? '✅ Siz adminsiz.' : 'Admin qilish uchun shu raqamni ADMIN_IDS ga qo\'shing.'}` });
+    if (/^\/(admin|panel)(@|$)/.test(t) && isAdmin(m.from.id) && BASE) {
+      const link = panelUrl('panel');
+      return tg('sendMessage', { chat_id: chat, parse_mode: 'HTML', text: "🧭 <b>Admin panel</b> — hammasi bitta joyda: bugungi zakazlar (ovoz bilan), buyurtmalar tarixi, 30 xona grafigi, mijozlar va keshbek, otzivlar, hisobot.\n\n• Kassadagi planshet yoki telefonda brauzerda oching, ekran o'chmasin\n• Havolani begonalarga bermang", reply_markup: { inline_keyboard: [[{ text: '🌐 Brauzerda ochish', url: link }], [{ text: '📱 Telegram ichida ochish', web_app: { url: link } }]] } });
+    }
     if ((t === '/kassa' || t.startsWith('/kassa@')) && isAdmin(m.from.id) && BASE) {
-      const link = `${BASE}/admin?k=${ADMIN_KEY}`;
+      const link = panelUrl('kassa');
       return tg('sendMessage', { chat_id: chat, parse_mode: 'HTML', text: "🔔 <b>Kassa sahifasi</b>\n\nChoyxonadagi telefon yoki planshetda oching. Zakaz kelsa, <b>Qabul qilish</b> bosilmaguncha baland ovozda chalib turadi.\n\n• Brauzerda (Chrome/Safari) ochish tavsiya qilinadi\n• Ekran o'chmasin, quvvatga ulab qo'ying\n• Havolani begonalarga bermang", reply_markup: { inline_keyboard: [[{ text: '🌐 Brauzerda ochish', url: link }], [{ text: '📱 Telegram ichida ochish', web_app: { url: link } }]] } });
     }
     if ((t === '/bron' || t.startsWith('/bron@')) && isAdmin(m.from.id) && BASE) {
       const link = `${BASE}/admin/bron?k=${ADMIN_KEY}`;
       return tg('sendMessage', { chat_id: chat, parse_mode: 'HTML', text: "🗓 <b>Bronlar jadvali</b>\n\n30 ta xona, kunduzi va kechqurun. Bo'sh katakni bossangiz qo'lda bron qo'shasiz, band katakni bossangiz bekor qilasiz.\n\n• Havolani begonalarga bermang", reply_markup: { inline_keyboard: [[{ text: '🌐 Brauzerda ochish', url: link }], [{ text: '📱 Telegram ichida ochish', web_app: { url: link } }]] } });
     }
-    if (/^\/(kassa|bron)(@|$)/.test(t) && !isAdmin(m.from.id)) return tg('sendMessage', { chat_id: chat, parse_mode: 'HTML', text: `Bu bo'lim faqat adminlar uchun.\nSizning Telegram ID: <code>${m.from.id}</code>\nAdmin bo'lish uchun shu raqamni Render'dagi ADMIN_IDS ga qo'shish kerak.` });
+    if (/^\/(kassa|bron|admin|panel)(@|$)/.test(t) && !isAdmin(m.from.id)) return tg('sendMessage', { chat_id: chat, parse_mode: 'HTML', text: `Bu bo'lim faqat adminlar uchun.\nSizning Telegram ID: <code>${m.from.id}</code>\nAdmin bo'lish uchun shu raqamni Render'dagi ADMIN_IDS ga qo'shish kerak.` });
     if (t.startsWith('/start') || t) {
       const cu = await CLUB.touch(m.from).catch((e) => { log('club', e.message); return null; });
-      if (isAdmin(m.from.id) && BASE) await safe(tg('sendMessage', { chat_id: chat, parse_mode: 'HTML', text: "👨‍💼 <b>Admin panellari</b> pastdagi tugmalarda doim turadi:\n🧾 <b>Buyurtmalar paneli</b> — taom zakazlari\n🗓 <b>Bronlar paneli</b> — 30 xona grafigi, qo'lda bron qo'shish", reply_markup: adminKb() }));
+      if (isAdmin(m.from.id) && BASE) await safe(tg('sendMessage', { chat_id: chat, parse_mode: 'HTML', text: "👨‍💼 <b>Admin tugmalari</b> pastda doim turadi:\n🧭 <b>Admin panel</b> — hammasi bitta joyda: zakazlar, grafik, mijozlar, keshbek, otzivlar, hisobot\n🧾 <b>Buyurtmalar</b> — faqat zakazlar (kassa)\n🗓 <b>Bronlar grafigi</b> — 30 xona, qo'lda bron", reply_markup: adminKb() }));
       await tg('sendMessage', {
         chat_id: chat, parse_mode: 'HTML',
-        text: `Assalomu alaykum, <b>${esc(m.from.first_name || '')}</b>! 👋\n\n<b>Movarounnahr choyxonasi</b>ga xush kelibsiz.\n\nNima qilamiz?\n🍽 <b>Taom buyurtma qilish</b> — osh, qozon kabob, siltama va boshqalar uyingizga\n🪑 <b>Joy band qilish</b> — davrangiz uchun xona: kunduzi yoki 18:00 dan keyin` + (isAdmin(m.from.id) ? '\n\n<i>Siz adminsiz. Buyurtma va bronlar shu chatga keladi. Pastdagi ikki tugma: buyurtmalar paneli va bronlar paneli (yoki /kassa va /bron).</i>' : ''),
+        text: `Assalomu alaykum, <b>${esc(m.from.first_name || '')}</b>! 👋\n\n<b>Movarounnahr choyxonasi</b>ga xush kelibsiz.\n\nNima qilamiz?\n🍽 <b>Taom buyurtma qilish</b> — osh, qozon kabob, siltama va boshqalar uyingizga\n🪑 <b>Joy band qilish</b> — davrangiz uchun xona: kunduzi yoki 18:00 dan keyin` + (isAdmin(m.from.id) ? '\n\n<i>Siz adminsiz. Buyurtma va bronlar shu chatga keladi. Hammasi bitta joyda: 🧭 Admin panel (/admin).</i>' : ''),
         reply_markup: BASE ? { inline_keyboard: [[{ text: '🍽 Taom buyurtma qilish', web_app: { url: BASE } }], [{ text: '🪑 Joy band qilish', web_app: { url: BASE + '/bron' } }],
           [{ text: '👤 Shaxsiy kabinet', web_app: { url: BASE + '/#kabinet' } }],
-          ...(isAdmin(m.from.id) ? [[{ text: '🧾 Buyurtmalar paneli', web_app: { url: `${BASE}/admin?k=${ADMIN_KEY}` } }, { text: '🗓 Bronlar paneli', web_app: { url: `${BASE}/admin/bron?k=${ADMIN_KEY}` } }]] : [])] } : undefined,
+          ...(isAdmin(m.from.id) ? [[{ text: '🧭 Admin panel', web_app: { url: panelUrl('panel') } }]] : [])] } : undefined,
       });
       if (cu && !cu.phone) await safe(tg('sendMessage', { chat_id: chat, parse_mode: 'HTML', text: (cu.is_new ? "✅ Siz klub a'zosi sifatida ro'yxatdan o'tdingiz!\n\n" : '') + `💚 Har bir xariddan <b>${CLUB.CB.pct}–${CLUB.CB.vipPct}% keshbek</b> hisobingizga tushadi.\n📱 Raqamingizni yuboring — buyurtmada qayta yozmaysiz:`, reply_markup: { keyboard: [[{ text: '📱 Kontaktni yuborish', request_contact: true }]], resize_keyboard: true, one_time_keyboard: true } }));
       else if (cu && cu.cashback > 0) await safe(tg('sendMessage', { chat_id: chat, parse_mode: 'HTML', text: `💚 Keshbek balansingiz: <b>${som(cu.cashback)}</b>` }));
@@ -288,7 +294,7 @@ async function setup() {
     await tg('setWebhook', { url: `${BASE}/telegram/webhook`, secret_token: SECRET, allowed_updates: ['message', 'callback_query'], drop_pending_updates: false });
     await safe(tg('setMyCommands', { commands: [{ command: 'start', description: 'Taom buyurtma / Joy band qilish' }, { command: 'kabinet', description: 'Shaxsiy kabinet va keshbek' }, { command: 'myid', description: 'Telegram ID' }] }));
     await safe(tg('setChatMenuButton', { menu_button: { type: 'web_app', text: 'Menyu', web_app: { url: BASE } } }));
-    for (const a of ADMINS) await safe(tg('setMyCommands', { scope: { type: 'chat', chat_id: a }, commands: [{ command: 'start', description: 'Bosh menyu' }, { command: 'kabinet', description: 'Shaxsiy kabinet' }, { command: 'kassa', description: 'Buyurtmalar paneli' }, { command: 'bron', description: 'Bronlar paneli (grafik)' }, { command: 'myid', description: 'Telegram ID' }] }));
+    for (const a of ADMINS) await safe(tg('setMyCommands', { scope: { type: 'chat', chat_id: a }, commands: [{ command: 'start', description: 'Bosh menyu' }, { command: 'admin', description: 'Admin panel (hammasi bitta joyda)' }, { command: 'kabinet', description: 'Shaxsiy kabinet' }, { command: 'kassa', description: 'Buyurtmalar paneli' }, { command: 'bron', description: 'Bronlar paneli (grafik)' }, { command: 'myid', description: 'Telegram ID' }] }));
     const me = await tg('getMe');
     setupInfo = { webhook: 'ok', bot: '@' + me.username };
     log('setup ok', setupInfo.bot);
@@ -362,6 +368,54 @@ async function clubApi(req, res, url) {
   }
 }
 
+/* ---------- yagona admin panel API ---------- */
+async function panelApi(req, res, url) {
+  const p = url.pathname, Q = url.searchParams;
+  try {
+    let b = {};
+    if (req.method === 'POST') { try { b = JSON.parse(await readBody(req, 4096)); } catch { return send(res, 400, { ok: false }); } }
+    if (!keyOk(req.method === 'POST' ? b.k : Q.get('k'))) return send(res, 401, { ok: false, error: "Ruxsat yo'q" });
+    if (!CA.on()) return send(res, 503, { ok: false, error: 'Baza hali ulanmagan, biroz kuting' });
+    const day = (v, d) => (/^\d{4}-\d{2}-\d{2}$/.test(v || '') ? v : d);
+    const t = BRON.today();
+    if (req.method === 'GET') {
+      if (p === '/api/admin/history') return send(res, 200, { ok: true, list: await CA.history({ from: day(Q.get('from'), t), to: day(Q.get('to'), t), status: Q.get('status'), q: Q.get('q') }) });
+      if (p === '/api/admin/customers') return send(res, 200, { ok: true, ...(await CA.customers({ q: Q.get('q'), sort: Q.get('sort') })) });
+      if (p === '/api/admin/reviews') return send(res, 200, { ok: true, ...(await CA.reviews({ days: Q.get('days'), low: Q.get('low') === '1' })) });
+      if (p === '/api/admin/report') {
+        const from = day(Q.get('from'), t), to = day(Q.get('to'), t);
+        if (to < from || (Date.parse(to) - Date.parse(from)) / 864e5 > 400) return send(res, 400, { ok: false, error: "Sana oralig'i noto'g'ri" });
+        return send(res, 200, { ok: true, ...(await CA.report(from, to)) });
+      }
+      if (p === '/api/admin/settings') return send(res, 200, { ok: true, cashback: CLUB.CB });
+    }
+    if (req.method === 'POST') {
+      if (p === '/api/admin/cashback') return send(res, 200, { ok: true, balance: await CA.adjustCashback(b.id, b.amount) });
+      if (p === '/api/admin/review/hide') { await CA.setReviewHidden(b.id, b.hidden); return send(res, 200, { ok: true }); }
+    }
+    return send(res, 405, { ok: false });
+  } catch (e) {
+    if (/Summa|Balansda|topilmadi/.test(e.message)) return send(res, 400, { ok: false, error: e.message });
+    log('panel api', e.message); return send(res, 500, { ok: false, error: "Server xatosi, qayta urinib ko'ring" });
+  }
+}
+
+/* ---------- qayta ishga tushganda tugamagan buyurtmalarni tiklash ---------- */
+async function restoreOrders() {
+  const rows = await CA.openOrders();
+  for (const r of rows) {
+    if (orders.has(r.no)) continue;
+    const v = CA.pubOrder(r), lines = v.lines || [];
+    const o = { no: r.no, chatId: +r.telegram_id, total: r.total, status: r.status, stage: r.stage || '', by: '', adminMsgs: [], reminders: [], n: 0, timer: null, restored: true,
+      view: { name: v.name, phone: v.phone, addr: v.addr, user: '', time: v.time, pay: v.pay, note: v.note, lines, gifts: 0, fee: r.fee, total: r.total, used: r.cb_used, at: v.at } };
+    o.text = `🔔 <b>YANGI BUYURTMA №${r.no}</b>\n\n👤 <b>${esc(v.name)}</b>\n📞 ${esc(v.phone)}\n📍 ${esc(v.addr)}\n🕒 ${esc(v.time)} · 💳 ${esc(v.pay)}\n\n` +
+      lines.map((l) => `• ${esc(l.txt)} — ${som(l.sum)}`).join('\n') + `\n\nDostavka: ${r.fee ? som(r.fee) : 'bepul'}` + (r.cb_used ? `\n💚 Keshbekdan: −${som(r.cb_used)}` : '') + `\n<b>To'lanadi: ${som(r.total)}</b>` + (v.note ? `\n💬 ${esc(v.note)}` : '');
+    orders.set(r.no, o);
+    if (o.status === 'new') o.timer = setInterval(() => remind(o).catch((e) => log('remind', e.message)), REMIND_MS);
+  }
+  if (rows.length) log('restored orders', rows.length);
+}
+
 const server = http.createServer(async (req, res) => {
   try {
     const url = new URL(req.url, 'http://x');
@@ -382,10 +436,11 @@ const server = http.createServer(async (req, res) => {
       send(res, 200, { ok: true });
       return onUpdate(u).catch((e) => log('update', e.message));
     }
-    if (url.pathname === '/admin' && (req.method === 'GET' || req.method === 'HEAD')) {
+    if ((url.pathname === '/admin' || url.pathname === '/admin/kassa') && (req.method === 'GET' || req.method === 'HEAD')) {
       res.writeHead(200, { 'Content-Type': TYPES['.html'], 'Cache-Control': 'no-cache', 'X-Robots-Tag': 'noindex', 'Referrer-Policy': 'no-referrer' });
-      return req.method === 'HEAD' ? res.end() : fs.createReadStream(path.join(__dirname, 'admin.html')).pipe(res);
+      return req.method === 'HEAD' ? res.end() : fs.createReadStream(path.join(__dirname, url.pathname === '/admin' ? 'panel.html' : 'admin.html')).pipe(res);
     }
+    if (['/api/admin/history', '/api/admin/customers', '/api/admin/reviews', '/api/admin/report', '/api/admin/settings', '/api/admin/cashback', '/api/admin/review/hide'].includes(url.pathname)) return panelApi(req, res, url);
     if (url.pathname === '/api/admin/orders') {
       if (!keyOk(url.searchParams.get('k'))) return send(res, 401, { ok: false });
       const list = [...orders.values()].filter((o) => o.view).sort((a, b) => b.view.at - a.view.at).slice(0, 60)
@@ -423,7 +478,7 @@ const server = http.createServer(async (req, res) => {
 });
 
 function initClub(n) { // kabinet/keshbek jadvallari
-  CLUB.init(BRON.db()).then(() => log('club db: ok')).catch((e) => { log('club db xato:', e.message); if (n < 20) setTimeout(() => initClub(n + 1), Math.min(60, 5 * n) * 1000); });
+  CLUB.init(BRON.db()).then(() => { log('club db: ok'); CA.use(BRON.db()); return restoreOrders().catch((e) => log('restore', e.message)); }).catch((e) => { log('club db xato:', e.message); if (n < 20) setTimeout(() => initClub(n + 1), Math.min(60, 5 * n) * 1000); });
 }
 (function initDb(n) { // baza uyg'onguncha qayta urinadi
   BRON.init(env('DATABASE_URL')).then(async (ok) => { log('bron db:', ok ? 'ok' : "DATABASE_URL yo'q — bron o'chiq"); if (ok) initClub(1); })

@@ -47,3 +47,10 @@ Tekshirish: `<sayt>/health` → `"webhook":"ok"` va `"bron":"ok"` bo'lishi kerak
 - **Sharhlar**: 1–5 yulduz + izoh. «Yetkazildi»dan keyin bot mijozdan baho so'raydi. Har bir sharh adminga keladi, **🙈 Ilovada yashirish** tugmasi bilan yashirish mumkin.
 - **Kategoriyalar**: Mini App pastidagi «Kategoriya» — har bir bo'lim alohida sahifada.
 - Pastki blokdagi manzil, ish vaqti, Instagram: `menu.js` → `INFO` (bo'sh bo'lsa ko'rinmaydi).
+
+## Yagona admin panel (`/admin`)
+- Botda admin uchun pastda doim: **🧭 Admin panel**, **🧾 Buyurtmalar**, **🗓 Bronlar grafigi**. Buyruq: `/admin`.
+- Bo'limlar: Bugun (faol zakazlar + ovoz + bugungi grafik), Buyurtmalar tarixi, Grafik, Mijozlar (keshbekni kassada ishlatish/qo'shish), Otzivlar (ilovada yashirish), Hisobot, Sozlama.
+- Ma'lumot `club.js` jadvallaridan olinadi (`club-admin.js`). Keshbek qoidasi `menu.js` dagi `CASHBACK` da.
+- Server qayta ishga tushsa, oxirgi 2 kundagi tugamagan buyurtmalar bazadan tiklanadi va eslatmalar davom etadi.
+- Eski sahifalar: `/admin/kassa` (faqat zakazlar), `/admin/bron` (grafik).
