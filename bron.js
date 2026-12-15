@@ -103,6 +103,18 @@ async function schedule(date) {
   return { date, today: today(), rooms: ROOMS.map((r) => ({ ...r, closed: c.has(r.number), day: by.get(r.number + ':day') || null, evening: by.get(r.number + ':evening') || null })) };
 }
 
+/* Admin grafigi: bir necha kun birdaniga (Family Dent grafigi kabi) */
+async function scheduleRange(from, days) {
+  need(); assertDate(from);
+  days = Math.min(14, Math.max(1, Math.round(+days) || 7));
+  const to = addDays(from, days - 1);
+  const [rows, closed] = await Promise.all([
+    pool.query("SELECT * FROM bron WHERE date BETWEEN $1 AND $2 AND status = 'active' ORDER BY date, room, slot", [from, to]),
+    pool.query('SELECT room FROM bron_closed'),
+  ]);
+  return { from, to, today: today(), days: Array.from({ length: days }, (_, i) => addDays(from, i)), rooms: ROOMS, closed: closed.rows.map((r) => r.room), items: rows.rows.map(row) };
+}
+
 function cleanText(v, n) { const s = String(v ?? '').replace(/[\u0000-\u001f]/g, ' ').trim().slice(0, n); return s || null; }
 
 async function create(input, { source = 'miniapp', user = null, admin = null } = {}) {
@@ -166,4 +178,4 @@ async function setClosed(room, closed) {
 }
 async function close() { if (pool) await pool.end().catch(() => {}); pool = null; }
 
-module.exports = { init, enabled, ping, availability, schedule, create, cancel, mine, setClosed, close, today, addDays, roomType, TYPES, BronError };
+module.exports = { init, enabled, ping, availability, schedule, scheduleRange, create, cancel, mine, setClosed, close, today, addDays, roomType, TYPES, BronError };

@@ -168,10 +168,12 @@ function bronText(b) {
   const who = b.source === 'manual' ? `✍️ Qo'lda: ${esc(b.name || '—')}${b.phone ? ' · ' + esc(b.phone) : ''}` : `👤 ${esc(b.name || 'Mehmon')}${b.username ? ' (@' + esc(b.username) + ')' : ''}${b.telegramId ? ` · <a href="tg://user?id=${b.telegramId}">yozish</a>` : ''}`;
   return `🪑 <b>YANGI BRON №${b.id}</b>\n\n🚪 <b>${b.room}-xona</b> · ${esc(BRON.TYPES[b.type].label)}\n📅 ${dTxt(b.date)} · ${SLOT_TXT[b.slot]}\n👥 <b>${b.guests} kishi</b> · ${b.serving ? '🍽 servirovka bilan' : 'servirovkasiz'}\n${who}${b.note ? '\n💬 ' + esc(b.note) : ''}`;
 }
+const panelUrl = (kind, q = '') => `${BASE}/admin${kind === 'bron' ? '/bron' : ''}?k=${ADMIN_KEY}${q}`;
+const adminKb = () => ({ keyboard: [[{ text: '🧾 Buyurtmalar paneli', web_app: { url: panelUrl('kassa') } }, { text: '🗓 Bronlar paneli', web_app: { url: panelUrl('bron') } }]], resize_keyboard: true, is_persistent: true });
 async function bronCreated(b) {
   const text = bronText(b), list = [];
   for (const chat of ADMINS) {
-    const m = await safe(tg('sendMessage', { chat_id: chat, text, parse_mode: 'HTML', disable_web_page_preview: true, reply_markup: { inline_keyboard: [[{ text: '❌ Bekor qilish', callback_data: `bx:${b.id}` }]] } }));
+    const m = await safe(tg('sendMessage', { chat_id: chat, text, parse_mode: 'HTML', disable_web_page_preview: true, reply_markup: { inline_keyboard: [...(BASE ? [[{ text: '🗓 Grafikda ko\'rish', web_app: { url: panelUrl('bron', '&d=' + b.date) } }]] : []), [{ text: '❌ Bekor qilish', callback_data: `bx:${b.id}` }]] } }));
     if (m) list.push({ chat, id: m.message_id, text });
   }
   bronMsgs.set(b.id, list);
@@ -202,11 +204,14 @@ async function onUpdate(u) {
       const link = `${BASE}/admin/bron?k=${ADMIN_KEY}`;
       return tg('sendMessage', { chat_id: chat, parse_mode: 'HTML', text: "🗓 <b>Bronlar jadvali</b>\n\n30 ta xona, kunduzi va kechqurun. Bo'sh katakni bossangiz qo'lda bron qo'shasiz, band katakni bossangiz bekor qilasiz.\n\n• Havolani begonalarga bermang", reply_markup: { inline_keyboard: [[{ text: '🌐 Brauzerda ochish', url: link }], [{ text: '📱 Telegram ichida ochish', web_app: { url: link } }]] } });
     }
+    if (/^\/(kassa|bron)(@|$)/.test(t) && !isAdmin(m.from.id)) return tg('sendMessage', { chat_id: chat, parse_mode: 'HTML', text: `Bu bo'lim faqat adminlar uchun.\nSizning Telegram ID: <code>${m.from.id}</code>\nAdmin bo'lish uchun shu raqamni Render'dagi ADMIN_IDS ga qo'shish kerak.` });
     if (t.startsWith('/start') || t) {
+      if (isAdmin(m.from.id) && BASE) await safe(tg('sendMessage', { chat_id: chat, parse_mode: 'HTML', text: "👨‍💼 <b>Admin panellari</b> pastdagi tugmalarda doim turadi:\n🧾 <b>Buyurtmalar paneli</b> — taom zakazlari\n🗓 <b>Bronlar paneli</b> — 30 xona grafigi, qo'lda bron qo'shish", reply_markup: adminKb() }));
       return tg('sendMessage', {
         chat_id: chat, parse_mode: 'HTML',
-        text: `Assalomu alaykum, <b>${esc(m.from.first_name || '')}</b>! 👋\n\n<b>Movarounnahr choyxonasi</b>ga xush kelibsiz.\n\nNima qilamiz?\n🍽 <b>Taom buyurtma qilish</b> — osh, qozon kabob, siltama va boshqalar uyingizga\n🪑 <b>Joy band qilish</b> — davrangiz uchun xona: kunduzi yoki 18:00 dan keyin` + (isAdmin(m.from.id) ? '\n\n<i>Siz adminsiz. Buyurtma va bronlar shu chatga keladi. Kassa sahifasi: /kassa · Bronlar jadvali: /bron</i>' : ''),
-        reply_markup: BASE ? { inline_keyboard: [[{ text: '🍽 Taom buyurtma qilish', web_app: { url: BASE } }], [{ text: '🪑 Joy band qilish', web_app: { url: BASE + '/bron' } }]] } : undefined,
+        text: `Assalomu alaykum, <b>${esc(m.from.first_name || '')}</b>! 👋\n\n<b>Movarounnahr choyxonasi</b>ga xush kelibsiz.\n\nNima qilamiz?\n🍽 <b>Taom buyurtma qilish</b> — osh, qozon kabob, siltama va boshqalar uyingizga\n🪑 <b>Joy band qilish</b> — davrangiz uchun xona: kunduzi yoki 18:00 dan keyin` + (isAdmin(m.from.id) ? '\n\n<i>Siz adminsiz. Buyurtma va bronlar shu chatga keladi. Pastdagi ikki tugma: buyurtmalar paneli va bronlar paneli (yoki /kassa va /bron).</i>' : ''),
+        reply_markup: BASE ? { inline_keyboard: [[{ text: '🍽 Taom buyurtma qilish', web_app: { url: BASE } }], [{ text: '🪑 Joy band qilish', web_app: { url: BASE + '/bron' } }],
+          ...(isAdmin(m.from.id) ? [[{ text: '🧾 Buyurtmalar paneli', web_app: { url: `${BASE}/admin?k=${ADMIN_KEY}` } }, { text: '🗓 Bronlar paneli', web_app: { url: `${BASE}/admin/bron?k=${ADMIN_KEY}` } }]] : [])] } : undefined,
       });
     }
   }
@@ -250,6 +255,7 @@ async function setup() {
     await tg('setWebhook', { url: `${BASE}/telegram/webhook`, secret_token: SECRET, allowed_updates: ['message', 'callback_query'], drop_pending_updates: false });
     await safe(tg('setMyCommands', { commands: [{ command: 'start', description: 'Taom buyurtma / Joy band qilish' }, { command: 'myid', description: 'Telegram ID' }] }));
     await safe(tg('setChatMenuButton', { menu_button: { type: 'web_app', text: 'Menyu', web_app: { url: BASE } } }));
+    for (const a of ADMINS) await safe(tg('setMyCommands', { scope: { type: 'chat', chat_id: a }, commands: [{ command: 'start', description: 'Bosh menyu' }, { command: 'kassa', description: 'Buyurtmalar paneli' }, { command: 'bron', description: 'Bronlar paneli (grafik)' }, { command: 'myid', description: 'Telegram ID' }] }));
     const me = await tg('getMe');
     setupInfo = { webhook: 'ok', bot: '@' + me.username };
     log('setup ok', setupInfo.bot);
@@ -282,6 +288,7 @@ async function bronApi(req, res, url) {
     /* admin: kalit (k) bilan, kassa sahifasi bilan bir xil */
     if (req.method === 'GET' && p === '/api/admin/bron') {
       if (!keyOk(url.searchParams.get('k'))) return send(res, 401, { ok: false, error: 'Havola eskirgan' });
+      if (url.searchParams.get('from')) return send(res, 200, { ok: true, ...(await BRON.scheduleRange(url.searchParams.get('from'), url.searchParams.get('days'))) });
       return send(res, 200, { ok: true, ...(await BRON.schedule(url.searchParams.get('date') || BRON.today())) });
     }
     if (req.method === 'POST' && p.startsWith('/api/admin/bron/')) {

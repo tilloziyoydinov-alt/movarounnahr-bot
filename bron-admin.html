@@ -76,18 +76,56 @@ header h1{font-size:22px;font-weight:900}header h1 em{font-style:normal;color:va
 .toast{position:fixed;left:50%;top:14px;transform:translate(-50%,-150%);visibility:hidden;background:var(--cream);color:var(--dark);padding:10px 16px;border-radius:14px;font-weight:700;z-index:80;transition:transform .3s;max-width:92vw;text-align:center}
 .toast.on{transform:translate(-50%,0);visibility:visible}
 .gate{margin-top:40px;text-align:center;color:var(--mute);font-weight:600}
+
+.views{display:flex;gap:4px;background:var(--s1);border-radius:14px;padding:4px;margin-left:8px}
+.views button{height:34px;padding:0 12px;border-radius:10px;font-weight:800;font-size:13px;color:var(--mute)}
+.views button.on{background:var(--gold);color:#1a1206}
+.legend{display:flex;gap:14px;flex-wrap:wrap;margin:10px 2px 0;font-size:12px;color:var(--mute);font-weight:700}
+.legend i{display:inline-block;width:12px;height:12px;border-radius:4px;margin-right:5px;vertical-align:-2px}
+.lg-bot{background:#5a4416;border:1px solid #F4C43088}.lg-man{background:#3a2140;border:1px solid #c07ad888}.lg-free{background:var(--s2);border:1px dashed var(--line)}.lg-cl{background:repeating-linear-gradient(45deg,#2a2420,#2a2420 4px,#1c1815 4px,#1c1815 8px)}
+.gwrap{margin-top:12px;overflow:auto;border-radius:18px;background:var(--s1);border:1px solid #ffffff0d;max-height:calc(100vh - 210px);-webkit-overflow-scrolling:touch}
+table.g{border-collapse:separate;border-spacing:0;width:max-content;min-width:100%}
+.g th,.g td{padding:0;border-right:1px solid #ffffff0a;border-bottom:1px solid #ffffff0a}
+.g thead th{position:sticky;top:0;z-index:3;background:#231E19;font-weight:800;text-align:center}
+.g thead tr:nth-child(2) th{top:38px;font-size:11px;color:var(--mute);text-transform:uppercase;letter-spacing:.03em;height:26px}
+.g thead tr:first-child th{height:38px;font:800 13px Montserrat;padding:0 6px;white-space:nowrap}
+.g thead th.td{color:var(--gold)}
+.g th.rc{position:sticky;left:0;z-index:4;background:#231E19;width:58px;min-width:58px;max-width:58px;text-align:left;padding:0 8px}
+.g tbody th.rc{z-index:2;background:var(--s1)}
+.g tbody th.rc b{font:900 17px Montserrat;display:block;line-height:1.1}
+.g tbody th.rc small{font-size:10px;color:var(--mute);font-weight:700}
+.g tr.sep td{background:#16130F;height:30px;padding:0}
+.g tr.sep td span{position:sticky;left:0;display:inline-block;padding:6px 10px;font-size:12px;color:var(--gold);font-weight:800;white-space:nowrap}
+.g td{width:104px;min-width:104px;height:54px;vertical-align:top}
+.g td.dayb{border-left:2px solid #ffffff14}
+.g td.tdc{background:#F4C4300a}
+.slot{display:block;width:100%;height:100%;min-height:53px;text-align:left;padding:5px 7px;border-radius:0}
+.slot.free{color:#ffffff1f}
+.slot.free:hover,.slot.free:focus-visible{color:var(--green);background:#3DBE7314}
+.slot.free span{font-weight:800;font-size:18px}
+.slot.busy{background:#5a4416;box-shadow:inset 3px 0 0 var(--gold)}
+.slot.busy.man{background:#3a2140;box-shadow:inset 3px 0 0 #c07ad8}
+.slot.busy b{display:block;font-size:12px;font-weight:800;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.slot.busy em{font-style:normal;font-size:11px;color:#e9d9b3;display:block;white-space:nowrap}
+.slot.past{opacity:.45}
+.slot.closed{background:repeating-linear-gradient(45deg,#2a2420,#2a2420 4px,#1c1815 4px,#1c1815 8px);cursor:default}
+.slot.fresh{animation:fresh 1.1s 6}
+@keyframes fresh{50%{box-shadow:inset 0 0 0 3px var(--green)}}
+.rh .cl{font-size:11px}
+@media (max-width:600px){.kpi{grid-template-columns:repeat(2,minmax(0,1fr))}.g td{width:78px;min-width:78px}.views{margin-left:0}}
 </style>
 </head>
 <body>
 <div class="wrap">
-  <header><h1>Movarounnahr <em>bronlar</em></h1><span class="live"><i></i><span id="upd">…</span></span></header>
+  <header><h1>Movarounnahr <em>bronlar</em></h1><div class="views" id="views"><button data-v="7">Hafta</button><button data-v="3">3 kun</button><button data-v="1">Kun</button></div><span class="live"><i></i><span id="upd">…</span></span></header>
   <div class="nav">
-    <button id="prev" aria-label="Oldingi kun">‹</button>
+    <button id="prev" aria-label="Oldinga">‹</button>
     <label class="d"><span id="dTxt"></span><input type="date" id="dPick" aria-label="Sana"></label>
-    <button id="next" aria-label="Keyingi kun">›</button>
+    <button id="next" aria-label="Keyinga">›</button>
     <button id="tod">Bugun</button>
   </div>
   <div class="kpi" id="kpi"></div>
+  <div class="legend"><span><i class="lg-bot"></i>Botdan</span><span><i class="lg-man"></i>Qo'lda</span><span><i class="lg-free"></i>Bo'sh: bosib qo'lda band qilasiz</span><span><i class="lg-cl"></i>Yopiq xona</span></div>
   <div class="tabs" id="tabs"></div>
   <div id="list"></div>
 </div>
@@ -97,18 +135,23 @@ header h1{font-size:22px;font-weight:900}header h1 em{font-style:normal;color:va
 {
 const tg = window.Telegram && window.Telegram.WebApp; try { tg && (tg.ready(), tg.expand()); } catch (e) {}
 const DEMO = !!window.DEMO;
-const K = new URLSearchParams(location.search).get('k') || '';
+const Q = new URLSearchParams(location.search);
+const K = Q.get('k') || '';
 const $ = (s) => document.querySelector(s);
 const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const TYPES = { small: { n: 'Kichik', l: '5–6 kishi', max: 6 }, medium: { n: "O'rta", l: '15–18 kishi', max: 18 }, large: { n: 'Katta', l: '20+ kishi', max: 80 } };
-const SLOT = { day: '18:00 gacha', evening: '18:00 dan keyin' };
-const WD = ['Yakshanba', 'Dushanba', 'Seshanba', 'Chorshanba', 'Payshanba', 'Juma', 'Shanba'], MON = ['yanvar', 'fevral', 'mart', 'aprel', 'may', 'iyun', 'iyul', 'avgust', 'sentabr', 'oktabr', 'noyabr', 'dekabr'];
+const SLOT = { day: '18:00 gacha', evening: '18:00 dan keyin' }, SLOT_S = { day: 'Kunduzi', evening: 'Kechqurun' };
+const WD = ['Yakshanba', 'Dushanba', 'Seshanba', 'Chorshanba', 'Payshanba', 'Juma', 'Shanba'], WDS = ['Yak', 'Dush', 'Sesh', 'Chor', 'Pay', 'Jum', 'Shan'], MON = ['yanvar', 'fevral', 'mart', 'aprel', 'may', 'iyun', 'iyul', 'avgust', 'sentabr', 'oktabr', 'noyabr', 'dekabr'];
 const todayStr = () => new Date(Date.now() + 300 * 60000).toISOString().slice(0, 10);
+const hourNow = () => new Date(Date.now() + 300 * 60000).getUTCHours();
 const addDays = (d, n) => { const x = new Date(d + 'T00:00:00Z'); x.setUTCDate(x.getUTCDate() + n); return x.toISOString().slice(0, 10); };
 const dTxt = (d) => { const x = new Date(d + 'T00:00:00Z'); return `${WD[x.getUTCDay()]}, ${x.getUTCDate()}-${MON[x.getUTCMonth()]}`; };
+const dShort = (d) => { const x = new Date(d + 'T00:00:00Z'); return `${WDS[x.getUTCDay()]} ${x.getUTCDate()}.${String(x.getUTCMonth() + 1).padStart(2, '0')}`; };
 const typeOf = (n) => (n <= 10 ? 'small' : n <= 20 ? 'medium' : 'large');
-let S = { date: todayStr(), data: null, tab: 'all' };
-
+const isPast = (d, s) => { const t = todayStr(); return d < t || (d === t && s === 'day' && hourNow() >= 18); };
+let saved = 0; try { saved = +localStorage.getItem('bronView') || 0; } catch (e) {}
+const S = { from: /^\d{4}-\d{2}-\d{2}$/.test(Q.get('d') || '') ? Q.get('d') : todayStr(), view: saved || (innerWidth >= 900 ? 7 : 3), data: null, tab: 'all', seen: null, fresh: new Map(), fails: 0 };
+if (S.view === 1 || Q.get('d')) S.from = Q.get('d') || S.from;
 const mock = (() => { const db = new Map(), closed = new Set([17]); let seq = 500;
   const names = ['Akmal aka', 'Jasur', 'Rustam', 'Bekzod', 'Sardor', 'Shoxrux', 'Dilshod', 'Ulug\'bek'];
   const seed = (d) => { if (db.has(d)) return; const m = new Map(); let h = 7; for (const c of d) h = (h * 31 + c.charCodeAt(0)) % 9973;
@@ -123,25 +166,71 @@ async function call(path, body) {
   const r = await fetch(path + (body ? '' : (path.includes('?') ? '&' : '?') + 'k=' + encodeURIComponent(K)), body ? { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ k: K, ...body }) } : { cache: 'no-store' });
   const j = await r.json().catch(() => ({ ok: false, error: 'Server javob bermadi' })); if (!r.ok || !j.ok) throw new Error(j.error || 'Xato'); return j;
 }
-const api = DEMO ? mock : { schedule: (d) => call('../api/admin/bron?date=' + d), create: (b) => call('../api/admin/bron/create', b), cancel: (id) => call('../api/admin/bron/cancel', { id }), close: (room, closed) => call('../api/admin/bron/close', { room, closed }) };
+const api = DEMO ? mock : { schedule: (d) => call('../api/admin/bron?date=' + d), range: (f, n) => call(`../api/admin/bron?from=${f}&days=${n}`), create: (b) => call('../api/admin/bron/create', b), cancel: (id) => call('../api/admin/bron/cancel', { id }), close: (room, closed) => call('../api/admin/bron/close', { room, closed }) };
 
-let tt; const toast = (m) => { const t = $('#toast'); t.textContent = m; t.classList.add('on'); clearTimeout(tt); tt = setTimeout(() => t.classList.remove('on'), 2600); };
+
+if (DEMO) mock.range = async (f, n) => { const days = Array.from({ length: n }, (_, i) => addDays(f, i)), items = []; let closed = [];
+  for (const d of days) { const r = await mock.schedule(d); closed = r.rooms.filter((x) => x.closed).map((x) => x.number); r.rooms.forEach((x) => { x.day && items.push(x.day); x.evening && items.push(x.evening); }); }
+  return { from: f, today: todayStr(), days, rooms: Array.from({ length: 30 }, (_, i) => ({ number: i + 1, type: typeOf(i + 1) })), closed, items }; };
+
+let tt; const toast = (m) => { const t = $('#toast'); t.textContent = m; t.classList.add('on'); clearTimeout(tt); tt = setTimeout(() => t.classList.remove('on'), 3200); };
+let beepCtx = null; const beep = () => { try { beepCtx = beepCtx || new (window.AudioContext || window.webkitAudioContext)(); const o = beepCtx.createOscillator(), g = beepCtx.createGain(); o.frequency.value = 880; g.gain.value = 0.08; o.connect(g); g.connect(beepCtx.destination); o.start(); o.stop(beepCtx.currentTime + 0.25); } catch (e) {} };
+document.addEventListener('pointerdown', () => { try { beepCtx = beepCtx || new (window.AudioContext || window.webkitAudioContext)(); beepCtx.resume(); } catch (e) {} }, { once: true });
+
+let retryT;
 async function load() {
-  try { S.data = await api.schedule(S.date); $('#upd').textContent = 'yangilandi ' + new Date().toTimeString().slice(0, 5); }
-  catch (e) { $('#upd').textContent = 'aloqa yo\'q'; if (!S.data) $('#list').innerHTML = `<p class="gate">${esc(e.message)}. Botda /bron buyrug'ini qayta yuboring.</p>`; return; }
-  render();
+  clearTimeout(retryT);
+  try {
+    const d = await (DEMO ? mock.range(S.from, S.view) : api.range(S.from, S.view));
+    S.fails = 0; S.data = d;
+    const now = Date.now(), ids = new Set(d.items.map((b) => b.id));
+    if (S.seen) { const nw = d.items.filter((b) => !S.seen.has(b.id)); if (nw.length) { nw.forEach((b) => S.fresh.set(b.id, now)); toast(`Yangi bron: ${nw.map((b) => b.room + '-xona').join(', ')}`); beep(); } }
+    S.seen = new Set([...(S.seen || []), ...ids]);
+    for (const [id, t] of S.fresh) if (now - t > 90000) S.fresh.delete(id);
+    $('#upd').textContent = 'yangilandi ' + new Date().toTimeString().slice(0, 5);
+    render();
+  } catch (e) {
+    S.fails++;
+    const auth = /eskirgan/i.test(e.message);
+    $('#upd').textContent = auth ? 'havola eskirgan' : 'ulanmoqda…';
+    if (auth) { $('#list').innerHTML = `<p class="gate">Havola eskirgan. Botdagi «Bronlar paneli» tugmasini qayta bosing.</p>`; return; }
+    if (!S.data) $('#list').innerHTML = `<p class="gate">Server uyg'onmoqda, bir oz kuting… (${S.fails})</p>`;
+    retryT = setTimeout(load, Math.min(15000, 3000 * S.fails));
+  }
 }
+function byKey() { const m = new Map(); for (const b of S.data.items) m.set(b.date + ':' + b.room + ':' + b.slot, b); return m; }
 function render() {
-  const d = S.data; $('#dTxt').textContent = (S.date === d.today ? 'Bugun · ' : '') + dTxt(S.date); $('#dPick').value = S.date;
-  const all = d.rooms.flatMap((r) => [r.day, r.evening]).filter(Boolean);
-  const guests = all.reduce((s, b) => s + b.guests, 0), open = d.rooms.filter((r) => !r.closed);
-  $('#kpi').innerHTML = `<div class="g"><small>Bronlar</small><b>${all.length}</b></div><div><small>Mehmonlar</small><b>${guests}</b></div><div><small>Kunduzi bo'sh</small><b>${open.filter((r) => !r.day).length}</b></div><div><small>Kechqurun bo'sh</small><b>${open.filter((r) => !r.evening).length}</b></div>`;
+  const d = S.data, M = byKey(), closed = new Set(d.closed), t = d.today;
+  $('#views').querySelectorAll('button').forEach((b) => b.classList.toggle('on', +b.dataset.v === S.view));
+  $('#dTxt').textContent = S.view === 1 ? (S.from === t ? 'Bugun · ' : '') + dTxt(S.from) : `${dShort(d.days[0])} — ${dShort(d.days[d.days.length - 1])}`;
+  $('#dPick').value = S.from;
+  const guests = d.items.reduce((s, b) => s + b.guests, 0);
+  const tFree = (s) => d.days.includes(t) ? d.rooms.filter((r) => !closed.has(r.number) && !M.has(t + ':' + r.number + ':' + s)).length : '—';
+  $('#kpi').innerHTML = `<div class="g"><small>Bronlar (${S.view === 1 ? 'kun' : S.view + ' kun'})</small><b>${d.items.length}</b></div><div><small>Mehmonlar</small><b>${guests}</b></div><div><small>Bugun kunduzi bo'sh</small><b>${tFree('day')}</b></div><div><small>Bugun kechqurun bo'sh</small><b>${tFree('evening')}</b></div>`;
   $('#tabs').innerHTML = [['all', 'Hammasi'], ['small', 'Kichik 1–10'], ['medium', "O'rta 11–20"], ['large', 'Katta 21–30']].map(([k, n]) => `<button data-tab="${k}" class="${S.tab === k ? 'on' : ''}">${n}</button>`).join('');
-  const cell = (r, s) => { const b = r[s];
-    if (b) return `<button class="cell busy${b.source === 'manual' ? ' man' : ''}" data-b="${r.number}:${s}"><small>${SLOT[s]}${b.source === 'manual' ? ' · qo\'lda' : ''}</small><span>${esc(b.name || 'Mehmon')}</span><em>${b.guests} kishi${b.serving ? ' · servirovka' : ''}</em></button>`;
-    return `<button class="cell free" data-f="${r.number}:${s}" ${r.closed ? 'disabled' : ''}><small>${SLOT[s]}</small><span>${r.closed ? 'yopiq' : '+ Bo\'sh'}</span></button>`; };
-  $('#list').innerHTML = Object.keys(TYPES).filter((t) => S.tab === 'all' || S.tab === t).map((t) => `<section class="grp"><h2>${TYPES[t].n} xonalar · ${TYPES[t].l}</h2><div class="grid">${
-    d.rooms.filter((r) => r.type === t).map((r) => `<div class="room${r.closed ? ' closed' : ''}"><div class="rh"><b>${r.number}</b><small>xona</small><button data-c="${r.number}">${r.closed ? 'Ochish' : 'Yopish'}</button></div>${cell(r, 'day')}${cell(r, 'evening')}</div>`).join('')}</div></section>`).join('');
+  const groups = Object.keys(TYPES).filter((g) => S.tab === 'all' || S.tab === g);
+  if (S.view === 1) return renderDay(M, closed, groups);
+  const slotCell = (day, r, s, first) => { const b = M.get(day + ':' + r.number + ':' + s), past = isPast(day, s), cls = `${first ? 'dayb' : ''}${day === t ? ' tdc' : ''}`;
+    if (b) return `<td class="${cls}"><button class="slot busy${b.source === 'manual' ? ' man' : ''}${past ? ' past' : ''}${S.fresh.has(b.id) ? ' fresh' : ''}" data-id="${b.id}" title="${esc(b.name || 'Mehmon')}"><b>${esc(b.name || 'Mehmon')}</b><em>${b.guests} kishi${b.serving ? ' · serv.' : ''}${b.source === 'manual' ? ' · qo\'lda' : ''}</em></button></td>`;
+    if (closed.has(r.number)) return `<td class="${cls}"><span class="slot closed" aria-label="yopiq"></span></td>`;
+    if (past) return `<td class="${cls}"><span class="slot past"></span></td>`;
+    return `<td class="${cls}"><button class="slot free" data-f="${day}:${r.number}:${s}" aria-label="${r.number}-xona ${dShort(day)} ${SLOT_S[s]} bo'sh"><span>+</span></button></td>`; };
+  const head1 = d.days.map((day) => `<th colspan="2" class="${day === t ? 'td' : ''}">${day === t ? 'Bugun · ' : ''}${dShort(day)}</th>`).join('');
+  const head2 = d.days.map(() => `<th>Kunduzi</th><th>Kechki</th>`).join('');
+  const body = groups.map((g) => `<tr class="sep"><td colspan="${d.days.length * 2 + 1}"><span>${TYPES[g].n} xonalar · ${TYPES[g].l}</span></td></tr>` + d.rooms.filter((r) => r.type === g).map((r) =>
+    `<tr><th class="rc"><b>${r.number}</b><small>${closed.has(r.number) ? 'yopiq' : TYPES[g].max === 80 ? '20+' : TYPES[g].max === 18 ? '15–18' : '5–6'}</small></th>${d.days.map((day) => slotCell(day, r, 'day', true) + slotCell(day, r, 'evening', false)).join('')}</tr>`).join('')).join('');
+  const keep = $('.gwrap'), sx = keep ? keep.scrollLeft : 0, sy = keep ? keep.scrollTop : 0;
+  $('#list').innerHTML = `<div class="gwrap"><table class="g"><thead><tr><th class="rc" rowspan="2">Xona</th>${head1}</tr><tr>${head2}</tr></thead><tbody>${body}</tbody></table></div>`;
+  const w = $('.gwrap'); w.scrollLeft = sx; w.scrollTop = sy;
+}
+function renderDay(M, closed, groups) {
+  const day = S.from, t = S.data.today;
+  const cell = (r, s) => { const b = M.get(day + ':' + r.number + ':' + s), past = isPast(day, s);
+    if (b) return `<button class="cell busy${b.source === 'manual' ? ' man' : ''}${S.fresh.has(b.id) ? ' fresh' : ''}" data-id="${b.id}"><small>${SLOT[s]}${b.source === 'manual' ? ' · qo\'lda' : ''}</small><span>${esc(b.name || 'Mehmon')}</span><em>${b.guests} kishi${b.serving ? ' · servirovka' : ''}</em></button>`;
+    const dis = closed.has(r.number) || past;
+    return `<button class="cell free" data-f="${day}:${r.number}:${s}" ${dis ? 'disabled' : ''}><small>${SLOT[s]}</small><span>${closed.has(r.number) ? 'yopiq' : past ? "o'tgan" : '+ Bo\'sh'}</span></button>`; };
+  $('#list').innerHTML = groups.map((g) => `<section class="grp"><h2>${TYPES[g].n} xonalar · ${TYPES[g].l}</h2><div class="grid">${
+    S.data.rooms.filter((r) => r.type === g).map((r) => `<div class="room${closed.has(r.number) ? ' closed' : ''}"><div class="rh"><b>${r.number}</b><small>xona</small><button class="cl" data-c="${r.number}">${closed.has(r.number) ? 'Ochish' : 'Yopish'}</button></div>${cell(r, 'day')}${cell(r, 'evening')}</div>`).join('')}</div></section>`).join('');
 }
 const modal = (h) => { $('#card').innerHTML = h; $('#veil').classList.add('on'); };
 const ask = (m) => new Promise((ok) => { if (DEMO) return ok(true); try { if (tg && tg.initData && tg.showConfirm) return tg.showConfirm(m, (y) => ok(!!y)); } catch (e) {} ok(window.confirm(m)); });
@@ -149,20 +238,23 @@ const shut = () => $('#veil').classList.remove('on');
 $('#veil').addEventListener('click', (e) => { if (e.target.id === 'veil') shut(); });
 document.addEventListener('keydown', (e) => { if (e.key === 'Escape') shut(); });
 $('#tabs').addEventListener('click', (e) => { const b = e.target.closest('[data-tab]'); if (b) { S.tab = b.dataset.tab; render(); } });
-$('#prev').onclick = () => { S.date = addDays(S.date, -1); load(); };
-$('#next').onclick = () => { S.date = addDays(S.date, 1); load(); };
-$('#tod').onclick = () => { S.date = todayStr(); load(); };
-$('#dPick').onchange = (e) => { if (e.target.value) { S.date = e.target.value; load(); } };
+const step = () => (S.view === 1 ? 1 : S.view);
+const setView = (v) => { S.view = v; try { localStorage.setItem('bronView', v); } catch (e) {} load(); };
+$('#views').addEventListener('click', (e) => { const b = e.target.closest('[data-v]'); if (b) setView(+b.dataset.v); });
+$('#prev').onclick = () => { S.from = addDays(S.from, -step()); load(); };
+$('#next').onclick = () => { S.from = addDays(S.from, step()); load(); };
+$('#tod').onclick = () => { S.from = todayStr(); load(); };
+$('#dPick').onchange = (e) => { if (e.target.value) { S.from = e.target.value; load(); } };
 $('#list').addEventListener('click', async (e) => {
-  const f = e.target.closest('[data-f]'), b = e.target.closest('[data-b]'), c = e.target.closest('[data-c]');
-  if (c) { const n = +c.dataset.c, r = S.data.rooms[n - 1]; if (!r.closed && !(await ask(`${n}-xonani yopasizmi? Mehmonlar uni bron qila olmaydi (mavjud bronlar qoladi).`))) return;
-    try { await api.close(n, !r.closed); toast(r.closed ? `${n}-xona ochildi` : `${n}-xona yopildi`); load(); } catch (er) { toast(er.message); } return; }
-  if (f && !f.disabled) { const [n, s] = f.dataset.f.split(':'); manual(+n, s); }
-  if (b) { const [n, s] = b.dataset.b.split(':'); details(S.data.rooms[n - 1][s]); }
+  const f = e.target.closest('[data-f]'), b = e.target.closest('[data-id]'), c = e.target.closest('[data-c]');
+  if (c) { const n = +c.dataset.c, isClosed = S.data.closed.includes(n); if (!isClosed && !(await ask(`${n}-xonani yopasizmi? Mehmonlar uni bron qila olmaydi (mavjud bronlar qoladi).`))) return;
+    try { await api.close(n, !isClosed); toast(isClosed ? `${n}-xona ochildi` : `${n}-xona yopildi`); load(); } catch (er) { toast(er.message); } return; }
+  if (f && !f.disabled) { const [d, n, s] = f.dataset.f.split(':'); manual(+n, s, d); }
+  if (b) { const x = S.data.items.find((i) => i.id === +b.dataset.id); if (x) details(x); }
 });
-function manual(n, slot) {
+function manual(n, slot, date) {
   const t = TYPES[typeOf(n)]; let serving = true;
-  modal(`<h3>${n}-xona · qo'lda bron</h3><p class="sub">${dTxt(S.date)} · ${SLOT[slot]} · ${t.n} (${t.l})</p>
+  modal(`<h3>${n}-xona · qo'lda bron</h3><p class="sub">${dTxt(date)} · ${SLOT[slot]} · ${t.n} (${t.l})</p>
   <div class="row2"><label class="f"><span>Necha kishi *</span><input id="mG" type="number" inputmode="numeric" min="1" max="${t.max}" value="${Math.min(t.max, typeOf(n) === 'small' ? 6 : typeOf(n) === 'medium' ? 15 : 20)}"></label>
   <div class="f"><span>Servirovka</span><div class="seg" id="mS"><button data-v="1" class="on">Bilan</button><button data-v="0">Siz</button></div></div></div>
   <label class="f"><span>Ism</span><input id="mN" maxlength="60" autocomplete="off" placeholder="Masalan: Akmal aka"></label>
@@ -173,7 +265,7 @@ function manual(n, slot) {
   $('#mX').onclick = shut;
   $('#mOk').onclick = async () => { const g = +$('#mG').value; if (!(g >= 1)) return $('#mE').textContent = 'Necha kishi ekanini yozing'; if (g > t.max) return $('#mE').textContent = `${n}-xona ${t.l}lik`;
     $('#mOk').disabled = true; $('#mOk').textContent = 'Saqlanmoqda…';
-    try { await api.create({ room: n, date: S.date, slot, guests: g, serving, name: $('#mN').value.trim(), phone: $('#mP').value.trim(), note: $('#mT').value.trim() }); shut(); toast(`${n}-xona band qilindi`); load(); }
+    try { const r = await api.create({ room: n, date, slot, guests: g, serving, name: $('#mN').value.trim(), phone: $('#mP').value.trim(), note: $('#mT').value.trim() }); if (r && r.bron && S.seen) S.seen.add(r.bron.id); shut(); toast(`${n}-xona band qilindi`); load(); }
     catch (er) { $('#mE').textContent = er.message; $('#mOk').disabled = false; $('#mOk').textContent = 'Band qilish'; load(); } };
   setTimeout(() => $('#mG').focus(), 50);
 }
@@ -188,8 +280,9 @@ function details(b) {
   $('#dX').onclick = async () => { if (!(await ask(`${b.room}-xonadagi bron bekor qilinsinmi? Mehmonga xabar boradi.`))) return;
     try { await api.cancel(b.id); shut(); toast('Bron bekor qilindi'); load(); } catch (er) { toast(er.message); } };
 }
-if (!K && !DEMO) $('#list').innerHTML = '<p class="gate">Bu sahifani botdagi /bron buyrug\'idan oching.</p>';
-else { load(); setInterval(() => { if (!document.hidden && !$('#veil').classList.contains('on')) load(); }, 30000); }
+
+if (!K && !DEMO) $('#list').innerHTML = '<p class="gate">Bu sahifani botdagi «Bronlar paneli» tugmasidan oching.</p>';
+else { load(); setInterval(() => { if (!document.hidden && !$('#veil').classList.contains('on')) load(); }, 20000); document.addEventListener('visibilitychange', () => { if (!document.hidden) load(); }); }
 }
 </script>
 </body>
