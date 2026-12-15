@@ -6,32 +6,32 @@
 <title>Movarounnahr · joy band qilish</title>
 <meta name="claude:search" content="Choyxona uchun Telegram Mini App: kunduzi yoki 18:00 dan keyin xona band qilish. Mehmon sana, vaqt va odam sonini tanlaydi, xona turini va raqamini belgilaydi, servirovka bilan yoki servirovkasiz band qiladi. Qora-yog'och fon, oltin sarlavhalar, kechki choyxona surati.">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@700;800;900&family=Manrope:wght@500;600;700;800&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@600;700;800&family=Manrope:wght@500;600;700;800&display=swap" rel="stylesheet">
 <script src="https://telegram.org/js/telegram-web-app.js"></script>
 <style>
 /* Movarounnahr — joy band qilish.
    Namunalardan: N99 — qorong'i surat ustida premium sarlavha va pastdagi och "chek" kartasi;
    Paw&Kin — qatlamli yumaloq bo'limlar, rasmli tanlov kartalari, sana "kapsulalari";
    Scoopa — 1-2-3 qadamlar, katta tanlov tugmalari, holat chizig'i.
-   Rang: ko'mir #12100E, oltin #F4C430, vivesk qizili #C8324F, och krem chek #F5EFE4. */
-:root{color-scheme:dark;--bg:#12100E;--s1:#1C1815;--s2:#26211C;--s3:#302921;--line:#3B332A;--gold:#F4C430;--gold2:#FFD966;--red:#C8324F;--ink:#F7F1E6;--mute:#A89E90;--cream:#F5EFE4;--dark:#16120F;--green:#3DBE73;--r:22px}
+   Rang: yashil shisha — o'rmon yashili #132A1F, shaffof kartalar, yalpiz #A8E0B4, och yashil chek #EAF4EC. */
+:root{color-scheme:dark;--bg:#132A1F;--s1:rgba(255,255,255,.08);--s2:rgba(255,255,255,.1);--s3:rgba(255,255,255,.16);--line:rgba(255,255,255,.16);--gold:#A8E0B4;--gold2:#CDEFD3;--red:#E0705A;--ink:#EEF6F0;--mute:#A9C2B2;--cream:#EAF4EC;--dark:#10291D;--green:#4CC27E;--r:22px;--glass:linear-gradient(155deg,rgba(255,255,255,.15),rgba(255,255,255,.05));--gline:rgba(255,255,255,.17)}
 *{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
-body{margin:0;background:#080706;color:var(--ink);font:16px/1.5 Manrope,system-ui,sans-serif;overflow-x:clip}
+body{margin:0;background:linear-gradient(160deg,#B9CFC0,#8FAE99);color:var(--ink);font:16px/1.5 Manrope,system-ui,sans-serif;overflow-x:clip}
 button,input{font:inherit;color:inherit}button{cursor:pointer;border:0;background:none;padding:0}
 :focus-visible{outline:2px solid var(--gold);outline-offset:2px}
-h1,h2,h3{font-family:Montserrat,sans-serif;margin:0;line-height:1.05}
-.app{max-width:520px;margin:0 auto;min-height:100vh;background:var(--bg);position:relative;padding-bottom:150px;box-shadow:0 0 80px #000}
+h1,h2,h3{font-family:'Plus Jakarta Sans',sans-serif;margin:0;line-height:1.05}
+.app{max-width:520px;margin:0 auto;min-height:100vh;background:var(--bg);position:relative;padding-bottom:150px;box-shadow:0 0 80px #0006}
 /* hero (N99) */
 .hero{position:relative;height:min(52vh,400px);min-height:330px;overflow:hidden;isolation:isolate}
 .hero img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 40%;z-index:-2;transform:scale(1.45);transform-origin:50% 42%;animation:drift 18s ease-in-out infinite alternate}
 @keyframes drift{to{transform:scale(1.55) translateY(-8px)}}
-.hero::after{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(180deg,#000c 0,#0003 24%,#12100Eaa 62%,var(--bg) 100%)}
+.hero::after{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(180deg,rgba(8,26,17,.8) 0,rgba(8,26,17,.15) 24%,rgba(19,42,31,.7) 62%,var(--bg) 100%)}
 .topbar{position:absolute;top:0;left:0;right:0;display:flex;justify-content:space-between;gap:8px;padding:calc(12px + env(safe-area-inset-top)) 14px 0}
 .glass{height:40px;padding:0 14px;border-radius:999px;background:#0007;backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);border:1px solid #ffffff1f;font-weight:700;font-size:14px;display:inline-flex;align-items:center;gap:6px;color:#fff;text-decoration:none}
-.glass b{background:var(--gold);color:#1a1206;border-radius:999px;min-width:20px;height:20px;font-size:12px;display:grid;place-items:center;padding:0 5px}
+.glass b{background:var(--gold);color:var(--dark);border-radius:999px;min-width:20px;height:20px;font-size:12px;display:grid;place-items:center;padding:0 5px}
 .hero-in{position:absolute;left:0;right:0;bottom:44px;padding:0 20px}
-.brand{font-family:Montserrat;font-weight:800;color:var(--gold);font-size:14px;display:flex;align-items:center;gap:8px}
-.brand i{width:8px;height:8px;border-radius:50%;background:var(--green);box-shadow:0 0 0 4px #3dbe7333}
+.brand{font-family:'Plus Jakarta Sans';font-weight:800;color:var(--gold);font-size:14px;display:flex;align-items:center;gap:8px}
+.brand i{width:8px;height:8px;border-radius:50%;background:var(--green);box-shadow:0 0 0 4px #4cc27e33}
 .hero h1{font-size:clamp(34px,10vw,46px);font-weight:900;margin:8px 0 12px;text-wrap:balance}
 .stat{display:flex;gap:8px;flex-wrap:wrap}
 .stat span{background:#0009;backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);border:1px solid #ffffff1a;border-radius:12px;padding:6px 10px;font-size:13px;font-weight:700}
@@ -40,8 +40,8 @@ h1,h2,h3{font-family:Montserrat,sans-serif;margin:0;line-height:1.05}
 .panel{position:relative;margin-top:-28px;background:var(--bg);border-radius:28px 28px 0 0;padding:10px 12px 0;z-index:2}
 .step{background:var(--s1);border-radius:var(--r);padding:16px 14px;margin-top:12px;border:1px solid #ffffff08}
 .sh{display:flex;align-items:center;gap:10px;margin-bottom:12px}
-.num{width:28px;height:28px;border-radius:50%;background:var(--s3);color:var(--gold);font:800 14px Montserrat;display:grid;place-items:center;flex:none}
-.done .num{background:var(--gold);color:#1a1206}
+.num{width:28px;height:28px;border-radius:50%;background:var(--s3);color:var(--gold);font:800 14px 'Plus Jakarta Sans';display:grid;place-items:center;flex:none}
+.done .num{background:var(--gold);color:var(--dark)}
 .sh h2{font-size:19px;font-weight:800}
 .sh small{margin-left:auto;color:var(--mute);font-size:13px;font-weight:700;text-align:right}
 /* dates */
@@ -49,8 +49,8 @@ h1,h2,h3{font-family:Montserrat,sans-serif;margin:0;line-height:1.05}
 .days::-webkit-scrollbar{display:none}
 .day{flex:none;width:62px;height:78px;border-radius:18px;background:var(--s2);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;scroll-snap-align:start;border:1px solid transparent;transition:transform .12s}
 .day small{font-size:12px;color:var(--mute);font-weight:700}
-.day b{font:800 22px Montserrat}
-.day.on{background:var(--gold);color:#1a1206}.day.on small{color:#1a1206bb}
+.day b{font:800 22px 'Plus Jakarta Sans'}
+.day.on{background:var(--gold);color:var(--dark)}.day.on small{color:#10291Dbb}
 .day:active,.opt:active,.tile:active,.type:active{transform:scale(.96)}
 .slots{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:12px}
 .opt{border-radius:18px;background:var(--s2);padding:12px;text-align:left;border:2px solid transparent;display:flex;gap:10px;align-items:center;transition:transform .12s}
@@ -63,7 +63,7 @@ h1,h2,h3{font-family:Montserrat,sans-serif;margin:0;line-height:1.05}
 .guests{display:flex;align-items:center;gap:12px}
 .pm{width:56px;height:56px;border-radius:18px;background:var(--s2);font-size:28px;font-weight:800;color:var(--gold);flex:none}
 .gbox{flex:1;height:56px;border-radius:18px;background:var(--s2);display:flex;align-items:center;justify-content:center;gap:8px}
-.gbox input{width:3.2ch;background:none;border:0;text-align:center;font:900 32px Montserrat;color:var(--ink);padding:0;-moz-appearance:textfield}
+.gbox input{width:3.2ch;background:none;border:0;text-align:center;font:900 32px 'Plus Jakarta Sans';color:var(--ink);padding:0;-moz-appearance:textfield}
 .gbox input::-webkit-outer-spin-button,.gbox input::-webkit-inner-spin-button{-webkit-appearance:none;margin:0}
 .gbox span{color:var(--mute);font-weight:700}
 .quick{display:flex;gap:8px;margin-top:10px;flex-wrap:wrap}
@@ -72,11 +72,11 @@ h1,h2,h3{font-family:Montserrat,sans-serif;margin:0;line-height:1.05}
 /* room types (Paw&Kin image cards) */
 .types{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
 .type{border-radius:18px;background:var(--s2);overflow:hidden;text-align:left;border:2px solid transparent;display:flex;flex-direction:column;transition:transform .12s}
-.type .pic{aspect-ratio:1;background:radial-gradient(circle at 50% 45%,#3a2c1c,#1d1915 75%);display:grid;place-items:center}
+.type .pic{aspect-ratio:1;background:radial-gradient(circle at 50% 42%,rgba(255,255,255,.2),rgba(255,255,255,.03) 75%);display:grid;place-items:center}
 .type .pic svg{width:88%;height:88%}
 .type .tb{padding:8px 10px 10px;background:var(--cream);color:var(--dark);margin:6px;border-radius:12px;display:flex;flex-direction:column;gap:1px}
 .type .tb b{font-size:14px;line-height:1.15}
-.type .tb small{font-size:12px;font-weight:700;color:#6d6256}
+.type .tb small{font-size:12px;font-weight:700;color:#4F6B5B}
 .type .tb em{font-style:normal;font-size:12px;font-weight:800;color:#2f7d4f}
 .type.on{border-color:var(--gold)}
 .type.off{opacity:.38}
@@ -84,62 +84,62 @@ h1,h2,h3{font-family:Montserrat,sans-serif;margin:0;line-height:1.05}
 /* room tiles */
 .tiles{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px}
 .tile{aspect-ratio:1/1.08;border-radius:16px;background:var(--s2);display:flex;flex-direction:column;align-items:center;justify-content:center;border:2px solid #ffffff0d;transition:transform .12s}
-.tile b{font:800 21px Montserrat}
+.tile b{font:800 21px 'Plus Jakarta Sans'}
 .tile small{font-size:11px;font-weight:700;color:var(--green)}
-.tile.busy{background:repeating-linear-gradient(135deg,#1c1815 0 6px,#221d18 6px 12px);border-color:transparent;color:#6f665b}
-.tile.busy small{color:#8a5560}
-.tile.on{background:var(--gold);color:#1a1206;border-color:var(--gold)}.tile.on small{color:#1a1206}
+.tile.busy{background:repeating-linear-gradient(135deg,rgba(0,0,0,.18) 0 6px,rgba(0,0,0,.08) 6px 12px);border-color:transparent;color:#7E9888}
+.tile.busy small{color:#E59A8A}
+.tile.on{background:var(--gold);color:var(--dark);border-color:var(--gold)}.tile.on small{color:var(--dark)}
 .legend{display:flex;gap:14px;margin-top:10px;font-size:13px;color:var(--mute);font-weight:600}
 .legend i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:6px;vertical-align:-1px}
 .empty{padding:14px;border-radius:14px;background:var(--s2);color:var(--mute);font-weight:600;font-size:14px;text-align:center}
 /* serving */
 .serve{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
 .serve .opt{flex-direction:column;align-items:stretch;padding:8px}
-.serve .opt .pic{border-radius:12px;background:radial-gradient(circle at 50% 50%,#3a2c1c,#1d1915 80%);aspect-ratio:16/10;display:grid;place-items:center}
+.serve .opt .pic{border-radius:12px;background:radial-gradient(circle at 50% 45%,rgba(255,255,255,.2),rgba(255,255,255,.03) 80%);aspect-ratio:16/10;display:grid;place-items:center}
 .serve .opt .pic svg{width:92%;height:92%}
 .serve .opt div:last-child{padding:4px 4px 2px}
 .serve .opt b{font-size:14px}
 /* bottom bar = cream receipt (N99) */
 .bar{position:fixed;left:50%;bottom:0;transform:translateX(-50%);width:min(520px,100%);padding:10px 10px calc(10px + env(safe-area-inset-bottom));z-index:30}
 .receipt{background:var(--cream);color:var(--dark);border-radius:24px;padding:10px 10px 10px 10px;display:flex;align-items:center;gap:10px;box-shadow:0 18px 50px #000d}
-.thumb{width:56px;height:56px;border-radius:16px;background:#1d1915;display:grid;place-items:center;flex:none;font:900 22px Montserrat;color:var(--gold)}
+.thumb{width:56px;height:56px;border-radius:16px;background:#1F4231;display:grid;place-items:center;flex:none;font:900 22px 'Plus Jakarta Sans';color:var(--gold)}
 .rt{flex:1;line-height:1.25}
 .rt b{display:block;font-size:15px}
-.rt small{font-size:13px;color:#6d6256;font-weight:700}
+.rt small{font-size:13px;color:#4F6B5B;font-weight:700}
 .go{height:52px;padding:0 20px;border-radius:999px;background:var(--dark);color:#fff;font-weight:800;font-size:15px;flex:none}
-.go[disabled]{background:#cfc6b8;color:#7d7367}
+.go[disabled]{background:#C3D6C8;color:#6F8A7B}
 /* sheets */
 .veil{position:fixed;inset:0;background:#000b;opacity:0;pointer-events:none;transition:opacity .25s;z-index:40}
 .veil.on{opacity:1;pointer-events:auto}
 .sheet{position:fixed;left:50%;bottom:0;width:min(520px,100%);transform:translate(-50%,105%);transition:transform .32s cubic-bezier(.2,.9,.3,1);z-index:50;max-height:92vh;overflow:auto;padding:0 10px calc(10px + env(safe-area-inset-bottom))}
 .sheet.on{transform:translate(-50%,0)}
 .card{background:var(--cream);color:var(--dark);border-radius:28px;padding:18px}
-.grab{width:44px;height:5px;border-radius:9px;background:#d4cabb;margin:0 auto 14px}
+.grab{width:44px;height:5px;border-radius:9px;background:#BCD3C3;margin:0 auto 14px}
 .card h3{font-size:24px;font-weight:900}
-.card .sub{color:#6d6256;font-weight:600;font-size:14px;margin:4px 0 14px}
+.card .sub{color:#4F6B5B;font-weight:600;font-size:14px;margin:4px 0 14px}
 .rows{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));border-radius:18px;background:#fff;overflow:hidden}
-.rows div{padding:12px 14px;border-bottom:1px solid #eee5d8}
-.rows div:nth-child(odd){border-right:1px solid #eee5d8}
-.rows small{display:block;font-size:12px;color:#8a7f72;font-weight:700}
+.rows div{padding:12px 14px;border-bottom:1px solid #D9E8DD}
+.rows div:nth-child(odd){border-right:1px solid #D9E8DD}
+.rows small{display:block;font-size:12px;color:#6B8577;font-weight:700}
 .rows b{font-size:16px}
 .big{width:100%;height:56px;border-radius:999px;background:var(--dark);color:#fff;font-weight:800;font-size:16px;margin-top:14px}
-.big.gold{background:var(--gold);color:#1a1206}
+.big.gold{background:var(--gold);color:var(--dark)}
 .big.ghost{background:#fff;color:var(--dark);margin-top:8px}
-.fine{font-size:12px;color:#8a7f72;text-align:center;margin:10px 0 0}
+.fine{font-size:12px;color:#6B8577;text-align:center;margin:10px 0 0}
 /* success timeline (Scoopa) */
-.ok{width:84px;height:84px;border-radius:50%;background:var(--gold);display:grid;place-items:center;margin:4px auto 12px;box-shadow:0 0 0 10px #f4c43033;animation:pop .5s cubic-bezier(.2,1.6,.4,1)}
+.ok{width:84px;height:84px;border-radius:50%;background:var(--gold);display:grid;place-items:center;margin:4px auto 12px;box-shadow:0 0 0 10px #a8e0b433;animation:pop .5s cubic-bezier(.2,1.6,.4,1)}
 @keyframes pop{from{transform:scale(.3)}}
 .ok svg{width:40px;height:40px}
 .track{background:#fff;border-radius:18px;padding:14px 16px;margin-top:14px}
 .tr{display:flex;gap:12px;position:relative;padding-bottom:14px}
 .tr:last-child{padding-bottom:0}
-.tr::before{content:"";position:absolute;left:11px;top:24px;bottom:0;width:2px;background:#e6dccd}
+.tr::before{content:"";position:absolute;left:11px;top:24px;bottom:0;width:2px;background:#D3E3D7}
 .tr:last-child::before{display:none}
-.tr i{width:24px;height:24px;border-radius:50%;border:2px solid #d4cabb;background:#fff;flex:none;display:grid;place-items:center}
+.tr i{width:24px;height:24px;border-radius:50%;border:2px solid #BCD3C3;background:#fff;flex:none;display:grid;place-items:center}
 .tr.d i{background:#1f6b45;border-color:#1f6b45}
 .tr.d i::after{content:"";width:8px;height:5px;border:2px solid #fff;border-top:0;border-right:0;transform:rotate(-45deg) translate(1px,-1px)}
 .tr b{display:block;font-size:15px;line-height:1.3}
-.tr small{color:#8a7f72;font-weight:600;font-size:13px}
+.tr small{color:#6B8577;font-weight:600;font-size:13px}
 /* my bookings */
 .mine{display:grid;gap:10px}
 .mb{background:#fff;border-radius:18px;padding:12px;display:flex;gap:12px;align-items:center}
@@ -151,6 +151,30 @@ h1,h2,h3{font-family:Montserrat,sans-serif;margin:0;line-height:1.05}
 .skel{background:linear-gradient(90deg,var(--s2),var(--s3),var(--s2));background-size:200% 100%;animation:sk 1.2s infinite}
 @keyframes sk{to{background-position:-200% 0}}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+
+/* ===== Yashil shisha (glassmorphism) uslubi ===== */
+.app{background:transparent;isolation:isolate}
+.app::before{content:"";position:fixed;top:0;bottom:0;left:50%;transform:translateX(-50%);width:min(520px,100%);z-index:-3;pointer-events:none;
+ background:radial-gradient(60% 35% at 85% 30%,rgba(196,240,206,.22),transparent 70%),radial-gradient(55% 30% at 0% 60%,rgba(120,190,150,.2),transparent 70%),linear-gradient(180deg,#2B5540 0%,#1D3D2D 45%,#132A1F 100%)}
+.hero::after{background:linear-gradient(180deg,rgba(8,26,17,.8) 0,rgba(8,26,17,.15) 24%,rgba(29,61,45,.75) 66%,#1F4231 100%)}
+.panel{background:linear-gradient(180deg,#1F4231 0,#1A3829 30%,transparent 100%)}
+.glass,.stat span{background:rgba(12,34,23,.45);border-color:var(--gline)}
+.glass b{color:var(--dark)}
+.step{background:var(--glass);border:1px solid var(--gline);box-shadow:inset 0 1px 0 rgba(255,255,255,.16),0 12px 28px rgba(0,0,0,.18)}
+.num{background:rgba(255,255,255,.12)}
+.day,.opt,.pm,.gbox,.quick button,.type,.tile,.empty{background:rgba(255,255,255,.08);border-color:var(--gline)}
+.day{border:1px solid var(--gline)}
+.day.on{background:var(--gold);border-color:var(--gold);color:var(--dark)}
+.opt.on{background:rgba(168,224,180,.16);border-color:var(--gold)}
+.type.on,.tile.on{border-color:var(--gold)}
+.tile.on{background:var(--gold);color:var(--dark)}
+.tile.busy{border-color:transparent}
+.receipt{background:rgba(234,244,236,.92);backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);box-shadow:0 18px 50px rgba(0,0,0,.4)}
+.thumb{color:var(--gold)}
+.go{background:var(--dark)}
+.veil{background:rgba(6,20,13,.6)}
+.ok{color:var(--dark)}
+.toast{background:#EAF4EC}
 </style>
 </head>
 <body>
@@ -220,7 +244,7 @@ const DEMO = !!window.DEMO;
 const $ = (s) => document.querySelector(s);
 const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const hap = (t) => { try { tg && tg.HapticFeedback && (t === 'ok' || t === 'err' ? tg.HapticFeedback.notificationOccurred(t === 'ok' ? 'success' : 'error') : tg.HapticFeedback.impactOccurred(t || 'light')); } catch (e) {} };
-try { tg && (tg.ready(), tg.expand(), tg.setHeaderColor && tg.setHeaderColor('#12100E'), tg.setBackgroundColor && tg.setBackgroundColor('#12100E')); } catch (e) {}
+try { tg && (tg.ready(), tg.expand(), tg.setHeaderColor && tg.setHeaderColor('#13281D'), tg.setBackgroundColor && tg.setBackgroundColor('#132A1F')); } catch (e) {}
 
 const TYPES = { small: { n: 'Kichik xona', l: '5–6 kishi', max: 6, rooms: [1, 10] }, medium: { n: "O'rta xona", l: '15–18 kishi', max: 18, rooms: [11, 20] }, large: { n: 'Katta xona', l: '20+ kishi', max: 80, rooms: [21, 30] } };
 const SLOT = { day: { n: 'Kunduzi', s: '18:00 gacha' }, evening: { n: 'Kechqurun', s: '18:00 dan keyin' } };
@@ -262,11 +286,11 @@ const inTelegram = () => DEMO || (tg && tg.initData);
 /* ---------- rasmlar (SVG) ---------- */
 function roomSvg(type) {
   const T = { small: { w: 54, c: 3 }, medium: { w: 96, c: 8 }, large: { w: 96, c: 8, two: 1 } }[type];
-  const table = (y) => { let s = `<rect x="${60 - T.w / 2}" y="${y}" width="${T.w}" height="22" rx="7" fill="#C9973A"/><rect x="${64 - T.w / 2}" y="${y + 4}" width="${T.w - 8}" height="14" rx="5" fill="#E8C06A"/>`;
-    const step = T.w / T.c; for (let i = 0; i < T.c; i++) { const x = 60 - T.w / 2 + step * i + step / 2 - 5; s += `<rect x="${x}" y="${y - 12}" width="10" height="9" rx="3" fill="#C8324F"/><rect x="${x}" y="${y + 25}" width="10" height="9" rx="3" fill="#C8324F"/>`; }
-    for (let i = 0; i < Math.min(T.c, 5); i++) { const x = 60 - T.w / 2 + 8 + i * (T.w - 16) / Math.max(1, Math.min(T.c, 5) - 1 || 1); s += `<circle cx="${x}" cy="${y + 11}" r="3" fill="#fff8"/>`; }
+  const table = (y) => { let s = `<rect x="${60 - T.w / 2}" y="${y}" width="${T.w}" height="22" rx="7" fill="#D9C9A3"/><rect x="${64 - T.w / 2}" y="${y + 4}" width="${T.w - 8}" height="14" rx="5" fill="#F1E7CF"/>`;
+    const step = T.w / T.c; for (let i = 0; i < T.c; i++) { const x = 60 - T.w / 2 + step * i + step / 2 - 5; s += `<rect x="${x}" y="${y - 12}" width="10" height="9" rx="3" fill="#A8E0B4"/><rect x="${x}" y="${y + 25}" width="10" height="9" rx="3" fill="#A8E0B4"/>`; }
+    for (let i = 0; i < Math.min(T.c, 5); i++) { const x = 60 - T.w / 2 + 8 + i * (T.w - 16) / Math.max(1, Math.min(T.c, 5) - 1 || 1); s += `<circle cx="${x}" cy="${y + 11}" r="3" fill="#B89F70"/>`; }
     return s; };
-  const floor = `<rect x="4" y="4" width="112" height="112" rx="16" fill="#2a231c" stroke="#4a3e31" stroke-width="2"/><path d="M14 104h92" stroke="#F4C43055" stroke-width="2" stroke-dasharray="3 5"/>`;
+  const floor = `<rect x="4" y="4" width="112" height="112" rx="16" fill="#ffffff10" stroke="#ffffff33" stroke-width="2"/><path d="M14 104h92" stroke="#A8E0B455" stroke-width="2" stroke-dasharray="3 5"/>`;
   return `<svg viewBox="0 0 120 120" aria-hidden="true">${floor}${T.two ? table(30) + table(70) : table(type === 'small' ? 48 : 49)}</svg>`;
 }
 const SERVE_SVG = (full) => `<svg viewBox="0 0 160 100" aria-hidden="true"><ellipse cx="80" cy="58" rx="74" ry="34" fill="#C9973A"/><ellipse cx="80" cy="55" rx="68" ry="29" fill="#E8C06A"/>
@@ -385,7 +409,7 @@ async function book() {
   try {
     const r = await api.create({ room: S.room, date: S.date, slot: S.slot, guests: S.guests, serving: S.serving });
     hap('ok'); const b = r.bron; S.room = null; load(true); refreshMine();
-    openSheet(`<div class="ok"><svg viewBox="0 0 40 40"><path d="M9 21l7 7 15-16" fill="none" stroke="#1a1206" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+    openSheet(`<div class="ok"><svg viewBox="0 0 40 40"><path d="M9 21l7 7 15-16" fill="none" stroke="#10291D" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
     <h3 style="text-align:center">Joy band qilindi!</h3><p class="sub" style="text-align:center">${b.room}-xona · ${dTxt(b.date)} · ${SLOT[b.slot].s}</p>
     <div class="track"><div class="tr d"><i></i><span><b>Bron qabul qilindi</b><small>№${b.id} · ${b.guests} kishi${b.serving ? ' · servirovka bilan' : ''}</small></span></div>
     <div class="tr d"><i></i><span><b>Choyxonaga xabar berildi</b><small>Tasdiq Telegram'ga ham keldi</small></span></div>
