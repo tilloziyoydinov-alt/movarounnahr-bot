@@ -493,7 +493,7 @@ const clientIp = (req) => String(req.headers['x-forwarded-for'] || req.socket.re
 function panelOrderOut(r) {
   const f = r.form || {};
   return { no: r.no, status: r.status, stage: r.stage, pay: r.pay_method, payStatus: r.pay_status, total: r.total, sub: r.sub, fee: r.fee, used: r.cb_used, earned: r.cb_earned,
-    lines: (r.lines || []).map((l) => ({ txt: l.txt, sum: l.sum })), gifts: r.gifts, name: f.name || '', phone: f.phone || r.c_phone || '', addr: f.addr || '', time: f.time || '', note: f.note || '', user: f.user || '',
+    lines: (r.lines || []).map((l) => { const x = BY[l.id]; return { txt: l.txt, sum: l.sum, id: l.id || '', v: l.v || 0, n: x ? x.n : '', c: x ? x.c : '', kg: !!(x && x.kg) }; }), gifts: r.gifts, name: f.name || '', phone: f.phone || r.c_phone || '', addr: f.addr || '', time: f.time || '', note: f.note || '', user: f.user || '',
     at: r.created_at, paidAt: r.paid_at, by: r.accepted_by, acceptedAt: r.accepted_at, stageAt: r.stage_at };
 }
 async function panelApi(req, res, url) {
@@ -513,7 +513,7 @@ async function panelApi(req, res, url) {
     if (!me) return send(res, 401, { ok: false, error: 'Kirish kerak' });
     const owner = me.role === 'owner';
     if (req.method === 'GET') {
-      if (p === '/api/panel/me') return send(res, 200, { ok: true, me: PANEL.pub(me), bronKey: ADMIN_KEY, pay: PAY.methods(), phone: MENU.PHONE, bot: setupInfo.bot || '' });
+      if (p === '/api/panel/me') return send(res, 200, { ok: true, cats: MENU.CATS.map((c) => [c[0], c[1]]), me: PANEL.pub(me), bronKey: ADMIN_KEY, pay: PAY.methods(), phone: MENU.PHONE, bot: setupInfo.bot || '' });
       if (p === '/api/panel/orders') {
         const [list, stats] = await Promise.all([CLUB.panelOrders(+url.searchParams.get('hours') || 24), CLUB.panelStats()]);
         return send(res, 200, { ok: true, now: Date.now(), orders: list.map(panelOrderOut), stats });

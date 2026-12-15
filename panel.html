@@ -26,7 +26,7 @@ button{cursor:pointer;border:0;background:none}
 .lbox{width:min(400px,100%);background:linear-gradient(155deg,rgba(255,255,255,.12),rgba(255,255,255,.04));border:1px solid rgba(255,255,255,.15);border-radius:28px;padding:30px 26px;box-shadow:0 30px 80px rgba(0,0,0,.4),inset 0 1px 0 rgba(255,255,255,.18);backdrop-filter:blur(20px)}
 .logo{display:flex;align-items:center;gap:12px;margin-bottom:22px}
 .logo i{width:46px;height:46px;border-radius:14px;background:linear-gradient(135deg,var(--mint),#5FB57D);display:grid;place-items:center;font-style:normal;font-size:22px;color:var(--dk);flex:none}
-.logo b{display:block;font-family:'Cormorant Garamond',Georgia,serif;font-size:23px;line-height:1}
+.logo b{display:block;font-family:'Cormorant Garamond',Georgia,serif;font-size:21px;line-height:1}
 .logo small{color:var(--mute);font-size:12.5px}
 label{display:block;font-weight:700;font-size:13px;color:var(--mute);margin:14px 0 6px}
 input,select,textarea{width:100%;height:48px;border-radius:14px;border:1px solid var(--line);background:rgba(255,255,255,.06);padding:0 14px;outline:none}
@@ -137,6 +137,79 @@ main{padding:20px 24px 40px;min-width:0}
 iframe{width:100%;height:calc(100vh - 110px);border:1px solid var(--line);border-radius:20px;background:#12100E}
 .toast{position:fixed;left:50%;bottom:24px;transform:translate(-50%,150%);background:#EAF5EC;color:var(--dk);font-weight:800;padding:12px 18px;border-radius:14px;z-index:95;transition:transform .3s}
 .toast.on{transform:translate(-50%,0)}
+
+/* ===== Har bir bo'lim o'z rangida ===== */
+body{--acc:var(--mint);--accInk:var(--dk);--tint:#22473A;transition:background-color .4s}
+body[data-tab=orders]{--acc:#FF8A3D;--accInk:#1B1206;--tint:#3A2A1C;--bg:#15181C;background:radial-gradient(70% 50% at 85% 0%,#2A2520 0,transparent 70%),linear-gradient(180deg,#1A1D22,#121417)}
+body[data-tab=history]{--acc:#7C93FF;--accInk:#0C1230;--tint:#1E2650;background:radial-gradient(70% 50% at 85% 0%,#252E5C 0,transparent 70%),linear-gradient(180deg,#151A33,#0E1124)}
+body[data-tab=bron]{--acc:#F2C14E;--accInk:#2A1D05;--tint:#3D3012;background:radial-gradient(70% 50% at 85% 0%,#3D3218 0,transparent 70%),linear-gradient(180deg,#1E1A12,#13110C)}
+body[data-tab=customers]{--acc:#3CCFB8;--accInk:#05231E;--tint:#123A34;background:radial-gradient(70% 50% at 85% 0%,#14423B 0,transparent 70%),linear-gradient(180deg,#0F2320,#0A1715)}
+body[data-tab=reviews]{--acc:#FF7EA8;--accInk:#2E0A18;--tint:#3F1A2A;background:radial-gradient(70% 50% at 85% 0%,#4A1E31 0,transparent 70%),linear-gradient(180deg,#22121A,#160B11)}
+body[data-tab=staff]{--acc:#B08CFF;--accInk:#1A0E33;--tint:#2C2050;background:radial-gradient(70% 50% at 85% 0%,#33255C 0,transparent 70%),linear-gradient(180deg,#191430,#100D20)}
+body{background-attachment:fixed}
+.nv.on{background:var(--acc);color:var(--accInk)}
+.nv[data-tab=orders] svg{color:#FF8A3D}.nv[data-tab=history] svg{color:#7C93FF}.nv[data-tab=bron] svg{color:#F2C14E}.nv[data-tab=customers] svg{color:#3CCFB8}.nv[data-tab=reviews] svg{color:#FF7EA8}.nv[data-tab=staff] svg{color:#B08CFF}
+.nv.on svg{color:inherit}
+.top h1{color:var(--acc)}
+.btn{background:var(--acc);color:var(--accInk)}
+.st i{background:color-mix(in srgb,var(--acc) 22%,transparent)}
+.tbl th{background:color-mix(in srgb,var(--acc) 14%,rgba(0,0,0,.2));color:var(--acc)}
+input:focus,textarea:focus,select:focus{border-color:var(--acc)}
+.side{background:rgba(0,0,0,.22)}
+
+/* ===== Zakazlar: oshxona ekrani (B variant) ===== */
+.kds{display:grid;grid-template-columns:250px minmax(0,1fr);gap:16px;align-items:start}
+.sum{position:sticky;top:16px;background:#20252C;border:1px solid rgba(255,255,255,.08);border-radius:18px;overflow:hidden;max-height:calc(100vh - 140px);display:flex;flex-direction:column}
+.sum h3{margin:0;padding:12px 14px;font-size:13px;letter-spacing:.08em;display:flex;justify-content:space-between;background:#2A3038;color:#C9D1DA}
+.sum .sc{overflow:auto;padding:4px 0 10px}
+.sum h4{margin:10px 14px 4px;font-size:11.5px;letter-spacing:.1em;color:#FF8A3D;text-transform:uppercase}
+.sum .si{display:flex;justify-content:space-between;gap:8px;padding:5px 14px;font-size:14px;color:#E6EAEE}
+.sum .si b{font-variant-numeric:tabular-nums;color:#fff;background:rgba(255,255,255,.08);border-radius:8px;padding:0 8px;min-width:34px;text-align:center}
+.sum .none{color:#8A949F;font-size:13px;padding:14px}
+.filters{display:flex;gap:8px;flex-wrap:wrap;margin:0 0 14px}
+.fb{height:40px;padding:0 14px;border-radius:12px;background:#22272E;border:1px solid rgba(255,255,255,.08);font-weight:800;font-size:13.5px;display:inline-flex;align-items:center;gap:8px;color:#C9D1DA}
+.fb i{width:10px;height:10px;border-radius:3px;font-style:normal}
+.fb em{font-style:normal;background:rgba(255,255,255,.1);border-radius:8px;padding:0 7px;font-size:12px}
+.fb.on{background:#fff;color:#15181C}
+.tgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:14px;align-items:start;padding-bottom:110px}
+.tk{background:#F6F5F1;color:#1C1F24;border:0;border-radius:14px;overflow:hidden;cursor:pointer;box-shadow:0 10px 24px rgba(0,0,0,.35);outline:3px solid transparent;outline-offset:2px;transition:outline-color .15s,transform .15s;animation:in .4s cubic-bezier(.34,1.56,.64,1)}
+.tk:hover{transform:translateY(-2px)}
+.tk.sel{outline-color:#fff}
+.tk .th{display:grid;grid-template-columns:auto 1fr auto;gap:2px 10px;padding:9px 12px;color:#fff;background:var(--hc,#6B7280)}
+.tk .th .t1{font-weight:800;font-size:15px;font-variant-numeric:tabular-nums}
+.tk .th .t2{font-size:12.5px;opacity:.95;text-align:right;font-weight:700}
+.tk .th .t3{grid-column:1/-1;display:flex;justify-content:space-between;font-size:12.5px;font-weight:700;opacity:.95}
+.tk.c-new{--hc:#E5484D}.tk.c-acc{--hc:#F2994A}.tk.c-cook{--hc:#16A394}.tk.c-road{--hc:#3B82F6}.tk.c-done{--hc:#2FA36B}
+.tk.c-new .th{animation:hb 1s steps(2) infinite}
+@keyframes hb{50%{background:#B4232C}}
+.tk.late .th{background-image:repeating-linear-gradient(135deg,rgba(0,0,0,.18) 0 10px,transparent 10px 20px)}
+.tk .tb{padding:10px 12px 12px}
+.ki{display:flex;gap:8px;padding:5px 0;border-bottom:1px dashed #D9D6CE;font-size:14.5px;line-height:1.3}
+.ki:last-of-type{border-bottom:0}
+.ki .q{font-weight:900;min-width:44px;font-variant-numeric:tabular-nums}
+.ki .nm{font-weight:700;flex:1}
+.ki.gift{color:#16794C}
+.mod{font-size:12px;font-weight:800;color:#C2410C;text-transform:uppercase;letter-spacing:.02em;margin:4px 0 2px;background:#FDEBD8;border-radius:6px;padding:4px 7px}
+.tk .cust{margin-top:8px;padding-top:8px;border-top:2px solid #E7E4DC;font-size:12.5px;color:#4B5563;display:grid;gap:1px}
+.tk .cust b{color:#1C1F24;font-size:13.5px}
+.tk .cust a{color:#1D4ED8;font-weight:700;text-decoration:none}
+.tk .ft{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:8px;flex-wrap:wrap}
+.tk .ft b{font-size:17px}
+.pb{font-size:11.5px;font-weight:800;padding:3px 8px;border-radius:6px;white-space:nowrap;text-transform:uppercase;letter-spacing:.03em}
+.pb.cash{background:#E5E7EB;color:#374151}.pb.on{background:#D1FAE5;color:#065F46}
+.tk .go{width:100%;margin-top:10px;height:46px;border-radius:10px;background:#16A34A;color:#fff;font-weight:900;font-size:15px;letter-spacing:.04em}
+.tk .by{color:#6B7280;font-size:12px;margin-top:6px}
+.abar{position:fixed;left:220px;right:0;bottom:0;z-index:40;display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:0;background:#0B0D10;border-top:1px solid rgba(255,255,255,.08)}
+.abar button{height:62px;color:#fff;font-weight:900;font-size:13.5px;letter-spacing:.05em;text-transform:uppercase;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;border-right:1px solid rgba(0,0,0,.35);transition:filter .15s,opacity .15s}
+.abar button span{font-size:18px;line-height:1}
+.abar button:hover:not(:disabled){filter:brightness(1.12)}
+.abar button:disabled{opacity:.28;cursor:not-allowed}
+.abar .b1{background:#16A34A}.abar .b2{background:#0F9488}.abar .b3{background:#2563EB}.abar .b4{background:#15803D}.abar .b5{background:#475569}.abar .b6{background:#7C3AED}.abar .b7{background:#DC2626}
+.abar .selinfo{display:none}
+.stats .st{background:#20252C;border-color:rgba(255,255,255,.07)}
+@media (max-width:1100px){.kds{grid-template-columns:1fr}.sum{position:static;max-height:none}}
+@media (max-width:760px){.abar{left:0;grid-template-columns:repeat(4,minmax(0,1fr))}.abar button{height:54px;font-size:11px}}
+@media print{body *{visibility:hidden!important}.tk.sel,.tk.sel *{visibility:visible!important}.tk.sel{position:fixed;left:0;top:0;width:80mm;box-shadow:none;outline:0;animation:none}.tk.sel .go{display:none}}
 @media (max-width:1200px){.stats{grid-template-columns:repeat(3,minmax(0,1fr))}}
 @media (max-width:760px){.app{grid-template-columns:1fr}.side{position:static;height:auto;flex-direction:row;overflow-x:auto;padding:10px}.side .logo,.side .me{display:none}.nv{width:auto;flex:none}.board{grid-template-columns:1fr}.stats{grid-template-columns:repeat(2,minmax(0,1fr))}.grid2{grid-template-columns:1fr}main{padding:14px}}
 @media (prefers-reduced-motion:reduce){*{animation:none!important}}
@@ -181,8 +254,23 @@ iframe{width:100%;height:calc(100vh - 110px);border:1px solid var(--line);border
 
     <section id="t-orders">
       <div class="stats" id="stats"></div>
-      <div class="unpaid" id="unpaid" hidden></div>
-      <div class="board" id="board"></div>
+      <div class="kds">
+        <aside class="sum" id="sum"></aside>
+        <div>
+          <div class="filters" id="filters"></div>
+          <div class="unpaid" id="unpaid" hidden></div>
+          <div class="tgrid" id="board"></div>
+        </div>
+      </div>
+      <nav class="abar" id="abar">
+        <button class="b1" data-bar="a"><span>✅</span>Qabul</button>
+        <button class="b2" data-bar="c"><span>👨‍🍳</span>Pishirilmoqda</button>
+        <button class="b3" data-bar="r"><span>🚗</span>Yo‘lda</button>
+        <button class="b4" data-bar="d"><span>📦</span>Yetkazildi</button>
+        <button class="b5" data-bar="print"><span>🖨</span>Chop etish</button>
+        <button class="b6" data-bar="call"><span>📞</span>Qo‘ng‘iroq</button>
+        <button class="b7" data-bar="x"><span>✖</span>Bekor</button>
+      </nav>
     </section>
     <section id="t-history" hidden>
       <div class="tools"><select id="hDays" style="max-width:200px;height:42px"><option value="24">Oxirgi 24 soat</option><option value="72">3 kun</option><option value="168" selected>7 kun</option><option value="720">30 kun</option></select><input id="hq" placeholder="Qidirish: ism, telefon, №"></div>
@@ -265,29 +353,43 @@ setInterval(()=>{$('#clock').textContent=new Date().toLocaleDateString('uz-UZ',{
 
 /* ---------- zakazlar doskasi ---------- */
 const ago=d=>{const m=Math.max(0,Math.round((Date.now()-new Date(d))/60000));return m<60?m+' daq':Math.floor(m/60)+' soat '+(m%60)+' daq'};
-const COLS=[['new','Yangi','var(--red)'],['kitchen','Oshxonada','var(--amber)'],['road','Yo‘lda','var(--blue)'],['done','Yetkazildi','var(--green)']];
-const colOf=o=>o.status==='new'?'new':o.status!=='ok'?null:o.stage==='d'?'done':o.stage==='r'?'road':'kitchen';
-function ticket(o){const c=colOf(o),since=c==='new'?(o.paidAt||o.at):c==='kitchen'?(o.stageAt||o.acceptedAt||o.at):c==='road'?(o.stageAt||o.at):(o.stageAt||o.at);const m=(Date.now()-new Date(since))/60000;
- const w=c==='done'?'':m<5?'w0':m<12?'w1':'w2';
- const acts=c==='new'?`<button class="btn" data-a="a" data-no="${o.no}">✅ Qabul qilish</button><button class="btn r" data-x="${o.no}">Bekor</button>`
-  :c==='kitchen'?(o.stage==='c'?`<button class="btn one" data-a="r" data-no="${o.no}">🚗 Yo‘lga chiqdi</button>`:`<button class="btn" data-a="c" data-no="${o.no}">👨‍🍳 Tayyorlanmoqda</button><button class="btn g" data-a="r" data-no="${o.no}">🚗</button>`)
-  :c==='road'?`<button class="btn one" data-a="d" data-no="${o.no}">📦 Yetkazildi</button>`:'';
- return `<div class="tk ${c==='new'?'new ':''}${w}"><div class="th"><span class="no">№${o.no}</span><span style="color:var(--mute);font-weight:700">${hm(o.at)}</span><span class="ago">${c==='done'?hm(o.stageAt||o.at):ago(since)}</span></div>
- <div class="tb"><div class="who"><b>${esc(o.name)}${o.user?` <span style="font-weight:600">@${esc(o.user)}</span>`:''}</b><a href="tel:${esc(String(o.phone).replace(/\s/g,''))}">${esc(o.phone)}</a><span>📍 ${esc(o.addr)}</span>${o.time&&o.time!=='Hozir'?`<span>🕒 ${esc(o.time)}</span>`:''}</div>
- <div class="items">${o.lines.map(l=>`<div><span>${esc(l.txt)}</span><span class="price">${fmt(l.sum)}</span></div>`).join('')}${o.gifts?`<div class="gift"><span>🎁 Qalampir sho‘rva × ${o.gifts}</span><span>sovg‘a</span></div>`:''}${o.fee?`<div style="color:var(--mute)"><span>Dostavka</span><span class="price">${fmt(o.fee)}</span></div>`:''}${o.used?`<div style="color:var(--mint)"><span>Keshbekdan</span><span class="price">−${fmt(o.used)}</span></div>`:''}</div>
- ${o.note?`<div class="note">💬 ${esc(o.note)}</div>`:''}
- <div class="tot"><span class="pb ${o.pay==='cash'?'cash':'on'}">${o.pay==='cash'?'💵 Naqd — kuryerga':'💳 '+PAY[o.pay]+' — to‘langan'}</span><b class="price">${fmt(o.total)}</b></div>
- ${acts?`<div class="acts">${acts}</div>`:''}${o.by?`<div class="by">Qabul qildi: ${esc(o.by)}${o.acceptedAt?' · '+hm(o.acceptedAt):''}</div>`:''}</div></div>`}
+const colOf=o=>o.status==='new'?'new':o.status!=='ok'?null:o.stage==='d'?'done':o.stage==='r'?'road':o.stage==='c'?'cook':'acc';
+const CN={new:['Yangi','#E5484D'],acc:['Qabul qilingan','#F2994A'],cook:['Pishirilmoqda','#16A394'],road:['Yo‘lda','#3B82F6'],done:['Yetkazildi','#2FA36B']};
+let FILTER='active',SEL=0;
+const qty=l=>l.kg?(l.v>=1000?(l.v/1000).toString().replace('.',',')+' kg':l.v+' g'):(l.v?l.v+'×':'');
+const nameOf=l=>l.n||String(l.txt).replace(/^[\d.,]+\s*(kg|g|×)\s*/,'');
+function ticket(o){const c=colOf(o);const since=c==='new'?(o.paidAt||o.at):(o.stageAt||o.acceptedAt||o.at);const m=(Date.now()-new Date(since))/60000;
+ const late=(c==='new'&&m>=5)||((c==='acc'||c==='cook')&&m>=25)||(c==='road'&&m>=40);
+ return `<div class="tk c-${c}${late?' late':''}${SEL===o.no?' sel':''}" data-tk="${o.no}"><div class="th"><span class="t1">${hm(o.at)}</span><span class="t2">${c==='done'?'✔ '+hm(o.stageAt||o.at):ago(since)}</span><span class="t3"><span>№${o.no} · ${CN[c][0]}</span><span>${o.pay==='cash'?'Naqd':PAY[o.pay]+' ✓'}</span></span></div>
+ <div class="tb">${o.lines.map(l=>`<div class="ki"><span class="q">${qty(l)||'1×'}</span><span class="nm">${esc(nameOf(l))}</span></div>`).join('')}${o.gifts?`<div class="ki gift"><span class="q">${o.gifts}×</span><span class="nm">Qalampir sho‘rva (sovg‘a)</span></div>`:''}
+ ${o.note?`<div class="mod">✎ ${esc(o.note)}</div>`:''}
+ <div class="cust"><b>${esc(o.name)}${o.user?` · @${esc(o.user)}`:''}</b><a href="tel:${esc(String(o.phone).replace(/\s/g,''))}">${esc(o.phone)}</a><span>📍 ${esc(o.addr)}</span>${o.time&&o.time!=='Hozir'?`<span>🕒 ${esc(o.time)}</span>`:''}</div>
+ <div class="ft"><span class="pb ${o.pay==='cash'?'cash':'on'}">${o.pay==='cash'?'Naqd — kuryerga':PAY[o.pay]+' — to‘langan'}</span><b class="price">${fmt(o.total)}</b></div>
+ ${c==='new'?`<button class="go" data-a="a" data-no="${o.no}">✅ QABUL QILISH</button>`:''}${o.by?`<div class="by">Qabul qildi: ${esc(o.by)}${o.acceptedAt?' · '+hm(o.acceptedAt):''}</div>`:''}</div></div>`}
+function kitchenSum(list){const g={};list.forEach(o=>o.lines.forEach(l=>{const k=l.id||l.txt;const c=l.c||'other';g[c]=g[c]||{};const x=g[c][k]=g[c][k]||{n:nameOf(l),kg:l.kg,v:0};x.v+=l.v||1}));
+ const order=(ME&&ME.cats||[]).map(c=>c[0]).concat(['other']);const cn=Object.fromEntries((ME&&ME.cats||[]).concat([['other','Boshqa']]));
+ const body=order.filter(c=>g[c]).map(c=>`<h4>${esc(cn[c])}</h4>`+Object.values(g[c]).sort((a,b)=>b.v-a.v).map(x=>`<div class="si"><span>${esc(x.n)}</span><b>${x.kg?(x.v/1000).toString().replace('.',',')+' kg':x.v}</b></div>`).join('')).join('');
+ return `<h3><span>OSHXONA UCHUN JAMI</span><span>${list.length} zakaz</span></h3><div class="sc">${body||'<div class="none">Faol zakaz yo‘q</div>'}</div>`}
 function render(soft){const news=ORD.filter(o=>o.status==='new').sort((a,b)=>new Date(a.at)-new Date(b.at));
  $('#nNew').textContent=news.length||'';document.title=news.length?`🔔 (${news.length}) YANGI ZAKAZ`:'Movarounnahr · Admin panel';
  if(started&&news.length)startSiren();else stopSiren();
  renderAlarm(news);
  if(tab!=='orders')return;
- const S=STATS||{};$('#stats').innerHTML=[['🧾','Bugungi zakazlar',S.orders||0],['💰','Tushum (qabul qilingan)',fmt(S.revenue)],['💳','Onlayn to‘langan',fmt(S.online)],['👥','Mijozlar',`${S.customers||0}${S.newCustomers?` <small style="display:inline;color:var(--mint)">+${S.newCustomers}</small>`:''}`],['🔔','Qabul kutmoqda',news.length,news.length?'hot':'']].map(([i,t,v,c])=>`<div class="st ${c||''}"><i>${i}</i><div><small>${t}</small><b>${v}</b></div></div>`).join('');
- const un=ORD.filter(o=>o.status==='unpaid');$('#unpaid').hidden=!un.length;$('#unpaid').innerHTML=`⏳ To‘lov kutilmoqda (hali choyxonaga tushmagan): `+un.map(o=>`<span>№${o.no} · ${esc(o.name)} · ${PAY[o.pay]} · ${fmt(o.total)}</span>`).join('');
+ const S=STATS||{};$('#stats').innerHTML=[['🧾','Bugungi zakazlar',S.orders||0],['💰','Tushum (qabul qilingan)',fmt(S.revenue)],['💳','Onlayn to‘langan',fmt(S.online)],['👥','Mijozlar',`${S.customers||0}${S.newCustomers?` <small style="display:inline;color:#3CCFB8">+${S.newCustomers}</small>`:''}`],['🔔','Qabul kutmoqda',news.length,news.length?'hot':'']].map(([i,t,v,c])=>`<div class="st ${c||''}"><i>${i}</i><div><small>${t}</small><b>${v}</b></div></div>`).join('');
+ const un=ORD.filter(o=>o.status==='unpaid');$('#unpaid').hidden=!un.length;$('#unpaid').innerHTML=`⏳ To‘lov kutilmoqda (hali oshxonaga tushmagan): `+un.map(o=>`<span>№${o.no} · ${esc(o.name)} · ${PAY[o.pay]} · ${fmt(o.total)}</span>`).join('');
  const today=new Date().toDateString();
- $('#board').innerHTML=COLS.map(([k,t,c])=>{const list=ORD.filter(o=>colOf(o)===k&&(k!=='done'||new Date(o.stageAt||o.at).toDateString()===today)).sort((a,b)=>k==='done'?new Date(b.stageAt||b.at)-new Date(a.stageAt||a.at):new Date(a.at)-new Date(b.at));
-  return `<div class="col"><div class="ch"><i style="background:${c}"></i>${t}<em>${list.length}</em></div>${list.map(ticket).join('')||'<div class="empty">Hozircha yo‘q</div>'}</div>`}).join('')}
+ const live=ORD.filter(o=>{const c=colOf(o);return c&&(c!=='done'||new Date(o.stageAt||o.at).toDateString()===today)});
+ const active=live.filter(o=>colOf(o)!=='done');
+ const cnt=k=>live.filter(o=>colOf(o)===k).length;
+ const F=[['active','Faol','#FF8A3D',active.length],['new','Yangi',CN.new[1],cnt('new')],['acc','Qabul qilingan',CN.acc[1],cnt('acc')],['cook','Pishirilmoqda',CN.cook[1],cnt('cook')],['road','Yo‘lda',CN.road[1],cnt('road')],['done','Yetkazildi',CN.done[1],cnt('done')]];
+ $('#filters').innerHTML=F.map(([k,t,c,n])=>`<button class="fb${FILTER===k?' on':''}" data-filter="${k}"><i style="background:${c}"></i>${t}<em>${n}</em></button>`).join('');
+ const rank={new:0,acc:1,cook:2,road:3,done:4};
+ const list=(FILTER==='active'?active:live.filter(o=>colOf(o)===FILTER)).sort((a,b)=>rank[colOf(a)]-rank[colOf(b)]||(colOf(a)==='done'?new Date(b.stageAt)-new Date(a.stageAt):new Date(a.at)-new Date(b.at)));
+ $('#board').innerHTML=list.map(ticket).join('')||'<div class="empty" style="grid-column:1/-1">Hozircha zakaz yo‘q</div>';
+ $('#sum').innerHTML=kitchenSum(active.filter(o=>colOf(o)!=='road'));
+ if(SEL&&!live.some(o=>o.no===SEL))SEL=0;syncBar()}
+function syncBar(){const o=ORD.find(x=>x.no===SEL),c=o?colOf(o):null;const can={a:c==='new',c:c==='acc',r:c==='acc'||c==='cook',d:c==='road'||c==='cook'||c==='acc',print:!!o,call:!!o,x:c==='new'};
+ document.querySelectorAll('[data-bar]').forEach(b=>b.disabled=!can[b.dataset.bar])}
 let alarmHidden=new Set();
 function renderAlarm(news){const a=$('#alarm');const o=news.find(x=>!alarmHidden.has(x.no));if(!started||!o){a.hidden=true;return}
  a.hidden=false;if(a.dataset.no===String(o.no)&&a.dataset.n===String(news.length))return;a.dataset.no=o.no;a.dataset.n=news.length;
@@ -299,7 +401,12 @@ function renderAlarm(news){const a=$('#alarm');const o=news.find(x=>!alarmHidden
  <p style="color:#F3B3B1;font-size:12.5px;margin:12px 0 0">Siren qabul qilinmaguncha chalib turadi.</p></div>`}
 
 /* ---------- harakatlar ---------- */
+document.addEventListener('click',e=>{const t=e.target.closest('[data-tk]');if(t&&!e.target.closest('button,a')){SEL=SEL===+t.dataset.tk?0:+t.dataset.tk;document.querySelectorAll('.tk').forEach(x=>x.classList.toggle('sel',+x.dataset.tk===SEL));syncBar()}});
 document.addEventListener('click',async e=>{const b=e.target.closest('button');if(!b)return;const d=b.dataset;
+ if(d.filter){FILTER=d.filter;render();return}
+ if(d.bar){const o=ORD.find(x=>x.no===SEL);if(!o)return;if(d.bar==='print'){window.print();return}if(d.bar==='call'){location.href='tel:'+String(o.phone).replace(/\s/g,'');return}
+  if(d.bar==='x'){if(b.dataset.sure!=='1'){b.dataset.sure='1';b.lastChild.textContent='Rostdanmi?';setTimeout(()=>{b.dataset.sure='';b.lastChild.textContent='Bekor'},3000);return}b.dataset.sure=''}
+  b.disabled=true;try{const r=await api('/api/panel/act',{no:o.no,act:d.bar});toast(r.msg||({c:'Mijozga yuborildi: pishirilmoqda',r:'Mijozga yuborildi: yo‘lda',d:'Yetkazildi — keshbek tushdi'})[d.bar]||'Bajarildi')}catch(er){toast(er.message)}poll();return}
  if(d.tab){setTab(d.tab);return}
  if(d.see){ORD.filter(o=>o.status==='new').forEach(o=>alarmHidden.add(o.no));renderAlarm(ORD.filter(o=>o.status==='new'));return}
  if(d.x){if(b.dataset.sure!=='1'){b.dataset.sure='1';b.textContent='Rostdan bekor?';setTimeout(()=>{if(b.isConnected){b.dataset.sure='';b.textContent='Bekor'}},3000);return}d.a='x';d.no=d.x}
@@ -308,7 +415,7 @@ document.addEventListener('click',async e=>{const b=e.target.closest('button');i
  if(d.rmstaff){if(b.dataset.sure!=='1'){b.dataset.sure='1';b.textContent='Rostdan?';return}await api('/api/panel/staff/remove',{id:+d.rmstaff}).catch(er=>toast(er.message));loadStaff();return}
  if(d.rsstaff){const pw=Math.random().toString(36).slice(2,8)+Math.floor(Math.random()*90+10);try{await api('/api/panel/staff/reset',{id:+d.rsstaff,password:pw});b.outerHTML=`<span class="stt ok">Yangi parol: <b style="user-select:all">${pw}</b></span>`}catch(er){toast(er.message)}return}
 });
-function setTab(t){tab=t;document.querySelectorAll('.nv').forEach(n=>n.classList.toggle('on',n.dataset.tab===t));document.querySelectorAll('main>section').forEach(s=>s.hidden=s.id!=='t-'+t);
+function setTab(t){tab=t;document.body.dataset.tab=t;document.querySelectorAll('.nv').forEach(n=>n.classList.toggle('on',n.dataset.tab===t));document.querySelectorAll('main>section').forEach(s=>s.hidden=s.id!=='t-'+t);
  $('#title').textContent={orders:'Zakazlar',history:'Tarix',bron:'Bronlar',customers:'Mijozlar',reviews:'Sharhlar',staff:ME&&ME.me.role==='owner'?'Xodimlar':'Parol'}[t];
  if(t==='orders')render();if(t==='history')loadHist();if(t==='customers')loadCust();if(t==='reviews')loadReviews();if(t==='staff')loadStaff();
  if(t==='bron'&&!$('#bronFrame').src)$('#bronFrame').src='/admin/bron?k='+encodeURIComponent(ME.bronKey)}
@@ -338,7 +445,7 @@ async function loadStaff(){const owner=ME.me.role==='owner';$('#addStaff').hidde
 $('#addStaff').onsubmit=async e=>{e.preventDefault();$('#serr').textContent='';try{await api('/api/panel/staff/add',{name:$('#sn').value,login:$('#sl').value,password:$('#sp').value});['#sn','#sl','#sp'].forEach(x=>$(x).value='');toast('Xodim qo‘shildi');loadStaff()}catch(er){$('#serr').textContent=er.message}};
 $('#myPass').onsubmit=async e=>{e.preventDefault();$('#perr').textContent='';try{await api('/api/panel/password',{old:$('#po').value,password:$('#pn').value});$('#po').value=$('#pn').value='';toast('Parol o‘zgardi')}catch(er){$('#perr').textContent=er.message}};
 
-$('#clock').textContent=hm(Date.now());
+$('#clock').textContent=hm(Date.now());document.body.dataset.tab='orders';
 boot().then(()=>{if(!ME)showLogin()});
 }
 </script>
