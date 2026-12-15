@@ -316,7 +316,7 @@ async function api(path,body){const r=await fetch(path,body?{method:'POST',heade
  if(r.status===401){showLogin();throw new Error('Kirish kerak')}const j=await r.json().catch(()=>({}));if(!r.ok||j.ok===false)throw new Error(j.error||j.msg||'Xato');return j}
 
 /* ---------- kirish ---------- */
-function showLogin(){$('#app').hidden=true;$('#start').hidden=true;$('#login').hidden=false;stopSiren();setTimeout(()=>$('#lu').focus(),50)}
+function showLogin(){ME=null;stopSiren();$('#alarm').hidden=true;if(!$('#login').hidden)return;$('#app').hidden=true;$('#start').hidden=true;$('#login').hidden=false;setTimeout(()=>{if(!document.activeElement||document.activeElement===document.body)$('#lu').focus()},50)}
 $('#lform').onsubmit=async e=>{e.preventDefault();$('#lerr').textContent='';try{await api('/api/panel/login',{login:$('#lu').value,password:$('#lp').value});$('#lp').value='';boot()}catch(er){$('#lerr').textContent=er.message}};
 async function boot(){try{const j=await api('/api/panel/me');ME=j;}catch(e){return}
  $('#login').hidden=true;$('#app').hidden=false;
@@ -341,7 +341,7 @@ $('#test').onclick=()=>{audio();if(sirenNode){stopSiren();return}const was=sound
 
 /* ---------- ma'lumot ---------- */
 let known=new Set(),first=true,polling=false;
-async function poll(){if(polling)return;polling=true;
+async function poll(){if(polling||!ME)return;polling=true;
  try{const j=await api('/api/panel/orders?hours=30');ORD=j.orders;STATS=j.stats;lastOk=Date.now();
   const fresh=ORD.filter(o=>o.status==='new'&&!known.has(o.no));ORD.forEach(o=>known.add(o.no));
   if(!first&&fresh.length){try{if(window.Notification&&Notification.permission==='granted')new Notification('🔔 Yangi zakaz №'+fresh[0].no,{body:fresh[0].name+' · '+fmt(fresh[0].total),requireInteraction:true})}catch(e){}}
