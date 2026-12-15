@@ -199,7 +199,7 @@ input:focus,textarea:focus,select:focus{border-color:var(--acc)}
 .pb.cash{background:#E5E7EB;color:#374151}.pb.on{background:#D1FAE5;color:#065F46}
 .tk .go{width:100%;margin-top:10px;height:46px;border-radius:10px;background:#16A34A;color:#fff;font-weight:900;font-size:15px;letter-spacing:.04em}
 .tk .by{color:#6B7280;font-size:12px;margin-top:6px}
-.abar{position:fixed;left:220px;right:0;bottom:0;z-index:40;display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:0;background:#0B0D10;border-top:1px solid rgba(255,255,255,.08)}
+.abar{position:fixed;left:220px;right:0;bottom:0;z-index:40;transform:translateY(110%);transition:transform .3s cubic-bezier(.34,1.3,.64,1);display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:0;background:#0B0D10;border-top:1px solid rgba(255,255,255,.08)}
 .abar button{height:62px;color:#fff;font-weight:900;font-size:13.5px;letter-spacing:.05em;text-transform:uppercase;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;border-right:1px solid rgba(0,0,0,.35);transition:filter .15s,opacity .15s}
 .abar button span{font-size:18px;line-height:1}
 .abar button:hover:not(:disabled){filter:brightness(1.12)}
@@ -210,6 +210,126 @@ input:focus,textarea:focus,select:focus{border-color:var(--acc)}
 @media (max-width:1100px){.kds{grid-template-columns:1fr}.sum{position:static;max-height:none}}
 @media (max-width:760px){.abar{left:0;grid-template-columns:repeat(4,minmax(0,1fr))}.abar button{height:54px;font-size:11px}}
 @media print{body *{visibility:hidden!important}.tk.sel,.tk.sel *{visibility:visible!important}.tk.sel{position:fixed;left:0;top:0;width:80mm;box-shadow:none;outline:0;animation:none}.tk.sel .go{display:none}}
+
+/* ===== Asosiy: grafik (kalendar) ===== */
+.sec-h{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:6px 0 12px}
+.sec-h h2{margin:0;font-family:'Cormorant Garamond',Georgia,serif;font-size:30px;color:#fff}
+.sec-h .sp{flex:1}
+.gr{background:#1B1F24;border:1px solid rgba(255,255,255,.07);border-radius:22px;padding:16px;margin-bottom:22px}
+.gnav{display:flex;align-items:center;gap:6px}
+.gnav button{height:40px;min-width:40px;padding:0 12px;border-radius:12px;background:#262B32;font-weight:800;color:#E6EAEE}
+.gnav button:hover{background:#2F353D}
+.gnav b{font-size:15px;margin-left:6px;color:#fff}
+.glegend{display:flex;gap:12px;flex-wrap:wrap;font-size:12.5px;color:#AEB7C1;font-weight:700}
+.glegend i{display:inline-block;width:12px;height:12px;border-radius:4px;margin-right:6px;vertical-align:-1px}
+.c-day{background:#F2B84B}.c-eve{background:#8B7CF6}.c-hrs{background:#22B8A7}.c-now{background:#EF4444}
+.grbody{display:grid;grid-template-columns:300px minmax(0,1fr);gap:16px;align-items:start}
+.cal{background:#22272E;border-radius:18px;padding:12px;position:sticky;top:12px}
+.calh{display:flex;align-items:center;justify-content:space-between;margin-bottom:8px}
+.calh b{font-size:15px;color:#fff;text-transform:capitalize}
+.calh button{width:34px;height:34px;border-radius:10px;background:#2C323A;color:#fff;font-weight:900}
+.calg{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px}
+.calg .wd{text-align:center;font-size:11px;font-weight:800;color:#7D8792;padding:4px 0}
+.cd{aspect-ratio:1/1.05;border-radius:10px;background:#2A3038;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;font-weight:800;font-size:14px;color:#E6EAEE;position:relative;padding:2px}
+.cd:hover{background:#333A43}
+.cd.past{opacity:.45}
+.cd.today{box-shadow:inset 0 0 0 2px #FF8A3D}
+.cd.sel{background:#FF8A3D;color:#1B1206}
+.cd .ld{width:70%;height:4px;border-radius:2px;background:rgba(255,255,255,.12);overflow:hidden}
+.cd .ld i{display:block;height:100%;background:#22B8A7}
+.cd.sel .ld{background:rgba(0,0,0,.2)}.cd.sel .ld i{background:#1B1206}
+.cd .nb{position:absolute;top:3px;right:5px;font-size:9.5px;color:#FFB27A}
+.cd.sel .nb{color:#1B1206}
+.cd.empty{background:transparent;pointer-events:none}
+.calf{margin-top:10px;font-size:12px;color:#8A949F;line-height:1.5}
+.gsum{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin-bottom:12px}
+.gsum div{background:#22272E;border-radius:14px;padding:10px 12px}
+.gsum small{display:block;color:#8A949F;font-size:12px;font-weight:700}
+.gsum b{font-size:22px;color:#fff;font-variant-numeric:tabular-nums}
+.gsum .free b{color:#4ADE80}
+.gf{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:12px}
+.gf button{height:36px;padding:0 12px;border-radius:10px;background:#262B32;font-weight:800;font-size:13px;color:#C9D1DA}
+.gf button.on{background:#fff;color:#15181C}
+.rgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:10px}
+.rc{text-align:left;background:#22272E;border:1.5px solid transparent;border-radius:16px;padding:10px 11px;display:flex;flex-direction:column;gap:7px;transition:transform .12s,border-color .15s,background .15s;color:#E6EAEE}
+.rc:hover{transform:translateY(-2px);border-color:rgba(255,255,255,.16)}
+.rc .rh{display:flex;align-items:center;gap:8px}
+.rc .rh b{font-size:22px;line-height:1;color:#fff;min-width:30px}
+.rc .rh small{color:#8A949F;font-size:11.5px;font-weight:700;line-height:1.2}
+.rc .rs{margin-left:auto;font-size:11px;font-weight:900;padding:3px 7px;border-radius:7px;background:rgba(74,222,128,.15);color:#4ADE80;white-space:nowrap}
+.rc.busy .rs{background:rgba(239,68,68,.18);color:#FF8A86}
+.rc.part .rs{background:rgba(242,184,75,.18);color:#F6C863}
+.rc.closed{opacity:.55}.rc.closed .rs{background:rgba(255,255,255,.1);color:#AEB7C1}
+.rc.busy{border-color:rgba(239,68,68,.45)}
+.tl{position:relative;height:16px;border-radius:6px;background:#2C323A;overflow:hidden}
+.tl .mid{position:absolute;top:0;bottom:0;width:1px;background:rgba(255,255,255,.18)}
+.tl i{position:absolute;top:2px;bottom:2px;border-radius:4px}
+.tl i.c-now{animation:pulse3 1.4s ease-in-out infinite}
+@keyframes pulse3{50%{opacity:.55}}
+.tl .nowl{position:absolute;top:-2px;bottom:-2px;width:2px;background:#fff;box-shadow:0 0 6px #fff}
+.tlx{display:flex;justify-content:space-between;font-size:9.5px;color:#6B7580;font-weight:700;margin-top:-4px}
+.rl{font-size:12px;color:#C9D1DA;line-height:1.35;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.rl em{font-style:normal;color:#8A949F}
+/* xona oynasi */
+.rm{position:fixed;inset:0;z-index:85;background:rgba(5,8,12,.6);backdrop-filter:blur(4px);display:flex;align-items:center;justify-content:center;padding:20px}
+.rmb{width:min(560px,100%);max-height:calc(100vh - 40px);overflow:auto;background:#1E2329;border:1px solid rgba(255,255,255,.1);border-radius:24px;padding:18px;box-shadow:0 30px 80px rgba(0,0,0,.5);animation:in .3s cubic-bezier(.34,1.56,.64,1)}
+.rmh{display:flex;align-items:flex-start;gap:12px;margin-bottom:12px}
+.rmh .n{width:52px;height:52px;border-radius:16px;background:#FF8A3D;color:#1B1206;display:grid;place-items:center;font-size:24px;font-weight:900;flex:none}
+.rmh h3{margin:0;font-size:19px;color:#fff}
+.rmh small{color:#8A949F}
+.rmh .x{margin-left:auto;width:40px;height:40px;border-radius:12px;background:#2C323A;font-size:18px;color:#fff;flex:none}
+.bi{display:flex;gap:10px;background:#262B32;border-radius:14px;padding:10px 12px;margin-bottom:8px;align-items:flex-start}
+.bi .bar{width:5px;align-self:stretch;border-radius:3px;flex:none}
+.bi .bt{flex:1;min-width:0;font-size:13.5px;color:#C9D1DA}
+.bi .bt b{color:#fff;font-size:14.5px}
+.bi .bt a{color:#7DB7F0;font-weight:700;text-decoration:none}
+.bi .ba{display:flex;flex-direction:column;gap:6px}
+.bi .ba button{height:34px;padding:0 10px;border-radius:10px;font-weight:800;font-size:12.5px;white-space:nowrap}
+.bfin{background:#16A34A;color:#fff}.bcan{background:rgba(239,68,68,.16);color:#FF8A86}
+.tag{display:inline-block;font-size:11px;font-weight:800;padding:1px 6px;border-radius:6px;background:rgba(255,255,255,.08);margin-left:4px;color:#AEB7C1}
+.kinds{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin:14px 0 10px}
+.kind{height:74px;border-radius:14px;background:#262B32;border:2px solid transparent;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;font-weight:800;font-size:13px;color:#E6EAEE}
+.kind span{font-size:22px;line-height:1}
+.kind.on{border-color:var(--kc);background:color-mix(in srgb,var(--kc) 18%,#262B32)}
+.kind:disabled{opacity:.3;cursor:not-allowed}
+.kind small{font-size:10.5px;color:#8A949F;font-weight:700}
+.chips{display:flex;gap:6px;overflow-x:auto;padding-bottom:4px;scrollbar-width:thin}
+.chips button{flex:none;height:38px;padding:0 12px;border-radius:10px;background:#262B32;font-weight:800;font-size:13px;color:#C9D1DA}
+.chips button.on{background:#22B8A7;color:#04201C}
+.chips button:disabled{opacity:.3;text-decoration:line-through}
+.rmf label{color:#8A949F;margin-top:12px}
+.rmf input{background:#262B32;border-color:rgba(255,255,255,.08)}
+.step3{display:flex;align-items:center;gap:8px}
+.step3 button{width:44px;height:44px;border-radius:12px;background:#2C323A;font-size:20px;font-weight:900;color:#fff}
+.step3 b{min-width:44px;text-align:center;font-size:20px;color:#fff}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.rmf .btn{width:100%;margin-top:16px;height:54px;font-size:16px;background:#FF8A3D;color:#1B1206}
+.warn{color:#FF8A86;font-weight:700;font-size:13px;min-height:18px;margin-top:8px}
+@media (max-width:1100px){.grbody{grid-template-columns:1fr}.cal{position:static;max-width:440px}}
+@media (max-width:760px){
+ .gr{padding:12px;border-radius:18px}.gsum{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .rgrid{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.rc{padding:9px}
+ .rm{align-items:flex-end;padding:0}.rmb{border-radius:24px 24px 0 0;max-height:92vh;width:100%;padding:16px 14px calc(16px + env(safe-area-inset-bottom))}
+ .kinds{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .sec-h h2{font-size:26px}.cal{max-width:none}
+ .top{gap:8px}.top h1{font-size:28px}.chip{height:36px;padding:0 10px;font-size:12.5px}
+ .stats{gap:8px}.st{padding:10px}.st b{font-size:18px}.st i{width:34px;height:34px;font-size:16px}
+}
+
+.abar.on{transform:none}
+.tgrid{padding-bottom:30px}
+body.selbar main{padding-bottom:90px}
+.rmf .btn.g{width:auto;height:40px;margin:0;background:#2C323A;color:#fff;font-size:14px;padding:0 16px}
+.rc .rh small{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
+.calt{display:none}
+@media (max-width:760px){
+ .cal{display:none}.cal.open{display:block}.calt{display:inline-flex}
+ .rc .rh small{display:none}.rc .rs{font-size:10.5px;padding:3px 6px}.rc .rh b{font-size:20px}
+ .glegend{font-size:11.5px;gap:8px}
+ .gnav b{width:100%;margin:6px 0 0}
+ .gnav{flex-wrap:wrap}
+ body.selbar main{padding-bottom:120px}
+}
 @media (max-width:1200px){.stats{grid-template-columns:repeat(3,minmax(0,1fr))}}
 @media (max-width:760px){.app{grid-template-columns:1fr}.side{position:static;height:auto;flex-direction:row;overflow-x:auto;padding:10px}.side .logo,.side .me{display:none}.nv{width:auto;flex:none}.board{grid-template-columns:1fr}.stats{grid-template-columns:repeat(2,minmax(0,1fr))}.grid2{grid-template-columns:1fr}main{padding:14px}}
 @media (prefers-reduced-motion:reduce){*{animation:none!important}}
@@ -235,9 +355,8 @@ input:focus,textarea:focus,select:focus{border-color:var(--acc)}
 <div class="app" id="app" hidden>
   <aside class="side">
     <div class="logo"><i>☕</i><div><b>Movarounnahr</b><small>Admin panel</small></div></div>
-    <button class="nv on" data-tab="orders"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 4h14v16l-3-2-2 2-2-2-2 2-2-2-3 2z"/><path d="M9 9h6M9 13h6"/></svg>Zakazlar<em id="nNew"></em></button>
+    <button class="nv on" data-tab="orders"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 10.5 12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg>Asosiy<em id="nNew"></em></button>
     <button class="nv" data-tab="history"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5M12 7v5l3 2"/></svg>Tarix</button>
-    <button class="nv" data-tab="bron"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg>Bronlar</button>
     <button class="nv" data-tab="customers"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="8" r="4"/><path d="M2 21c1-4 4-6 7-6s6 2 7 6M17 11a3 3 0 1 0 0-6M22 21c-.5-2.5-2-4-4-4.6"/></svg>Mijozlar</button>
     <button class="nv" data-tab="reviews"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m12 3 2.8 5.8 6.2.9-4.5 4.4 1 6.2L12 17.4 6.5 20.3l1-6.2L3 9.7l6.2-.9z"/></svg>Sharhlar</button>
     <button class="nv" data-tab="staff"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"/><path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6"/></svg>Xodimlar</button>
@@ -245,7 +364,7 @@ input:focus,textarea:focus,select:focus{border-color:var(--acc)}
   </aside>
   <main>
     <div class="top">
-      <h1 id="title">Zakazlar</h1><span class="sp"></span>
+      <h1 id="title">Asosiy</h1><span class="sp"></span>
       <span class="chip" id="net"><span class="dot"></span><span id="netTxt">Ulangan</span></span>
       <button class="chip" id="snd">🔊 Ovoz yoqilgan</button>
       <button class="chip" id="test">🔔 Sinash</button>
@@ -254,6 +373,18 @@ input:focus,textarea:focus,select:focus{border-color:var(--acc)}
 
     <section id="t-orders">
       <div class="stats" id="stats"></div>
+      <section class="gr" id="gr">
+        <div class="sec-h"><h2>Grafik</h2>
+          <div class="gnav"><button data-gd="-1" aria-label="Oldingi kun">‹</button><button data-gd="0">Bugun</button><button data-gd="1" aria-label="Keyingi kun">›</button><button class="calt" data-calt aria-label="Kalendar">📅</button><b id="gDate"></b></div>
+          <span class="sp"></span>
+          <div class="glegend"><span><i class="c-day"></i>Kunduzi</span><span><i class="c-eve"></i>Kechqurun</span><span><i class="c-hrs"></i>Soatbay</span><span><i class="c-now"></i>Hozir band</span></div>
+        </div>
+        <div class="grbody">
+          <div class="cal" id="cal"></div>
+          <div><div class="gsum" id="gsum"></div><div class="gf" id="gf"></div><div class="rgrid" id="rgrid"></div></div>
+        </div>
+      </section>
+      <div class="sec-h" id="zakazlar"><h2>Zakazlar</h2></div>
       <div class="kds">
         <aside class="sum" id="sum"></aside>
         <div>
@@ -276,7 +407,6 @@ input:focus,textarea:focus,select:focus{border-color:var(--acc)}
       <div class="tools"><select id="hDays" style="max-width:200px;height:42px"><option value="24">Oxirgi 24 soat</option><option value="72">3 kun</option><option value="168" selected>7 kun</option><option value="720">30 kun</option></select><input id="hq" placeholder="Qidirish: ism, telefon, №"></div>
       <div id="hist"></div>
     </section>
-    <section id="t-bron" hidden><iframe id="bronFrame" title="Bronlar jadvali" loading="lazy"></iframe></section>
     <section id="t-customers" hidden>
       <div class="tools"><input id="cq" placeholder="Qidirish: ism, telefon, @username"><span style="color:var(--mute)" id="cCount"></span></div>
       <div id="cust"></div>
@@ -299,6 +429,7 @@ input:focus,textarea:focus,select:focus{border-color:var(--acc)}
 </div>
 
 <div class="alarm" id="alarm" hidden></div>
+<div class="rm" id="rm" hidden></div>
 <div class="toast" id="toast"></div>
 
 <script>
@@ -323,7 +454,7 @@ async function boot(){try{const j=await api('/api/panel/me');ME=j;}catch(e){retu
  $('#meBox').innerHTML=`<b>${esc(ME.me.name)}</b><small>${ME.me.role==='owner'?'Rahbar':'Xodim'} · ${esc(ME.me.login)}</small>${ME.pay&&ME.pay.demo?'<div style="margin-top:6px;color:#F2D27A;font-weight:700">To‘lov: sinov rejimi</div>':''}<button class="btn g s" id="out" style="margin-top:10px;width:100%">Chiqish</button>`;
  $('#out').onclick=async()=>{await api('/api/panel/logout',{}).catch(()=>{});location.reload()};
  document.querySelector('[data-tab="staff"]').lastChild.textContent=ME.me.role==='owner'?'Xodimlar':'Parol';
- if(!started)$('#start').hidden=false;poll()}
+ if(!started)$('#start').hidden=false;poll();loadGr()}
 
 /* ---------- ovoz: siren (qabul qilinmaguncha) ---------- */
 let ac=null,sirenNode=null,sirenGain=null;
@@ -388,7 +519,7 @@ function render(soft){const news=ORD.filter(o=>o.status==='new').sort((a,b)=>new
  $('#board').innerHTML=list.map(ticket).join('')||'<div class="empty" style="grid-column:1/-1">Hozircha zakaz yo‘q</div>';
  $('#sum').innerHTML=kitchenSum(active.filter(o=>colOf(o)!=='road'));
  if(SEL&&!live.some(o=>o.no===SEL))SEL=0;syncBar()}
-function syncBar(){const o=ORD.find(x=>x.no===SEL),c=o?colOf(o):null;const can={a:c==='new',c:c==='acc',r:c==='acc'||c==='cook',d:c==='road'||c==='cook'||c==='acc',print:!!o,call:!!o,x:c==='new'};
+function syncBar(){const o=ORD.find(x=>x.no===SEL),c=o?colOf(o):null;$('#abar').classList.toggle('on',!!o);document.body.classList.toggle('selbar',!!o);const can={a:c==='new',c:c==='acc',r:c==='acc'||c==='cook',d:c==='road'||c==='cook'||c==='acc',print:!!o,call:!!o,x:c==='new'};
  document.querySelectorAll('[data-bar]').forEach(b=>b.disabled=!can[b.dataset.bar])}
 let alarmHidden=new Set();
 function renderAlarm(news){const a=$('#alarm');const o=news.find(x=>!alarmHidden.has(x.no));if(!started||!o){a.hidden=true;return}
@@ -416,9 +547,9 @@ document.addEventListener('click',async e=>{const b=e.target.closest('button');i
  if(d.rsstaff){const pw=Math.random().toString(36).slice(2,8)+Math.floor(Math.random()*90+10);try{await api('/api/panel/staff/reset',{id:+d.rsstaff,password:pw});b.outerHTML=`<span class="stt ok">Yangi parol: <b style="user-select:all">${pw}</b></span>`}catch(er){toast(er.message)}return}
 });
 function setTab(t){tab=t;document.body.dataset.tab=t;document.querySelectorAll('.nv').forEach(n=>n.classList.toggle('on',n.dataset.tab===t));document.querySelectorAll('main>section').forEach(s=>s.hidden=s.id!=='t-'+t);
- $('#title').textContent={orders:'Zakazlar',history:'Tarix',bron:'Bronlar',customers:'Mijozlar',reviews:'Sharhlar',staff:ME&&ME.me.role==='owner'?'Xodimlar':'Parol'}[t];
+ $('#title').textContent={orders:'Asosiy',history:'Tarix',customers:'Mijozlar',reviews:'Sharhlar',staff:ME&&ME.me.role==='owner'?'Xodimlar':'Parol'}[t];
  if(t==='orders')render();if(t==='history')loadHist();if(t==='customers')loadCust();if(t==='reviews')loadReviews();if(t==='staff')loadStaff();
- if(t==='bron'&&!$('#bronFrame').src)$('#bronFrame').src='/admin/bron?k='+encodeURIComponent(ME.bronKey)}
+ if(t==='orders')loadGr()}
 
 /* ---------- tarix ---------- */
 async function loadHist(){const j=await api('/api/panel/orders?hours='+$('#hDays').value).catch(()=>null);if(!j)return;const q=$('#hq').value.trim().toLowerCase();
@@ -444,6 +575,99 @@ async function loadStaff(){const owner=ME.me.role==='owner';$('#pl').value=ME.me
  $('#staffList').innerHTML=`<table class="tbl"><tr><th>Ism</th><th>Login</th><th>Roli</th><th>Oxirgi kirish</th><th></th></tr>${j.list.map(s=>`<tr><td><b>${esc(s.name)}</b></td><td>${esc(s.login)}</td><td>${s.role==='owner'?'<span class="stt ok">Rahbar</span>':'Xodim'}</td><td>${s.lastLogin?dmy(s.lastLogin):'—'}</td><td style="text-align:right">${s.role==='owner'?'':`<button class="btn g s" data-rsstaff="${s.id}">Parolni yangilash</button> <button class="btn r s" data-rmstaff="${s.id}">O‘chirish</button>`}</td></tr>`).join('')}</table>`}
 $('#addStaff').onsubmit=async e=>{e.preventDefault();$('#serr').textContent='';try{await api('/api/panel/staff/add',{name:$('#sn').value,login:$('#sl').value,password:$('#sp').value});['#sn','#sl','#sp'].forEach(x=>$(x).value='');toast('Xodim qo‘shildi');loadStaff()}catch(er){$('#serr').textContent=er.message}};
 $('#myPass').onsubmit=async e=>{e.preventDefault();$('#perr').textContent='';try{const j=await api('/api/panel/password',{old:$('#po').value,login:$('#pl').value,password:$('#pn').value});$('#po').value=$('#pn').value='';ME.me=j.me;$('#pl').value=j.me.login;$('#meBox small').textContent=(ME.me.role==='owner'?'Rahbar':'Xodim')+' · '+ME.me.login;toast('Saqlandi')}catch(er){$('#perr').textContent=er.message}};
+
+
+/* ================= GRAFIK (kalendar) ================= */
+const G={date:null,ym:null,data:null,month:null,filter:'all',types:{}};
+const T0=600,T1=1560; // vaqt chizig'i 10:00 → 02:00
+const pct=m=>Math.max(0,Math.min(100,(Math.max(T0,Math.min(T1,m))-T0)/(T1-T0)*100));
+const mm=m=>{m=((m%1440)+1440)%1440;return String(Math.floor(m/60)).padStart(2,'0')+':'+String(m%60).padStart(2,'0')};
+const KC={day:'c-day',evening:'c-eve',hours:'c-hrs',now:'c-now'},KN={day:'Kunduzi',evening:'Kechqurun',hours:'Soatbay',now:'Hozir band'};
+const SPAN={day:[600,1080],evening:[1080,1560]};
+const segOf=b=>b.slot==='day'||b.slot==='evening'?SPAN[b.slot]:[b.start,b.end];
+const WIN={day:[0,1080],evening:[1080,1800]};
+const ovl=(a,b)=>a[0]<b[1]&&b[0]<a[1];
+const MONTHS=['yanvar','fevral','mart','aprel','may','iyun','iyul','avgust','sentabr','oktabr','noyabr','dekabr'];
+const WD=['Du','Se','Ch','Pa','Ju','Sh','Ya'];
+const addD=(d,n)=>{const x=new Date(d+'T00:00:00Z');x.setUTCDate(x.getUTCDate()+n);return x.toISOString().slice(0,10)};
+const dLabel=d=>{const x=new Date(d+'T00:00:00Z');const w=['yakshanba','dushanba','seshanba','chorshanba','payshanba','juma','shanba'][x.getUTCDay()];return `${x.getUTCDate()}-${MONTHS[x.getUTCMonth()]}, ${w}`};
+async function loadGr(){if(!ME)return;try{const j=await api('/api/panel/bron?date='+(G.date||''));G.data=j;G.types=j.types||{};if(!G.date)G.date=j.date;
+  const ym=G.date.slice(0,7);if(G.ym!==ym||!G.month){G.ym=ym}const mo=await api('/api/panel/bron/month?ym='+G.ym);G.month=mo;renderGr()}catch(e){}}
+function renderCal(){const mo=G.month;if(!mo)return;const [y,m]=G.ym.split('-').map(Number);const first=new Date(Date.UTC(y,m-1,1));const off=(first.getUTCDay()+6)%7;const n=new Date(Date.UTC(y,m,0)).getUTCDate();
+ let h=`<div class="calh"><button data-gm="-1" aria-label="Oldingi oy">‹</button><b>${MONTHS[m-1]} ${y}</b><button data-gm="1" aria-label="Keyingi oy">›</button></div><div class="calg">${WD.map(w=>`<div class="wd">${w}</div>`).join('')}`;
+ for(let i=0;i<off;i++)h+='<div class="cd empty"></div>';
+ for(let d=1;d<=n;d++){const ds=`${G.ym}-${String(d).padStart(2,'0')}`;const x=mo.days[ds]||{day:0,evening:0,short:0};const tot=x.day+x.evening;const f=Math.min(100,tot/(mo.rooms*2)*100);
+  h+=`<button class="cd${ds<mo.today?' past':''}${ds===mo.today?' today':''}${ds===G.date?' sel':''}" data-gday="${ds}" title="${tot+x.short} ta bron">${tot+x.short?`<span class="nb">${tot+x.short}</span>`:''}${d}<span class="ld"><i style="width:${f}%"></i></span></button>`}
+ h+=`</div><div class="calf">Raqam — o‘sha kungi bronlar soni, chiziq — xonalar qanchalik bandligi.</div>`;$('#cal').innerHTML=h}
+function roomState(r,now){const it=r.items||[];if(r.closed)return['closed','Yopiq'];
+ if(now!=null){const cur=it.find(b=>{const s=b.slot==='day'||b.slot==='evening'?WIN[b.slot]:[b.start,b.end];return now>=s[0]&&now<s[1]});if(cur)return['busy',cur.slot==='now'?'Hozir band':cur.slot==='hours'?'Band '+mm(cur.end)+' gacha':KN[cur.slot]]}
+ if(!it.length)return['free','Bo‘sh'];return['part',it.length+' ta bron']}
+function renderGr(){const D=G.data;if(!D)return;$('#gDate').textContent=dLabel(G.date)+(G.date===D.today?' · bugun':'');renderCal();
+ const now=D.now;const rooms=D.rooms;const st=rooms.map(r=>roomState(r,now)[0]);
+ const cnt=(k)=>rooms.reduce((s,r)=>s+(r.items||[]).filter(b=>b.slot===k).length,0);
+ $('#gsum').innerHTML=`<div class="free"><small>${now!=null?'Hozir bo‘sh':'Butun kun bo‘sh'}</small><b>${now!=null?st.filter(x=>x==='free'||x==='part').length:st.filter(x=>x==='free').length}</b></div><div><small>☀ Kunduzi band</small><b>${cnt('day')}</b></div><div><small>🌙 Kechqurun band</small><b>${cnt('evening')}</b></div><div><small>⏱ Soatbay / ⚡ hozir</small><b>${cnt('hours')+cnt('now')}</b></div>`;
+ const F=[['all','Hammasi'],['small','Kichik 1–10'],['medium','O‘rta 11–20'],['large','Katta 21–30'],['free','Faqat bo‘sh']];
+ $('#gf').innerHTML=F.map(([k,t])=>`<button class="${G.filter===k?'on':''}" data-gfilter="${k}">${t}</button>`).join('');
+ const list=rooms.filter((r,i)=>G.filter==='all'?true:G.filter==='free'?(st[i]==='free'||(now!=null&&st[i]==='part')):r.type===G.filter);
+ $('#rgrid').innerHTML=list.map(r=>{const [k,lbl]=roomState(r,now);const it=r.items||[];const ty=G.types[r.type]||{};
+  const segs=it.map(b=>{const sg=segOf(b);return `<i class="${KC[b.slot]}" style="left:${pct(sg[0])}%;width:${Math.max(2,pct(sg[1])-pct(sg[0]))}%"></i>`}).join('');
+  const line=(slot,ic)=>{const b=it.find(x=>x.slot===slot);return b?`<div class="rl">${ic} ${esc(b.name||'Mehmon')} <em>· ${b.guests} kishi</em></div>`:''};
+  const shorts=it.filter(b=>b.slot==='hours'||b.slot==='now').map(b=>`<div class="rl">${b.slot==='now'?'⚡':'⏱'} ${mm(b.start)}–${b.slot==='now'?'…':mm(b.end)} <em>· ${esc(b.name||'Mehmon')}</em></div>`).join('');
+  return `<button class="rc ${k}" data-room="${r.number}"><div class="rh"><b>${r.number}</b><small title="${esc(ty.name||'')} · ${esc(ty.label||'')}">${esc((ty.name||'').replace(' xona',''))} · ${esc((ty.label||'').replace(' kishi',''))}</small><span class="rs">${lbl}</span></div>
+  <div class="tl"><span class="mid" style="left:${pct(1080)}%"></span>${segs}${now!=null&&now>=T0&&now<=T1?`<span class="nowl" style="left:${pct(now)}%"></span>`:''}</div><div class="tlx"><span>10</span><span>18</span><span>02</span></div>
+  ${line('day','☀')}${line('evening','🌙')}${shorts}</button>`}).join('')||'<div class="empty" style="grid-column:1/-1">Bo‘sh xona yo‘q</div>'}
+
+/* ---------- xona oynasi ---------- */
+let RM={room:0,kind:'',start:'',dur:120,guests:2};
+function freeFor(r,want){return!(r.items||[]).some(b=>ovl(b.slot==='day'||b.slot==='evening'?WIN[b.slot]:[b.start,b.end],want))}
+function startChips(){const D=G.data,isT=G.date===D.today;let from=isT?Math.ceil((D.now+5)/30)*30:600;from=Math.max(from,600);const out=[];for(let m=from;m<=1530;m+=30)out.push(m);return out}
+function openRoom(n){const r=G.data.rooms.find(x=>x.number===n);if(!r)return;const isT=G.date===G.data.today;
+ if(!RM.room||RM.room!==n)RM={room:n,kind:'',start:'',dur:120,guests:2,name:'',phone:'',note:''};renderRoom()}
+function renderRoom(){const D=G.data,r=D.rooms.find(x=>x.number===RM.room);if(!r){closeRoom();return}const ty=G.types[r.type]||{};const isT=G.date===D.today;const now=D.now;
+ const can={now:isT&&!r.closed&&freeFor(r,[now,now<1080?1080:1800]),day:!r.closed&&(G.date>D.today||(isT&&now<1080))&&freeFor(r,WIN.day),evening:!r.closed&&G.date>=D.today&&freeFor(r,WIN.evening),hours:!r.closed&&G.date>=D.today};
+ if(RM.kind&&!can[RM.kind])RM.kind='';
+ let hs='';if(RM.kind==='hours'){const S=startChips();if(!RM.start||!S.includes(+RM.start))RM.start=String(S.find(m=>freeFor(r,[m,m+RM.dur]))||S[0]||'');
+  hs=`<label>Boshlanishi</label><div class="chips">${S.map(m=>`<button class="${+RM.start===m?'on':''}" data-rstart="${m}" ${freeFor(r,[m,m+60])?'':'disabled'}>${mm(m)}</button>`).join('')||'<span style="color:#8A949F">Bugun uchun vaqt qolmadi</span>'}</div>
+  <label>Davomiyligi</label><div class="chips">${[60,90,120,150,180,240].map(d=>`<button class="${RM.dur===d?'on':''}" data-rdur="${d}" ${RM.start&&!freeFor(r,[+RM.start,+RM.start+d])?'disabled':''}>${d%60?(d/60).toString().replace('.',',')+' soat':d/60+' soat'}</button>`).join('')}</div>
+  ${RM.start?`<div style="margin-top:8px;color:#4ADE80;font-weight:800">⏱ ${mm(+RM.start)} – ${mm(+RM.start+RM.dur)}</div>`:''}`}
+ const items=(r.items||[]).map(b=>{const sg=b.slot==='day'||b.slot==='evening'?null:[b.start,b.end];const live=b.slot==='now'||b.slot==='hours';
+  return `<div class="bi"><span class="bar ${KC[b.slot]}"></span><div class="bt"><b>${KN[b.slot]} · ${b.slot==='now'?mm(b.start)+' dan':sg?mm(sg[0])+'–'+mm(sg[1]):b.time}</b><span class="tag">${b.source==='manual'?'✍ Qo‘lda':'🤖 Bot'}</span><br>
+  ${esc(b.name||'Mehmon')} · ${b.guests} kishi${b.phone?` · <a href="tel:${esc(b.phone)}">${esc(b.phone)}</a>`:''}${b.serving?' · 🍽 dasturxon':''}${b.note?`<br><em style="color:#F6C863">✎ ${esc(b.note)}</em>`:''}</div>
+  <div class="ba">${live&&isT?`<button class="bfin" data-bfin="${b.id}">✓ Bo‘shatish</button>`:''}<button class="bcan" data-bcan="${b.id}">Bekor</button></div></div>`}).join('');
+ const K=[['now','⚡','Hozir band','faqat bugun','#EF4444'],['hours','⏱','Soatbay','1–4 soat','#22B8A7'],['day','☀','Kunduzi','18:00 gacha','#F2B84B'],['evening','🌙','Kechqurun','18:00 dan','#8B7CF6']];
+ $('#rm').innerHTML=`<div class="rmb" role="dialog" aria-label="${r.number}-xona"><div class="rmh"><span class="n">${r.number}</span><div><h3>${r.number}-xona · ${esc(ty.name||'')}</h3><small>${esc(ty.label||'')} · ${dLabel(G.date)}</small></div><button class="x" data-rclose aria-label="Yopish">✕</button></div>
+ ${items||'<div class="bi"><div class="bt" style="color:#4ADE80;font-weight:800">Bu kunga bron yo‘q — xona bo‘sh</div></div>'}
+ <div class="rmf"><div class="kinds">${K.map(([k,ic,t,sub,c])=>`<button class="kind${RM.kind===k?' on':''}" style="--kc:${c}" data-rkind="${k}" ${can[k]?'':'disabled'}><span>${ic}</span>${t}<small>${sub}</small></button>`).join('')}</div>
+ ${RM.kind?`${hs}<div class="two"><div><label>Necha kishi</label><div class="step3"><button data-rg="-1" aria-label="Kamaytirish">−</button><b>${RM.guests}</b><button data-rg="1" aria-label="Ko‘paytirish">+</button></div></div><div><label>Telefon</label><input id="rph" inputmode="tel" value="${esc(RM.phone)}" placeholder="+998"></div></div>
+ <label>Ismi (ixtiyoriy)</label><input id="rnm" value="${esc(RM.name)}" placeholder="Mehmon"><label>Izoh</label><input id="rnt" value="${esc(RM.note)}" placeholder="Masalan: tug‘ilgan kun">
+ <div class="warn" id="rwarn"></div><button class="btn" data-rsave>${RM.kind==='now'?'⚡ Hozir band qilish':'Band qilish'}</button>`:`<p style="color:#8A949F;font-size:13px;margin:4px 0 0">Bron turini tanlang. «Hozir band» va «Soatbay» faqat shu paneldan qo‘yiladi, botda chiqmaydi.</p>`}
+ <div style="margin-top:14px;display:flex;justify-content:space-between;align-items:center;gap:10px"><span style="color:#8A949F;font-size:13px">${r.closed?'Xona yopiq — botda ko‘rinmaydi':'Xonani ta’mir va h.k. uchun yopish'}</span><button class="btn g s" data-rshut="${r.closed?0:1}">${r.closed?'Ochish':'Yopish'}</button></div></div></div>`;
+ $('#rm').hidden=false}
+function closeRoom(){$('#rm').hidden=true;RM.room=0}
+function keepForm(){if($('#rnm')){RM.name=$('#rnm').value;RM.phone=$('#rph').value;RM.note=$('#rnt').value}}
+document.addEventListener('click',async e=>{const b=e.target.closest('button,#rm');if(!b)return;
+ if(b.id==='rm'){if(e.target===b)closeRoom();return}const d=b.dataset;
+ if(d.gd!==undefined){G.date=d.gd==='0'?G.data.today:addD(G.date,+d.gd);loadGr();return}
+ if(d.gday){G.date=d.gday;if(innerWidth<=760)$('#cal').classList.remove('open');loadGr();return}
+ if('calt' in d){$('#cal').classList.toggle('open');return}
+ if(d.gm){const [y,m]=G.ym.split('-').map(Number);const x=new Date(Date.UTC(y,m-1+(+d.gm),1));G.ym=x.toISOString().slice(0,7);api('/api/panel/bron/month?ym='+G.ym).then(j=>{G.month=j;renderCal()}).catch(()=>{});return}
+ if(d.gfilter){G.filter=d.gfilter;renderGr();return}
+ if(d.room){RM.room=0;openRoom(+d.room);return}
+ if('rclose' in d){closeRoom();return}
+ if(d.rkind){keepForm();RM.kind=d.rkind;renderRoom();return}
+ if(d.rstart){keepForm();RM.start=d.rstart;renderRoom();return}
+ if(d.rdur){keepForm();RM.dur=+d.rdur;renderRoom();return}
+ if(d.rg){keepForm();RM.guests=Math.max(1,Math.min(200,RM.guests+(+d.rg)));renderRoom();return}
+ if('rsave' in d){keepForm();if(b.disabled)return;b.disabled=true;$('#rwarn').textContent='';
+  try{await api('/api/panel/bron/create',{room:RM.room,date:G.date,slot:RM.kind,guests:RM.guests,name:RM.name||'Mehmon',phone:RM.phone,note:RM.note,start:RM.kind==='hours'?mm(+RM.start):undefined,duration:RM.kind==='hours'?RM.dur:undefined});
+   toast(`${RM.room}-xona band qilindi`);RM.kind='';await loadGr();renderRoom()}catch(er){$('#rwarn').textContent=er.message;b.disabled=false}return}
+ if(d.bfin){try{await api('/api/panel/bron/finish',{id:+d.bfin});toast('Xona bo‘shatildi');await loadGr();renderRoom()}catch(er){toast(er.message)}return}
+ if(d.bcan){if(b.dataset.sure!=='1'){b.dataset.sure='1';b.textContent='Rostdanmi?';setTimeout(()=>{if(b.isConnected){b.dataset.sure='';b.textContent='Bekor'}},3000);return}
+  try{await api('/api/panel/bron/cancel',{id:+d.bcan});toast('Bron bekor qilindi');await loadGr();renderRoom()}catch(er){toast(er.message)}return}
+ if(d.rshut!==undefined){try{await api('/api/panel/bron/close',{room:RM.room,closed:d.rshut==='1'});await loadGr();renderRoom()}catch(er){toast(er.message)}return}
+});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('#rm').hidden)closeRoom()});
+setInterval(()=>{if(ME&&tab==='orders'&&$('#rm').hidden&&document.visibilityState==='visible')loadGr()},20000);
 
 $('#clock').textContent=hm(Date.now());document.body.dataset.tab='orders';
 boot().then(()=>{if(!ME)showLogin()});

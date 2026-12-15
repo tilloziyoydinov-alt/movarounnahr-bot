@@ -76,3 +76,8 @@ Ikkalasidan biri ulanishi bilan sinov rejimi o'zi o'chadi (majburan yoqish: `PAY
 - Yangi zakaz kelganda **qabul qilinmaguncha siren chaladi**, ekran qizil miltillaydi. Panelni ochgach bir marta **«Panelni ishga tushirish»** bosiladi (brauzer ovozga ruxsat so'raydi). Kompyuterda ovoz baland bo'lsin, ekran o'chmasin.
 - Bo'limlar: Zakazlar (Yangi → Oshxonada → Yo'lda → Yetkazildi), Tarix, Bronlar, Mijozlar (keshbek balansi bilan), Sharhlar, Xodimlar.
 - Panel ochiq turganda server uxlab qolmaydi (har 3 soniyada yangilanadi).
+
+## Grafik (admin panel → «Asosiy»)
+- «Asosiy» sahifada tepada **grafik**, pastda **zakazlar**. Chapda oy kalendari (har kunda bronlar soni va bandlik chizig'i), o'ngda 30 ta xona: har birida 10:00 → 02:00 vaqt chizig'i, hozirgi vaqt oq chiziq bilan.
+- Xonani bosganda: o'sha kungi bronlar (bekor qilish / bo'shatish) va yangi bron: **⚡ Hozir band** (mehmon o'tirdi — «Bo'shatish» bosilguncha band), **⏱ Soatbay** (boshlanish vaqti + 1–4 soat), **☀ Kunduzi**, **🌙 Kechqurun**. Xonani ta'mir uchun yopish ham shu yerda.
+- «Hozir band» va «Soatbay» faqat paneldan qo'yiladi, botda yo'q. Lekin bot ularni hisobga oladi: o'sha vaqtga to'g'ri keladigan kunduzi/kechqurun botda «band» ko'rinadi. Vaqtlar ustma-ust tushmasligini server tekshiradi.

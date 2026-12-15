@@ -520,6 +520,8 @@ async function panelApi(req, res, url) {
       if (p === '/api/panel/customers') return send(res, 200, { ok: true, list: await CLUB.customers(url.searchParams.get('q')) });
       if (p === '/api/panel/reviews') return send(res, 200, { ok: true, ...(await CLUB.reviews(100, true)) });
       if (p === '/api/panel/staff') return send(res, 200, { ok: true, list: await PANEL.list() });
+      if (p === '/api/panel/bron') { try { return send(res, 200, { ok: true, types: BRON.TYPES, ...(await BRON.schedule(url.searchParams.get('date') || BRON.today())) }); } catch (e) { if (e instanceof BRON.BronError) return send(res, e.status, { ok: false, error: e.message }); throw e; } }
+      if (p === '/api/panel/bron/month') { try { return send(res, 200, { ok: true, ...(await BRON.month(url.searchParams.get('ym') || BRON.today().slice(0, 7))) }); } catch (e) { if (e instanceof BRON.BronError) return send(res, e.status, { ok: false, error: e.message }); throw e; } }
       return send(res, 404, { ok: false });
     }
     if (req.method !== 'POST') return send(res, 405, { ok: false });
@@ -530,6 +532,15 @@ async function panelApi(req, res, url) {
       if (b.act === 'a' || b.act === 'x') return send(res, 200, await decide(r.no, r.telegram_id, b.act === 'a', me.name, null));
       if (ST[b.act]) { if (r.status !== 'ok') return send(res, 400, { ok: false, error: 'Avval qabul qiling' }); await setStage(r.no, r.telegram_id, b.act, null); return send(res, 200, { ok: true }); }
       return send(res, 400, { ok: false });
+    }
+    if (p.startsWith('/api/panel/bron/')) {
+      try {
+        if (p === '/api/panel/bron/create') { const x = await BRON.create(b, { source: 'manual', admin: me.name }); if (x.slot === 'day' || x.slot === 'evening') bronCreated(x).catch(() => {}); return send(res, 200, { ok: true, bron: x }); }
+        if (p === '/api/panel/bron/cancel') { const x = await BRON.cancel(b.id, { admin: me.name }); if (x.slot === 'day' || x.slot === 'evening') bronCancelled(x, me.name); return send(res, 200, { ok: true }); }
+        if (p === '/api/panel/bron/finish') { await BRON.finish(b.id, me.name); return send(res, 200, { ok: true }); }
+        if (p === '/api/panel/bron/close') { await BRON.setClosed(b.room, !!b.closed); return send(res, 200, { ok: true }); }
+      } catch (e) { if (e instanceof BRON.BronError) return send(res, e.status, { ok: false, error: e.message }); throw e; }
+      return send(res, 404, { ok: false });
     }
     if (p === '/api/panel/review') { await CLUB.hideReview(b.id, !!b.hidden); return send(res, 200, { ok: true }); }
     if (p === '/api/panel/password') {
