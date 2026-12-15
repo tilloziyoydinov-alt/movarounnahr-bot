@@ -178,4 +178,4 @@ async function setClosed(room, closed) {
 }
 async function close() { if (pool) await pool.end().catch(() => {}); pool = null; }
 
-module.exports = { init, enabled, ping, availability, schedule, scheduleRange, create, cancel, mine, setClosed, close, today, addDays, roomType, TYPES, BronError };
+module.exports = { db: () => pool, init, enabled, ping, availability, schedule, scheduleRange, create, cancel, mine, setClosed, close, today, addDays, roomType, TYPES, BronError };

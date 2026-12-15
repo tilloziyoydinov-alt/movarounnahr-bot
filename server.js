@@ -13,6 +13,8 @@ const path = require('path');
 const crypto = require('crypto');
 const MENU = require('./menu.js');
 const BRON = require('./bron.js');
+const STORE = require('./store.js');
+STORE.use(BRON.db);
 
 const env = (k, d = '') => String(process.env[k] ?? d).trim();
 const TOKEN = env('BOT_TOKEN');
@@ -85,7 +87,7 @@ function priceOrder(items) {
   return { lines, sub, fee, gifts, total: sub + fee };
 }
 
-/* ---------- buyurtmalar va eslatmalar (xotirada) ---------- */
+/* ---------- buyurtmalar va eslatmalar (xotira + baza) ---------- */
 const orders = new Map(); // no -> {no, chatId, text, status, adminMsgs:[{chat,id}], reminders:[{chat,id}], n, timer}
 const lastOrderAt = new Map();
 let orderSeq = 1000 + (Math.floor(Date.now() / 60000) % 8000); // qayta ishga tushganda ham takrorlanmasligi uchun
@@ -115,7 +117,7 @@ async function newOrder(user, body) {
   const name = String(f.name || '').slice(0, 60).trim(), phone = String(f.phone || '').slice(0, 30).trim(), addr = String(f.addr || '').slice(0, 200).trim();
   if (name.length < 2 || phone.replace(/\D/g, '').length < 9 || addr.length < 4) throw new Error("Ism, telefon va manzilni to'ldiring");
   const pr = priceOrder(body.items);
-  const no = ++orderSeq;
+  const no = STORE.on() ? await STORE.nextNo() : ++orderSeq;
   const o = { no, chatId: user.id, total: pr.total, status: 'new', stage: '', by: '', adminMsgs: [], reminders: [], n: 0, timer: null,
     view: { name, phone, addr, user: user.username || '', time: String(f.time || 'Hozir').slice(0, 30), pay: String(f.pay || 'Naqd').slice(0, 20), note: String(f.note || '').slice(0, 300), lines: pr.lines, gifts: pr.gifts, fee: pr.fee, total: pr.total, at: Date.now() } };
   for (const [k, v] of orders) if (Date.now() - (v.view ? v.view.at : 0) > 86400e3 && v.status !== 'new') orders.delete(k);
@@ -125,16 +127,26 @@ async function newOrder(user, body) {
     (pr.gifts ? `\n🎁 Qalampir sho'rva × ${pr.gifts} (sovg'a)` : '') +
     `\n\nDostavka: ${pr.fee ? som(pr.fee) : 'bepul'}\n<b>Jami: ${som(pr.total)}</b>` +
     (f.note ? `\n💬 ${esc(String(f.note).slice(0, 300))}` : '');
+  let used = 0, cust = null;
+  if (STORE.on()) {
+    ({ used } = await STORE.createOrder({ no, user, sub: pr.sub, total: pr.total, view: o.view, wantCashback: !!f.useCb }));
+    cust = await STORE.customer(user.id).catch(() => null);
+  }
+  o.used = used; o.sub = pr.sub; o.view.used = used; o.view.payTotal = pr.total - used;
+  if (used) o.text += `\n💎 Keshbekdan: −${som(used)}\n<b>To'lash kerak: ${som(pr.total - used)}</b>`;
+  if (cust) o.text += `\n\n${cust.orders_count ? `🔁 Doimiy mijoz: ${cust.orders_count} ta buyurtma` : '🆕 Yangi mijoz'}`;
+  o.view.adminText = o.text;
   orders.set(no, o);
   if (!ADMINS.length) log('DIQQAT: ADMIN_IDS bo\'sh — buyurtma hech kimga bormaydi');
   for (const chat of ADMINS) {
     const m = await safe(tg('sendMessage', { chat_id: chat, text: o.text, parse_mode: 'HTML', reply_markup: kbNew(o) }));
     if (m) o.adminMsgs.push({ chat, id: m.message_id });
   }
+  safe(STORE.saveMsgs(no, o.adminMsgs));
   o.timer = setInterval(() => remind(o).catch((e) => log('remind', e.message)), REMIND_MS);
-  await safe(tg('sendMessage', { chat_id: user.id, parse_mode: 'HTML', text: `✅ Buyurtmangiz <b>№${no}</b> choyxonaga yuborildi!\n\n` + pr.lines.map((l) => `• ${esc(l.txt)}`).join('\n') + (pr.gifts ? `\n🎁 Qalampir sho'rva — sovg'a` : '') + `\n\n<b>Jami: ${som(pr.total)}</b>\n\nChoyxona qabul qilishi bilan shu yerda xabar beramiz.` }));
-  log('order', no, pr.total);
-  return { no, total: pr.total };
+  await safe(tg('sendMessage', { chat_id: user.id, parse_mode: 'HTML', text: `✅ Buyurtmangiz <b>№${no}</b> choyxonaga yuborildi!\n\n` + pr.lines.map((l) => `• ${esc(l.txt)}`).join('\n') + (pr.gifts ? `\n🎁 Qalampir sho'rva — sovg'a` : '') + `\n\n<b>Jami: ${som(pr.total)}</b>` + (used ? `\n💎 Keshbekdan: −${som(used)}\n<b>To'lash kerak: ${som(pr.total - used)}</b>` : '') + `\n\nChoyxona qabul qilishi bilan shu yerda xabar beramiz.` }));
+  log('order', no, pr.total, used ? 'cb ' + used : '');
+  return { no, total: pr.total, used, pay: pr.total - used };
 }
 
 
@@ -142,19 +154,36 @@ async function newOrder(user, body) {
 async function decide(no, chatId, ok, whoName, src) {
   const o = orders.get(no);
   if (o && o.status !== 'new') return { ok: false, msg: `Allaqachon: ${o.status === 'ok' ? 'qabul qilingan' : 'bekor qilingan'}` };
+  let row = null;
+  if (STORE.on()) {
+    try { row = await STORE.decide(no, ok, whoName); } catch (e) { log('decide db', e.message); }
+    if (!row && !o) return { ok: false, msg: 'Allaqachon hal qilingan' };
+  }
+  const refund = row && !ok ? row.cashback_used : 0;
   if (o) { o.status = ok ? 'ok' : 'cancel'; o.by = String(whoName).slice(0, 40); stopRemind(o); for (const r of o.reminders) safe(tg('deleteMessage', { chat_id: r.chat, message_id: r.id })); o.reminders = []; }
   const mark = `\n\n${ok ? '✅ <b>Qabul qilindi</b>' : '❌ <b>Bekor qilindi</b>'} · ${esc(whoName)} · ${hhmm()}`;
   const msgs = o ? o.adminMsgs : src ? [{ chat: src.chat, id: src.id }] : [];
   const baseText = o ? o.text : esc((src && src.text) || '');
   for (const am of msgs) safe(tg('editMessageText', { chat_id: am.chat, message_id: am.id, text: baseText + mark, parse_mode: 'HTML', reply_markup: ok ? kbStatus(no, chatId) : undefined }));
   if (src && !msgs.some((x) => x.id === src.id && x.chat === src.chat)) safe(tg('deleteMessage', { chat_id: src.chat, message_id: src.id }));
-  await safe(tg('sendMessage', { chat_id: chatId, text: ok ? `✅ Choyxona buyurtmangizni (№${no}) qabul qildi! Tez orada tayyor bo'ladi.` : `❌ Kechirasiz, buyurtma №${no} bekor qilindi. Savollar uchun: ${MENU.PHONE}` }));
+  await safe(tg('sendMessage', { chat_id: chatId, text: ok ? `✅ Choyxona buyurtmangizni (№${no}) qabul qildi! Tez orada tayyor bo'ladi.` : `❌ Kechirasiz, buyurtma №${no} bekor qilindi.${refund ? ` Keshbekdan ishlatilgan ${som(refund)} balansingizga qaytarildi.` : ''} Savollar uchun: ${MENU.PHONE}` }));
   return { ok: true, msg: ok ? 'Qabul qilindi ✅' : 'Bekor qilindi' };
 }
+const stars = (n) => '⭐'.repeat(n) + '☆'.repeat(5 - n);
+const reviewKb = (no) => ({ inline_keyboard: [[1, 2, 3, 4, 5].map((n) => ({ text: n + ' ⭐', callback_data: `rv:${no}:${n}` }))] });
 async function setStage(no, chatId, st, src) {
   const o = orders.get(no);
-  if (o) o.stage = st;
-  await safe(tg('sendMessage', { chat_id: chatId, text: `${ST[st][0]} — №${no}\n${ST[st][1]}` }));
+  if (o) { if (o.stage === 'd') return; o.stage = st; }
+  if (st !== 'd') { safe(STORE.setStage(no, st)); await safe(tg('sendMessage', { chat_id: chatId, text: `${ST[st][0]} — №${no}\n${ST[st][1]}` })); }
+  else {
+    let d = null;
+    if (STORE.on()) { try { d = await STORE.deliver(no); } catch (e) { log('deliver', e.message); } }
+    if (STORE.on() && !d && !o) return;
+    const cb = d && d.cashback_earned ? `\n\n💎 Keshbek: <b>+${som(d.cashback_earned)}</b> (${d.pct}%)\nBalansingiz: <b>${som(d.balance)}</b> — keyingi buyurtmada ishlatishingiz mumkin.` : '';
+    await safe(tg('sendMessage', { chat_id: chatId, parse_mode: 'HTML', text: `${ST.d[0]} — №${no}\n${ST.d[1]}${cb}` }));
+    await safe(tg('sendMessage', { chat_id: chatId, text: `Buyurtma №${no} sizga qanday yoqdi? Baholang:`, reply_markup: reviewKb(no) }));
+    if (o) setTimeout(() => orders.delete(no), 6 * 3600e3).unref();
+  }
   if (st === 'd') {
     const done = { inline_keyboard: [[{ text: `📦 Yetkazildi · ${hhmm()}`, callback_data: 'n' }]] };
     const msgs = o ? o.adminMsgs : src ? [src] : [];
@@ -169,7 +198,14 @@ function bronText(b) {
   return `🪑 <b>YANGI BRON №${b.id}</b>\n\n🚪 <b>${b.room}-xona</b> · ${esc(BRON.TYPES[b.type].label)}\n📅 ${dTxt(b.date)} · ${SLOT_TXT[b.slot]}\n👥 <b>${b.guests} kishi</b> · ${b.serving ? '🍽 servirovka bilan' : 'servirovkasiz'}\n${who}${b.note ? '\n💬 ' + esc(b.note) : ''}`;
 }
 const panelUrl = (kind, q = '') => `${BASE}/admin${kind === 'bron' ? '/bron' : ''}?k=${ADMIN_KEY}${q}`;
-const adminKb = () => ({ keyboard: [[{ text: '🧾 Buyurtmalar paneli', web_app: { url: panelUrl('kassa') } }, { text: '🗓 Bronlar paneli', web_app: { url: panelUrl('bron') } }]], resize_keyboard: true, is_persistent: true });
+const adminKb = () => ({ keyboard: [[{ text: '🧭 Admin panel', web_app: { url: panelUrl('kassa') } }]], resize_keyboard: true, is_persistent: true });
+const contactKb = { keyboard: [[{ text: '📱 Kontaktni yuborish', request_contact: true }]], resize_keyboard: true, one_time_keyboard: true };
+const pendingReview = new Map(); // telegramId -> {no, at}
+async function notifyReview(r, from) {
+  const who = esc([from.first_name, from.last_name].filter(Boolean).join(' ') || 'Mijoz') + (from.username ? ` (@${esc(from.username)})` : '');
+  const text = `${r.rating <= 3 ? '⚠️ ' : ''}<b>Otziv · №${r.order_no}</b>\n${stars(r.rating)} (${r.rating}/5)\n👤 ${who}${r.text ? '\n💬 ' + esc(r.text) : ''}`;
+  for (const chat of ADMINS) safe(tg('sendMessage', { chat_id: chat, parse_mode: 'HTML', text }));
+}
 async function bronCreated(b) {
   const text = bronText(b), list = [];
   for (const chat of ADMINS) {
@@ -191,32 +227,61 @@ function bronCancelled(b, by) {
 
 /* ---------- bot yangilanishlari ---------- */
 const isAdmin = (id) => ADMINS.includes(String(id));
+const startKb = (id) => ({ inline_keyboard: [[{ text: '🍽 Taom buyurtma qilish', web_app: { url: BASE } }], [{ text: '🪑 Joy band qilish', web_app: { url: BASE + '/bron' } }], [{ text: '👤 Shaxsiy kabinet', web_app: { url: BASE + '/kabinet' } }],
+  ...(isAdmin(id) ? [[{ text: '🧭 Admin panel', web_app: { url: panelUrl('kassa') } }]] : [])] });
 async function onUpdate(u) {
   if (u.message) {
     const m = u.message, chat = m.chat.id, t = (m.text || '').trim();
-    if (m.chat.type !== 'private') return;
+    if (m.chat.type !== 'private' || !m.from || m.from.is_bot) return;
+    const cust = await STORE.touch(m.from).catch((e) => { log('touch', e.message); return null; });
+    if (m.contact) {
+      if (String(m.contact.user_id) !== String(m.from.id)) return tg('sendMessage', { chat_id: chat, text: "Iltimos, o'zingizning raqamingizni pastdagi «📱 Kontaktni yuborish» tugmasi orqali yuboring.", reply_markup: contactKb });
+      const ph = String(m.contact.phone_number || '').replace(/[^\d+]/g, '');
+      await safe(STORE.setPhone(m.from.id, ph.startsWith('+') ? ph : '+' + ph));
+      return tg('sendMessage', { chat_id: chat, parse_mode: 'HTML', text: `✅ Rahmat, ro'yxatdan o'tdingiz!\n\n💎 Har bir xariddan <b>${await STORE.pct().catch(() => 2)}% keshbek</b> yig'iladi. Balansingiz va buyurtmalaringiz shaxsiy kabinetda.`,
+        reply_markup: isAdmin(m.from.id) && BASE ? adminKb() : { remove_keyboard: true } }).then(() => BASE && tg('sendMessage', { chat_id: chat, text: 'Nima qilamiz?', reply_markup: startKb(m.from.id) }));
+    }
+    const pr = pendingReview.get(m.from.id);
+    if (pr && t && !t.startsWith('/') && Date.now() - pr.at < 30 * 60000) {
+      pendingReview.delete(m.from.id);
+      try { const r = await STORE.addReview(m.from.id, pr.no, 0, t); notifyReview(r, m.from); return tg('sendMessage', { chat_id: chat, text: "🙏 Rahmat! Fikringiz choyxonaga yetkazildi." }); }
+      catch (e) { log('review', e.message); }
+    }
+    if ((t === '/kabinet' || t.startsWith('/kabinet@')) && BASE) return tg('sendMessage', { chat_id: chat, parse_mode: 'HTML', text: `👤 <b>Shaxsiy kabinet</b>\nBuyurtmalaringiz, bronlaringiz va keshbek balansingiz${cust ? `: <b>${som(cust.cashback)}</b>` : ''}.`, reply_markup: { inline_keyboard: [[{ text: '👤 Kabinetni ochish', web_app: { url: BASE + '/kabinet' } }]] } });
     if (t === '/myid' || t.startsWith('/myid@')) return tg('sendMessage', { chat_id: chat, parse_mode: 'HTML', text: `Sizning Telegram ID: <code>${m.from.id}</code>\n${isAdmin(m.from.id) ? '✅ Siz adminsiz.' : 'Admin qilish uchun shu raqamni ADMIN_IDS ga qo\'shing.'}` });
-    if ((t === '/kassa' || t.startsWith('/kassa@')) && isAdmin(m.from.id) && BASE) {
+    if (/^\/(kassa|admin|panel)(@|$)/.test(t) && isAdmin(m.from.id) && BASE) {
       const link = `${BASE}/admin?k=${ADMIN_KEY}`;
-      return tg('sendMessage', { chat_id: chat, parse_mode: 'HTML', text: "🔔 <b>Kassa sahifasi</b>\n\nChoyxonadagi telefon yoki planshetda oching. Zakaz kelsa, <b>Qabul qilish</b> bosilmaguncha baland ovozda chalib turadi.\n\n• Brauzerda (Chrome/Safari) ochish tavsiya qilinadi\n• Ekran o'chmasin, quvvatga ulab qo'ying\n• Havolani begonalarga bermang", reply_markup: { inline_keyboard: [[{ text: '🌐 Brauzerda ochish', url: link }], [{ text: '📱 Telegram ichida ochish', web_app: { url: link } }]] } });
+      return tg('sendMessage', { chat_id: chat, parse_mode: 'HTML', text: "🧭 <b>Admin panel</b> — buyurtmalar, bronlar grafigi, mijozlar, otzivlar va hisobot bitta joyda.\n\nKassa rejimi: choyxonadagi planshet yoki telefonda brauzerda oching. Zakaz kelsa, <b>Qabul qilish</b> bosilmaguncha baland ovozda chalib turadi.\n\n• Ekran o'chmasin, quvvatga ulab qo'ying\n• Havolani begonalarga bermang", reply_markup: { inline_keyboard: [[{ text: '🌐 Brauzerda ochish', url: link }], [{ text: '📱 Telegram ichida ochish', web_app: { url: link } }]] } });
     }
     if ((t === '/bron' || t.startsWith('/bron@')) && isAdmin(m.from.id) && BASE) {
       const link = `${BASE}/admin/bron?k=${ADMIN_KEY}`;
       return tg('sendMessage', { chat_id: chat, parse_mode: 'HTML', text: "🗓 <b>Bronlar jadvali</b>\n\n30 ta xona, kunduzi va kechqurun. Bo'sh katakni bossangiz qo'lda bron qo'shasiz, band katakni bossangiz bekor qilasiz.\n\n• Havolani begonalarga bermang", reply_markup: { inline_keyboard: [[{ text: '🌐 Brauzerda ochish', url: link }], [{ text: '📱 Telegram ichida ochish', web_app: { url: link } }]] } });
     }
-    if (/^\/(kassa|bron)(@|$)/.test(t) && !isAdmin(m.from.id)) return tg('sendMessage', { chat_id: chat, parse_mode: 'HTML', text: `Bu bo'lim faqat adminlar uchun.\nSizning Telegram ID: <code>${m.from.id}</code>\nAdmin bo'lish uchun shu raqamni Render'dagi ADMIN_IDS ga qo'shish kerak.` });
+    if (/^\/(kassa|bron|admin|panel)(@|$)/.test(t) && !isAdmin(m.from.id)) return tg('sendMessage', { chat_id: chat, parse_mode: 'HTML', text: `Bu bo'lim faqat adminlar uchun.\nSizning Telegram ID: <code>${m.from.id}</code>\nAdmin bo'lish uchun shu raqamni Render'dagi ADMIN_IDS ga qo'shish kerak.` });
     if (t.startsWith('/start') || t) {
-      if (isAdmin(m.from.id) && BASE) await safe(tg('sendMessage', { chat_id: chat, parse_mode: 'HTML', text: "👨‍💼 <b>Admin panellari</b> pastdagi tugmalarda doim turadi:\n🧾 <b>Buyurtmalar paneli</b> — taom zakazlari\n🗓 <b>Bronlar paneli</b> — 30 xona grafigi, qo'lda bron qo'shish", reply_markup: adminKb() }));
-      return tg('sendMessage', {
+      if (isAdmin(m.from.id) && BASE) await safe(tg('sendMessage', { chat_id: chat, parse_mode: 'HTML', text: "🧭 <b>Admin panel</b> pastdagi tugmada doim turadi: buyurtmalar, bronlar grafigi, kassa rejimi, mijozlar, otzivlar va hisobot.", reply_markup: adminKb() }));
+      const cb = cust && cust.cashback ? `\n\n💎 Keshbek balansingiz: <b>${som(cust.cashback)}</b>` : '';
+      await tg('sendMessage', {
         chat_id: chat, parse_mode: 'HTML',
-        text: `Assalomu alaykum, <b>${esc(m.from.first_name || '')}</b>! 👋\n\n<b>Movarounnahr choyxonasi</b>ga xush kelibsiz.\n\nNima qilamiz?\n🍽 <b>Taom buyurtma qilish</b> — osh, qozon kabob, siltama va boshqalar uyingizga\n🪑 <b>Joy band qilish</b> — davrangiz uchun xona: kunduzi yoki 18:00 dan keyin` + (isAdmin(m.from.id) ? '\n\n<i>Siz adminsiz. Buyurtma va bronlar shu chatga keladi. Pastdagi ikki tugma: buyurtmalar paneli va bronlar paneli (yoki /kassa va /bron).</i>' : ''),
-        reply_markup: BASE ? { inline_keyboard: [[{ text: '🍽 Taom buyurtma qilish', web_app: { url: BASE } }], [{ text: '🪑 Joy band qilish', web_app: { url: BASE + '/bron' } }],
-          ...(isAdmin(m.from.id) ? [[{ text: '🧾 Buyurtmalar paneli', web_app: { url: `${BASE}/admin?k=${ADMIN_KEY}` } }, { text: '🗓 Bronlar paneli', web_app: { url: `${BASE}/admin/bron?k=${ADMIN_KEY}` } }]] : [])] } : undefined,
+        text: `Assalomu alaykum, <b>${esc(m.from.first_name || '')}</b>! 👋\n\n<b>Movarounnahr choyxonasi</b>ga xush kelibsiz.\n\nNima qilamiz?\n🍽 <b>Taom buyurtma qilish</b> — osh, qozon kabob, siltama va boshqalar uyingizga\n🪑 <b>Joy band qilish</b> — davrangiz uchun xona: kunduzi yoki 18:00 dan keyin\n👤 <b>Shaxsiy kabinet</b> — buyurtmalaringiz, bronlaringiz va keshbek` + cb + (isAdmin(m.from.id) ? '\n\n<i>Siz adminsiz. Buyurtma, bron va otzivlar shu chatga keladi. Admin panel pastdagi tugmada.</i>' : ''),
+        reply_markup: BASE ? startKb(m.from.id) : undefined,
       });
+      if (cust && !cust.phone && !isAdmin(m.from.id)) await safe(tg('sendMessage', { chat_id: chat, parse_mode: 'HTML', text: `📱 Ro'yxatdan o'tishni tugatish uchun kontaktingizni yuboring. Shunda buyurtma tez rasmiylashadi va har xariddan <b>${await STORE.pct().catch(() => 2)}% keshbek</b> yig'iladi.`, reply_markup: contactKb }));
+      return;
     }
   }
   if (u.callback_query) {
     const q = u.callback_query, [k, noS, chatS, st] = String(q.data || '').split(':'), no = +noS, chatId = +chatS;
+    if (k === 'rv') {
+      const rating = +chatS;
+      try {
+        const r = await STORE.addReview(q.from.id, no, rating, null);
+        pendingReview.set(q.from.id, { no, at: Date.now() });
+        notifyReview(r, q.from);
+        if (q.message) safe(tg('editMessageText', { chat_id: q.message.chat.id, message_id: q.message.message_id, text: `Buyurtma №${no}: ${stars(rating)}\nRahmat! Izoh yozmoqchi bo'lsangiz, shu chatga yozib yuboring.` }));
+        return tg('answerCallbackQuery', { callback_query_id: q.id, text: 'Rahmat!' });
+      } catch (e) { return tg('answerCallbackQuery', { callback_query_id: q.id, text: e.message, show_alert: true }); }
+    }
     if (!isAdmin(q.from.id)) return tg('answerCallbackQuery', { callback_query_id: q.id, text: "Ruxsat yo'q", show_alert: true });
     if (k === 'bx') {
       try {
@@ -253,9 +318,9 @@ async function setup() {
   if (!BASE) { setupInfo = { webhook: "PUBLIC_URL yo'q" }; return; }
   try {
     await tg('setWebhook', { url: `${BASE}/telegram/webhook`, secret_token: SECRET, allowed_updates: ['message', 'callback_query'], drop_pending_updates: false });
-    await safe(tg('setMyCommands', { commands: [{ command: 'start', description: 'Taom buyurtma / Joy band qilish' }, { command: 'myid', description: 'Telegram ID' }] }));
+    await safe(tg('setMyCommands', { commands: [{ command: 'start', description: 'Taom buyurtma / Joy band qilish' }, { command: 'kabinet', description: 'Shaxsiy kabinet va keshbek' }, { command: 'myid', description: 'Telegram ID' }] }));
     await safe(tg('setChatMenuButton', { menu_button: { type: 'web_app', text: 'Menyu', web_app: { url: BASE } } }));
-    for (const a of ADMINS) await safe(tg('setMyCommands', { scope: { type: 'chat', chat_id: a }, commands: [{ command: 'start', description: 'Bosh menyu' }, { command: 'kassa', description: 'Buyurtmalar paneli' }, { command: 'bron', description: 'Bronlar paneli (grafik)' }, { command: 'myid', description: 'Telegram ID' }] }));
+    for (const a of ADMINS) await safe(tg('setMyCommands', { scope: { type: 'chat', chat_id: a }, commands: [{ command: 'start', description: 'Bosh menyu' }, { command: 'admin', description: 'Admin panel (kassa rejimi)' }, { command: 'bron', description: 'Bronlar grafigi' }, { command: 'kabinet', description: 'Shaxsiy kabinet' }, { command: 'myid', description: 'Telegram ID' }] }));
     const me = await tg('getMe');
     setupInfo = { webhook: 'ok', bot: '@' + me.username };
     log('setup ok', setupInfo.bot);
@@ -302,6 +367,50 @@ async function bronApi(req, res, url) {
   } catch (e) { if (!(e instanceof BRON.BronError)) log('bron', e.message); return fail(e); }
 }
 
+/* ---------- mijoz: kabinet, otziv ---------- */
+async function userApi(req, res, url) {
+  if (req.method !== 'POST') return send(res, 405, { ok: false });
+  if (!STORE.on()) return send(res, 503, { ok: false, error: "Baza hali tayyor emas, birozdan keyin urinib ko'ring" });
+  let b; try { b = JSON.parse(await readBody(req, 8192)); } catch { return send(res, 400, { ok: false }); }
+  const user = checkInitData(b.initData);
+  if (!user || !user.id) return send(res, 401, { ok: false, error: 'Botni qayta oching' });
+  try {
+    if (url.pathname === '/api/me') { await STORE.touch(user); return send(res, 200, { ok: true, ...(await STORE.me(user.id)) }); }
+    if (url.pathname === '/api/review') {
+      const r = await STORE.addReview(user.id, +b.no, +b.rating, String(b.text || '').slice(0, 1000));
+      notifyReview(r, user);
+      return send(res, 200, { ok: true });
+    }
+  } catch (e) { return send(res, 400, { ok: false, error: e.message }); }
+  return send(res, 404, { ok: false });
+}
+/* ---------- admin: tarix, mijozlar, otzivlar, hisobot, sozlamalar ---------- */
+async function adminApi(req, res, url) {
+  const p = url.pathname.slice('/api/admin/'.length), q = url.searchParams;
+  let b = {};
+  if (req.method === 'POST') { try { b = JSON.parse(await readBody(req, 8192)); } catch { return send(res, 400, { ok: false }); } }
+  if (!keyOk(req.method === 'POST' ? b.k : q.get('k'))) return send(res, 401, { ok: false, error: 'Havola eskirgan' });
+  if (!STORE.on()) return send(res, 503, { ok: false, error: 'Baza hali tayyor emas' });
+  try {
+    if (req.method === 'GET' && p === 'history') return send(res, 200, { ok: true, list: await STORE.history({ from: q.get('from') || BRON.today(), to: q.get('to') || BRON.today(), status: q.get('status'), q: q.get('q') }) });
+    if (req.method === 'GET' && p === 'customers') return send(res, 200, { ok: true, ...(await STORE.customers({ q: q.get('q'), sort: q.get('sort') })) });
+    if (req.method === 'GET' && p === 'reviews') return send(res, 200, { ok: true, ...(await STORE.reviews({ days: +q.get('days') || 30, low: q.get('low') === '1' })) });
+    if (req.method === 'GET' && p === 'report') return send(res, 200, { ok: true, ...(await STORE.report(q.get('from') || BRON.today(), q.get('to') || BRON.today())) });
+    if (req.method === 'GET' && p === 'settings') return send(res, 200, { ok: true, settings: await STORE.settings() });
+    if (req.method === 'POST' && p === 'settings') {
+      const pct = Number(b.cashback_pct);
+      if (!(pct >= 0 && pct <= 10)) return send(res, 400, { ok: false, error: "Keshbek 0 dan 10% gacha bo'lishi kerak" });
+      await STORE.setSetting('cashback_pct', String(pct));
+      return send(res, 200, { ok: true, settings: await STORE.settings() });
+    }
+    if (req.method === 'POST' && p === 'cashback') {
+      const c = await STORE.adjustCashback(b.id, Math.trunc(+b.amount), String(b.reason || 'Admin').slice(0, 100));
+      return send(res, 200, { ok: true, customer: c });
+    }
+  } catch (e) { return send(res, 400, { ok: false, error: e.message }); }
+  return send(res, 404, { ok: false });
+}
+
 const server = http.createServer(async (req, res) => {
   try {
     const url = new URL(req.url, 'http://x');
@@ -321,10 +430,14 @@ const server = http.createServer(async (req, res) => {
       send(res, 200, { ok: true });
       return onUpdate(u).catch((e) => log('update', e.message));
     }
-    if (url.pathname === '/admin' && (req.method === 'GET' || req.method === 'HEAD')) {
-      res.writeHead(200, { 'Content-Type': TYPES['.html'], 'Cache-Control': 'no-cache', 'X-Robots-Tag': 'noindex', 'Referrer-Policy': 'no-referrer' });
-      return req.method === 'HEAD' ? res.end() : fs.createReadStream(path.join(__dirname, 'admin.html')).pipe(res);
+    const PAGES = { '/admin': 'panel.html', '/admin/kassa': 'admin.html', '/kabinet': 'kabinet.html' };
+    if (PAGES[url.pathname] && (req.method === 'GET' || req.method === 'HEAD')) {
+      const priv = url.pathname.startsWith('/admin');
+      res.writeHead(200, { 'Content-Type': TYPES['.html'], 'Cache-Control': 'no-cache', 'X-Content-Type-Options': 'nosniff', ...(priv ? { 'X-Robots-Tag': 'noindex', 'Referrer-Policy': 'no-referrer' } : {}) });
+      return req.method === 'HEAD' ? res.end() : fs.createReadStream(path.join(__dirname, PAGES[url.pathname])).pipe(res);
     }
+    if (url.pathname.startsWith('/api/me') || url.pathname === '/api/review') return userApi(req, res, url);
+    if (url.pathname.startsWith('/api/admin/') && ['/history', '/customers', '/reviews', '/report', '/settings', '/cashback'].some((x) => url.pathname === '/api/admin' + x)) return adminApi(req, res, url);
     if (url.pathname === '/api/admin/orders') {
       if (!keyOk(url.searchParams.get('k'))) return send(res, 401, { ok: false });
       const list = [...orders.values()].filter((o) => o.view).sort((a, b) => b.view.at - a.view.at).slice(0, 60)
@@ -361,8 +474,20 @@ const server = http.createServer(async (req, res) => {
   } catch (e) { log('http', e.message); if (!res.headersSent) send(res, 500, { ok: false, error: 'Server xatosi' }); }
 });
 
+async function restoreOrders() { // server qayta ishga tushsa, ochiq buyurtmalar yo'qolmasin
+  const rows = await STORE.openOrders();
+  for (const r of rows) {
+    if (orders.has(r.no)) continue;
+    const v = r.view || {};
+    const o = { no: r.no, chatId: +r.telegram_id, total: r.total, sub: r.sub, used: r.cashback_used, status: r.status, stage: r.stage || '', by: r.by_name || '', adminMsgs: r.admin_msgs || [], reminders: [], n: 0, timer: null,
+      text: v.adminText || `Buyurtma №${r.no}`, view: { ...v, used: r.cashback_used, payTotal: r.total - r.cashback_used, at: new Date(r.created_at).getTime() } };
+    orders.set(o.no, o);
+    if (o.status === 'new') o.timer = setInterval(() => remind(o).catch((e) => log('remind', e.message)), REMIND_MS);
+  }
+  log('restored orders:', rows.length);
+}
 (function initDb(n) { // baza uyg'onguncha qayta urinadi
-  BRON.init(env('DATABASE_URL')).then((ok) => log('bron db:', ok ? 'ok' : "DATABASE_URL yo'q — bron o'chiq"))
+  BRON.init(env('DATABASE_URL')).then(async (ok) => { log('bron db:', ok ? 'ok' : "DATABASE_URL yo'q — bron o'chiq"); if (ok) { await STORE.init(); log('store db: ok'); await restoreOrders(); } })
     .catch((e) => { log('bron db xato:', String(e.message).replace(/postgres(ql)?:\/\/\S+/g, 'postgres://***')); setTimeout(() => initDb(n + 1), Math.min(60, 5 * n) * 1000); });
 })(1);
 server.listen(PORT, () => { log(`server :${PORT}`, 'admins:', ADMINS.length, 'url:', BASE || '-'); setup(); });

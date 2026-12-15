@@ -7,7 +7,11 @@ Bot `/start` da ikkita tugma beradi: **🍽 Taom buyurtma qilish** va **🪑 Joy
 - `menu.js` — **menyu va narxlar** (narxni shu yerda o'zgartiring)
 - `index.html` — taom buyurtma sahifasi (menyu)
 - `bron.html` — joy band qilish sahifasi (`/bron`)
-- `bron-admin.html` — admin uchun bronlar jadvali (`/admin/bron`, botda `/bron` buyrug'i)
+- `panel.html` — **bitta admin panel** (`/admin`, botda «🧭 Admin panel» tugmasi): buyurtmalar, bronlar grafigi, kassa rejimi (ovoz), mijozlar, otzivlar, hisobot, keshbek foizi
+- `kabinet.html` — mijozning shaxsiy kabineti (`/kabinet`): buyurtmalar, bronlar, keshbek, otziv
+- `store.js` — mijozlar, buyurtmalar, keshbek va otzivlar bazasi
+- `bron-admin.html` — bronlar grafigi (`/admin/bron`, panel ichida ham ochiladi)
+- `admin.html` — eski kassa sahifasi (`/admin/kassa`)
 - `bron.js` — bron qoidalari va baza (Postgres)
 - `server.js` — bot, buyurtma qabul qilish, adminga eslatmalar
 - `*.webp` — taom rasmlari
@@ -36,5 +40,12 @@ Render → Settings → **Build Command**: `npm install` (bron uchun `pg` paketi
 - Bir joyga ikki bron tushmaydi: baza o'zi to'xtatadi (bir vaqtda bosilsa ham). Bekor qilinsa, joy yana bo'shaydi.
 - Admin: botda `/bron` → jadval. Bo'sh katakni bosib qo'lda bron, band katakni bosib bekor qilish, xonani ta'mirga yopish.
 - Yangi bron va bekor qilish adminga Telegram'da keladi.
+
+## Mijozlar, keshbek, otziv
+- Mijoz botga kirsa avtomatik ro'yxatga olinadi; kontakt yuborish tugmasi chiqadi.
+- Buyurtma **Yetkazildi** bo'lganda mijoz to'lagan summaning 2% keshbek bo'lib balansiga tushadi (foiz panel → Sozlama).
+- Keyingi buyurtmada «💎 Keshbekdan ishlatish» yoqilsa, balans summadan ayriladi. Buyurtma bekor qilinsa, keshbek qaytadi.
+- Yetkazilgach mijozga 1–5 ⭐ baho tugmalari boradi, izoh ham yozsa bo'ladi. Otzivlar adminga keladi va panelda turadi.
+- Barcha buyurtmalar bazada: server qayta ishga tushsa ham qabul qilinmagan zakazlar yo'qolmaydi, eslatmalar davom etadi.
 
 Tekshirish: `<sayt>/health` → `"webhook":"ok"` va `"bron":"ok"` bo'lishi kerak.
