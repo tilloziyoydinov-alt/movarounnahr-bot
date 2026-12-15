@@ -3,8 +3,9 @@
    Bu fayl ham Mini App'da, ham serverda ishlatiladi (narx serverda qayta hisoblanadi). */
 (function(m){if(typeof module!=='undefined'&&module.exports)module.exports=m;else window.MENU=m})({
 FREE:400000, FEE:25000, PHONE:'+998 90 571 01 01', STEP:200, MAXG:10000,
-/* Keshbek: oddiy mijozga pct %, jami vipFrom so'mdan ko'p xarid qilganga vipPct %. Buyurtmaning maxUse % igacha keshbek bilan to'lash mumkin */
-CASHBACK:{pct:1, vipPct:2, vipFrom:3000000, maxUse:50},
+/* Keshbek: naqd to'lovga cash %, karta (Payme / Click / ulangan karta) bilan to'lovga card %.
+   Yig'ilgan keshbekni birdaniga emas, har buyurtmada taomlar summasining ko'pi bilan maxUse % i qadar ishlatish mumkin */
+CASHBACK:{cash:1, card:2, maxUse:30},
 /* Pastki blok uchun: bo'sh qoldirilsa ko'rinmaydi */
 INFO:{addr:'', hours:'', insta:''},
 CATS:[['set',"To'plamlar","Tayyor dasturxon — arzonroq va o'ylab o'tirmaysiz"],['osh','Oshlar',"Har bir oshga qalampir sho'rva sovg'a"],['hot','Issiq taomlar','Qozondan, ko‘zadan va ko‘mirdan'],['salad','Salat va gazaklar','Oshning yonida bo‘lishi shart'],['drink','Ichimliklar','Muzdek va qaynoq']],

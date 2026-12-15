@@ -9,7 +9,9 @@ Bot `/start` da ikkita tugma beradi: **🍽 Taom buyurtma qilish** va **🪑 Joy
 - `bron.html` — joy band qilish sahifasi (`/bron`)
 - `bron-admin.html` — admin uchun bronlar jadvali (`/admin/bron`, botda `/bron` buyrug'i)
 - `bron.js` — bron qoidalari va baza (Postgres)
-- `club.js` — mijozlar klubi: shaxsiy kabinet, buyurtmalar tarixi, keshbek, sharhlar (shu bazada)
+- `club.js` — mijozlar klubi va buyurtmalar bazasi: kabinet, tarix, keshbek, sharhlar, ulangan kartalar
+- `pay.js` — onlayn to'lov: Payme (bir martalik + karta ulash), Click
+- `panel.js` + `panel.html` — alohida admin panel sayti (`/panel`, login + parol)
 - `server.js` — bot, buyurtma qabul qilish, adminga eslatmalar
 - `*.webp` — taom rasmlari
 
@@ -43,7 +45,33 @@ Tekshirish: `<sayt>/health` → `"webhook":"ok"` va `"bron":"ok"` bo'lishi kerak
 ## Mijozlar klubi (kabinet, keshbek, sharhlar)
 - Mijoz botga `/start` bossa **avtomatik ro'yxatdan o'tadi**. Telefoni bo'lmasa, bot **📱 Kontaktni yuborish** tugmasini beradi — raqam saqlanadi va buyurtmada o'zi to'ladi.
 - **Shaxsiy kabinet** (Mini App → pastdagi «Kabinet», yoki botda `/kabinet`): keshbek balansi, VIP gacha qancha qolgani, buyurtmalar tarixi (🔁 takrorlash, ⭐ baho berish), bronlar, keshbek tarixi.
-- **Keshbek** (`menu.js` → `CASHBACK`): buyurtma **«Yetkazildi»** bosilganda to'langan summaning 1% i tushadi; jami xaridi 3 000 000 so'mdan oshgan mijozga 2%. Keyingi buyurtmada taomlar summasining 50% igacha keshbek bilan to'lash mumkin. Buyurtma bekor qilinsa, ishlatilgan keshbek qaytadi.
+- **Keshbek** (`menu.js` → `CASHBACK`): buyurtma **«Yetkazildi»** bosilganda to'langan summadan tushadi: **naqd — 1%**, **karta bilan (Payme / Click / ulangan karta) — 2%**. Chegirma yo'q, faqat keshbek. Keshbek yig'ilib boradi, lekin birdaniga emas: har buyurtmada taomlar summasining **ko'pi bilan 30%** i keshbek bilan to'lanadi. Buyurtma bekor bo'lsa yoki to'lanmasa, ishlatilgan keshbek qaytadi.
 - **Sharhlar**: 1–5 yulduz + izoh. «Yetkazildi»dan keyin bot mijozdan baho so'raydi. Har bir sharh adminga keladi, **🙈 Ilovada yashirish** tugmasi bilan yashirish mumkin.
 - **Kategoriyalar**: Mini App pastidagi «Kategoriya» — har bir bo'lim alohida sahifada.
 - Pastki blokdagi manzil, ish vaqti, Instagram: `menu.js` → `INFO` (bo'sh bo'lsa ko'rinmaydi).
+
+## To'lov
+Mijoz buyurtmada tanlaydi: **💵 Naqd** (kuryerga), **Payme**, **Click** yoki **ulangan karta** (bir marta SMS bilan ulanadi, keyin SMS kodsiz).
+- Naqd buyurtma darhol choyxonaga tushadi. Onlayn buyurtma **faqat to'lov o'tgandan keyin** tushadi (panelda «To'lov kutilmoqda» qatorida turadi, siren chalmaydi). 30 daqiqada to'lanmasa — o'zi bekor bo'ladi.
+- Payme/Click ulanmaguncha **sinov rejimi** ishlaydi: haqiqiy pul yechilmaydi, «To'landi (sinov)» tugmasi bilan butun jarayonni ko'rsatish mumkin.
+
+### Payme ulash
+1. Choyxona Payme Business'da kassa ochadi (shartnoma bilan).
+2. Kassa sozlamalarida **Merchant API manzili**: `https://movarounnahr-bot.onrender.com/api/pay/payme`, hisob maydoni (account): `order_id`.
+3. Kartani ulash uchun Payme'dan kassaga **Subscribe API** ruxsatini so'rang.
+4. Render → Environment: `PAYME_ID` (kassa ID), `PAYME_KEY` (kassa kaliti). Sinov kaliti bilan tekshirish uchun qo'shimcha `PAYME_TEST=1`.
+
+### Click ulash
+1. Choyxona Click merchant kabinetida xizmat (service) ochadi.
+2. **Prepare URL**: `https://movarounnahr-bot.onrender.com/api/pay/click/prepare`, **Complete URL**: `https://movarounnahr-bot.onrender.com/api/pay/click/complete`.
+3. Render → Environment: `CLICK_SERVICE_ID`, `CLICK_MERCHANT_ID`, `CLICK_SECRET`.
+
+Ikkalasidan biri ulanishi bilan sinov rejimi o'zi o'chadi (majburan yoqish: `PAY_DEMO=1`).
+
+## Admin panel sayti
+- Manzil: `https://movarounnahr-bot.onrender.com/panel` — Telegram'siz, oddiy brauzerda (choyxonadagi kompyuter / monoblokda doim ochiq turadi).
+- Birinchi kirish: Telegram botda admin **/panel** yozadi → rahbar logini va paroli keladi. Parol unutilsa — o'sha xabardagi «Rahbar parolini yangilash».
+- Rahbar «Xodimlar» bo'limida kassirlarga alohida login beradi — har bir zakazda kim qabul qilgani yoziladi.
+- Yangi zakaz kelganda **qabul qilinmaguncha siren chaladi**, ekran qizil miltillaydi. Panelni ochgach bir marta **«Panelni ishga tushirish»** bosiladi (brauzer ovozga ruxsat so'raydi). Kompyuterda ovoz baland bo'lsin, ekran o'chmasin.
+- Bo'limlar: Zakazlar (Yangi → Oshxonada → Yo'lda → Yetkazildi), Tarix, Bronlar, Mijozlar (keshbek balansi bilan), Sharhlar, Xodimlar.
+- Panel ochiq turganda server uxlab qolmaydi (har 3 soniyada yangilanadi).
