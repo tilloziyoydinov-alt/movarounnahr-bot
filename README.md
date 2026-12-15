@@ -9,6 +9,7 @@ Bot `/start` da ikkita tugma beradi: **🍽 Taom buyurtma qilish** va **🪑 Joy
 - `bron.html` — joy band qilish sahifasi (`/bron`)
 - `bron-admin.html` — admin uchun bronlar jadvali (`/admin/bron`, botda `/bron` buyrug'i)
 - `bron.js` — bron qoidalari va baza (Postgres)
+- `club.js` — mijozlar klubi: shaxsiy kabinet, buyurtmalar tarixi, keshbek, sharhlar (shu bazada)
 - `server.js` — bot, buyurtma qabul qilish, adminga eslatmalar
 - `*.webp` — taom rasmlari
 
@@ -38,3 +39,11 @@ Render → Settings → **Build Command**: `npm install` (bron uchun `pg` paketi
 - Yangi bron va bekor qilish adminga Telegram'da keladi.
 
 Tekshirish: `<sayt>/health` → `"webhook":"ok"` va `"bron":"ok"` bo'lishi kerak.
+
+## Mijozlar klubi (kabinet, keshbek, sharhlar)
+- Mijoz botga `/start` bossa **avtomatik ro'yxatdan o'tadi**. Telefoni bo'lmasa, bot **📱 Kontaktni yuborish** tugmasini beradi — raqam saqlanadi va buyurtmada o'zi to'ladi.
+- **Shaxsiy kabinet** (Mini App → pastdagi «Kabinet», yoki botda `/kabinet`): keshbek balansi, VIP gacha qancha qolgani, buyurtmalar tarixi (🔁 takrorlash, ⭐ baho berish), bronlar, keshbek tarixi.
+- **Keshbek** (`menu.js` → `CASHBACK`): buyurtma **«Yetkazildi»** bosilganda to'langan summaning 1% i tushadi; jami xaridi 3 000 000 so'mdan oshgan mijozga 2%. Keyingi buyurtmada taomlar summasining 50% igacha keshbek bilan to'lash mumkin. Buyurtma bekor qilinsa, ishlatilgan keshbek qaytadi.
+- **Sharhlar**: 1–5 yulduz + izoh. «Yetkazildi»dan keyin bot mijozdan baho so'raydi. Har bir sharh adminga keladi, **🙈 Ilovada yashirish** tugmasi bilan yashirish mumkin.
+- **Kategoriyalar**: Mini App pastidagi «Kategoriya» — har bir bo'lim alohida sahifada.
+- Pastki blokdagi manzil, ish vaqti, Instagram: `menu.js` → `INFO` (bo'sh bo'lsa ko'rinmaydi).
