@@ -364,8 +364,8 @@ async function onUpdate(u) {
 }
 
 /* ---------- HTTP server ---------- */
-const TYPES = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.webp': 'image/webp' };
-const PUBLIC = new Set(['index.html', 'menu.js', 'bron.html', ...fs.readdirSync(__dirname).filter((f) => f.endsWith('.webp'))]);
+const TYPES = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.webp': 'image/webp', '.svg': 'image/svg+xml' };
+const PUBLIC = new Set(['index.html', 'menu.js', 'bron.html', 'emblem.svg', ...fs.readdirSync(__dirname).filter((f) => f.endsWith('.webp'))]);
 let setupInfo = { webhook: 'tekshirilmagan' };
 
 function send(res, code, obj) { res.writeHead(code, { 'Content-Type': 'application/json; charset=utf-8' }); res.end(JSON.stringify(obj)); }
@@ -632,7 +632,7 @@ const server = http.createServer(async (req, res) => {
       const name = url.pathname === '/' ? 'index.html' : decodeURIComponent(url.pathname.slice(1));
       if (PUBLIC.has(name)) {
         const ext = path.extname(name);
-        res.writeHead(200, { 'Content-Type': TYPES[ext], 'Cache-Control': ext === '.webp' ? 'public, max-age=604800' : 'no-cache', 'X-Content-Type-Options': 'nosniff' });
+        res.writeHead(200, { 'Content-Type': TYPES[ext], 'Cache-Control': ext === '.webp' || ext === '.svg' ? 'public, max-age=604800' : 'no-cache', 'X-Content-Type-Options': 'nosniff' });
         return req.method === 'HEAD' ? res.end() : fs.createReadStream(path.join(__dirname, name)).pipe(res);
       }
     }

@@ -741,9 +741,16 @@ function shPrice(){const x=SHOW[SI];$('#shPrice').textContent=fmt(W(x)?line(x.id
  const q=qty(x.id);$('#shAdd').classList.toggle('incart',!!q);$('#shAddT').textContent=q?`Savatda · ${W(x)?kgs(q):q+' ta'}`:'Savatga'}
 function goShow(k){SI=(SI+k+SHOW.length)%SHOW.length;placeShow(0);infoShow();hap('light')}
 {const st=$('#stage');let x0=null,y0=0,moved=false;
- st.addEventListener('pointerdown',e=>{if(e.target.closest('.sh-nav'))return;x0=e.clientX;y0=e.clientY;moved=false;$('#shTrack').classList.add('drag')});
- addEventListener('pointermove',e=>{if(x0==null)return;dragX=e.clientX-x0;if(Math.abs(dragX)>6)moved=true;placeShow(dragX)});
- const end=()=>{if(x0==null)return;$('#shTrack').classList.remove('drag');const d=dragX;x0=null;dragX=0;if(Math.abs(d)>50)goShow(d<0?1:-1);else{placeShow(0);if(!moved)openSheet(SHOW[SI].id)}};
+ let ax=null,t0=0,tapOK=false;
+ st.addEventListener('pointerdown',e=>{if(e.target.closest('.sh-nav'))return;x0=e.clientX;y0=e.clientY;moved=false;ax=null;dragX=0;tapOK=false;t0=Date.now();$('#shTrack').classList.add('drag')});
+ addEventListener('pointermove',e=>{if(x0==null)return;const dx=e.clientX-x0,dy=e.clientY-y0;
+  if(!ax&&(Math.abs(dx)>8||Math.abs(dy)>8))ax=Math.abs(dx)>Math.abs(dy)?'x':'y';
+  if(Math.abs(dx)>8||Math.abs(dy)>8)moved=true;
+  if(ax==='y'){if(dragX){dragX=0;placeShow(0)}return}
+  if(ax==='x'){dragX=dx;placeShow(dx)}});
+ const end=(e)=>{if(x0==null)return;$('#shTrack').classList.remove('drag');const d=dragX,a=ax,tap=!moved&&e.type==='pointerup'&&Date.now()-t0<600;x0=null;dragX=0;ax=null;
+  if(a==='x'&&Math.abs(d)>50)goShow(d<0?1:-1);else{placeShow(0);tapOK=tap}};
+ st.addEventListener('click',e=>{if(e.target.closest('.sh-nav'))return;if(tapOK){tapOK=false;openSheet(SHOW[SI].id)}});
  addEventListener('pointerup',end);addEventListener('pointercancel',end);
  addEventListener('resize',()=>placeShow(0))}
 function renderMenu(){

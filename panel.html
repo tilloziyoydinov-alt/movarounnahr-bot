@@ -5,6 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="robots" content="noindex">
 <title>Movarounnahr · Admin panel</title>
+<link rel="icon" href="/emblem.svg" type="image/svg+xml">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@500;600;700;800&family=Cormorant+Garamond:wght@700&display=swap" rel="stylesheet">
 <style>
@@ -469,12 +470,18 @@ label{color:var(--mute)}
 .lbox .logo i{background:#2A9D8F;color:#fff}
 .lbox .btn{background:#2A9D8F;color:#fff}
 @media (max-width:760px){.side{background:var(--side)}.abar{left:0;padding:8px;gap:6px}.abar button{height:50px}}
+.logo i.emb,.side .logo i.emb,.lbox .logo i.emb{width:58px;height:43px;border-radius:0;background:none!important;box-shadow:none;flex:none}
+.side .logo i.emb{width:48px;height:36px}.side .logo b{font-size:19px;white-space:nowrap}.side .logo{gap:10px;min-width:0}
+.logo i.emb img{width:100%;height:100%;display:block;filter:drop-shadow(0 4px 8px rgba(0,0,0,.18))}
+.abox{background:#fff;color:#1E1E1E;border:3px solid #E5484D}
+.abox h2{color:#1E1E1E}.abox .sub{color:#C2262E;font-weight:600}
+.abox .items{border-color:rgba(0,0,0,.12);color:#1E1E1E}
 </style>
 </head>
 <body>
 <div class="login" id="login" hidden>
   <form class="lbox" id="lform">
-    <div class="logo"><i>☕</i><div><b>Movarounnahr</b><small>Admin panel · choyxona</small></div></div>
+    <div class="logo"><i class="emb"><img src="/emblem.svg" alt="Movarounnahr emblemasi"></i><div><b>Movarounnahr</b><small>Admin panel · choyxona</small></div></div>
     <label for="lu">Login</label><input id="lu" autocomplete="username" required>
     <label for="lp">Parol</label><input id="lp" type="password" autocomplete="current-password" required>
     <div class="err" id="lerr"></div>
@@ -490,7 +497,7 @@ label{color:var(--mute)}
 
 <div class="app" id="app" hidden>
   <aside class="side">
-    <div class="logo"><i>☕</i><div><b>Movarounnahr</b><small>Admin panel</small></div></div>
+    <div class="logo"><i class="emb"><img src="/emblem.svg" alt="Movarounnahr emblemasi"></i><div><b>Movarounnahr</b><small>Admin panel</small></div></div>
     <button class="nv on" data-tab="orders"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 10.5 12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg>Asosiy<em id="nNew"></em></button>
     <button class="nv" data-tab="history"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5M12 7v5l3 2"/></svg>Tarix</button>
     <button class="nv" data-tab="customers"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="8" r="4"/><path d="M2 21c1-4 4-6 7-6s6 2 7 6M17 11a3 3 0 1 0 0-6M22 21c-.5-2.5-2-4-4-4.6"/></svg>Mijozlar</button>
