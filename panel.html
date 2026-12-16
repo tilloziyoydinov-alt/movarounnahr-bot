@@ -662,7 +662,7 @@ const SOUNDS={
  timer:{n:'Oshxona taymeri',d:'Bip-bip-bip — qisqa va aniq',every:2,play:(a,o,t)=>{[0,.18,.36,.54].forEach(x=>beep(a,o,t+x,2093,.11,.8,'square'))}},
  siren:{n:'Siren (eski)',d:'To‘xtovsiz siren — eng baland',every:0}
 };
-let SND='dingdong';try{const v=localStorage.getItem('mvr_sound');if(v&&SOUNDS[v])SND=v}catch(e){}
+let SND='marimba';try{const v=localStorage.getItem('mvr_sound');if(v&&SOUNDS[v])SND=v}catch(e){}
 function setSound(k){if(!SOUNDS[k])return;const was=!!(sirenNode||loopT);stopSiren();SND=k;try{localStorage.setItem('mvr_sound',k)}catch(e){}$('#sigName').textContent=SOUNDS[k].n;if(was&&started&&ORD.some(o=>o.status==='new'))startSiren()}
 function outNode(a){const g=a.createGain(),comp=a.createDynamicsCompressor();comp.threshold.value=-14;comp.ratio.value=4;g.gain.value=1;g.connect(comp).connect(a.destination);return g}
 function playOnce(k){try{const a=audio(),o=outNode(a),S=SOUNDS[k];if(k==='siren'){const x=a.createOscillator(),l=a.createOscillator(),lg=a.createGain(),g=a.createGain();x.type='sawtooth';x.frequency.value=900;l.type='triangle';l.frequency.value=1.6;lg.gain.value=420;l.connect(lg).connect(x.frequency);g.gain.value=.0001;g.gain.exponentialRampToValueAtTime(.9,a.currentTime+.1);g.gain.setValueAtTime(.9,a.currentTime+1.8);g.gain.exponentialRampToValueAtTime(.0001,a.currentTime+2);x.connect(g).connect(o);x.start();l.start();x.stop(a.currentTime+2.1);l.stop(a.currentTime+2.1);return}
