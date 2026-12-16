@@ -208,7 +208,7 @@ input:focus,textarea:focus,select:focus{border-color:var(--acc)}
 .abar .b1{background:#16A34A}.abar .b2{background:#0F9488}.abar .b3{background:#2563EB}.abar .b4{background:#15803D}.abar .b5{background:#475569}.abar .b6{background:#7C3AED}.abar .b7{background:#DC2626}
 .abar .selinfo{display:none}
 .stats .st{background:#20252C;border-color:rgba(255,255,255,.07)}
-@media (max-width:1100px){.kds{grid-template-columns:1fr}.sum{position:static;max-height:none}}
+@media (max-width:1100px){.kds{grid-template-columns:1fr}.kds>.sum{order:2}.kds>div{order:1}.sum{position:static;max-height:none}}
 @media (max-width:760px){.abar{left:0;grid-template-columns:repeat(4,minmax(0,1fr))}.abar button{height:54px;font-size:11px}}
 @media print{body *{visibility:hidden!important}.tk.sel,.tk.sel *{visibility:visible!important}.tk.sel{position:fixed;left:0;top:0;width:80mm;box-shadow:none;outline:0;animation:none}.tk.sel .go{display:none}}
 
@@ -476,6 +476,59 @@ label{color:var(--mute)}
 .abox{background:#fff;color:#1E1E1E;border:3px solid #E5484D}
 .abox h2{color:#1E1E1E}.abox .sub{color:#C2262E;font-weight:600}
 .abox .items{border-color:rgba(0,0,0,.12);color:#1E1E1E}
+
+/* ===== zakaz tafsilotlari + signal tanlash ===== */
+.sec-h .hint{color:var(--mute);font-size:13.5px;font-weight:600}
+#t-orders>.sec-h:first-child{margin-top:0}
+.tgrid{grid-template-columns:repeat(auto-fill,minmax(290px,1fr));gap:16px}
+.tk .th .t1{font-size:18px}.tk .th .t3{font-size:14px}
+.ki{font-size:16.5px;padding:7px 0}.ki .q{min-width:54px}
+.tk .cust{font-size:14px}.tk .cust b{font-size:15px}.tk .cust .ph{color:#1D4ED8;font-weight:800;font-size:15px}
+.tk .ft b{font-size:19px}
+.tk .go{height:52px;font-size:16px;background:#16A34A}
+.tk .more{width:100%;margin-top:10px;height:40px;border-radius:10px;background:#F2F4F7;color:#344054;font-weight:800;font-size:14px}
+.tk .more:hover{background:#E4E7EC}
+.abar{display:none!important}body.selbar main{padding-bottom:0}
+#t-orders>.stats{margin-top:4px}
+.od{position:fixed;inset:0;z-index:90;background:rgba(16,24,40,.5);backdrop-filter:blur(4px);display:flex;align-items:center;justify-content:center;padding:18px}
+.od[hidden]{display:none}
+.odb{width:min(720px,100%);max-height:calc(100vh - 36px);overflow:auto;background:#fff;color:#1E1E1E;border-radius:24px;box-shadow:0 30px 80px rgba(0,0,0,.35);animation:in .3s cubic-bezier(.34,1.56,.64,1)}
+.odh{display:flex;align-items:center;gap:12px;padding:16px 18px;background:var(--hc);color:#fff;position:sticky;top:0;z-index:1}
+.odh b{display:block;font-size:22px;font-weight:900}.odh small{opacity:.92;font-size:13.5px;font-weight:600}
+.odh .x{margin-left:auto;width:44px;height:44px;border-radius:14px;background:rgba(255,255,255,.22);color:#fff;font-size:20px;flex:none}
+.odg{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;padding:16px 18px 6px}
+.oc{background:#F7F8FA;border-radius:16px;padding:12px 14px;min-width:0;overflow-wrap:anywhere}
+.oc.wide{grid-column:1/-1}.oc.note{background:#FFF7E6}
+.oc small{display:block;color:#667085;font-weight:700;font-size:12.5px;margin-bottom:3px}
+.oc b{font-size:17px;font-weight:800}.oc b.big{font-size:22px;letter-spacing:.02em}.oc b.gr{color:#16794C}
+.oc a{display:inline-block;margin-top:4px;color:#1D4ED8;font-weight:700;font-size:14px;text-decoration:none}
+.oc .mini{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}
+.oc .mini button,.oc .mini a{height:36px;padding:0 12px;border-radius:10px;background:#fff;border:1px solid #D0D5DD;color:#344054;font-weight:800;font-size:13.5px;display:inline-flex;align-items:center;margin:0}
+.oit{margin:10px 18px 0;border:1px solid #EAECF0;border-radius:16px;overflow:hidden}
+.oith{display:flex;justify-content:space-between;padding:10px 14px;background:#F2F4F7;font-weight:800;font-size:13.5px;color:#475467}
+.oi{display:flex;gap:10px;align-items:baseline;padding:10px 14px;border-top:1px solid #F2F4F7;font-size:17px}
+.oi .q{font-weight:900;min-width:64px;font-variant-numeric:tabular-nums}.oi .nm{flex:1;font-weight:700}.oi .pr{font-weight:700;color:#475467;white-space:nowrap}
+.oi.gift{color:#16794C}
+.ot{padding:8px 14px 12px;border-top:2px solid #EAECF0}.ot div{display:flex;justify-content:space-between;padding:2px 0;color:#475467;font-weight:600}
+.ot .tt{color:#1E1E1E;font-size:22px;font-weight:900;padding-top:6px}
+.oact{padding:14px 18px 18px;display:grid;gap:10px;position:sticky;bottom:0;background:#fff;box-shadow:0 -12px 24px rgba(16,24,40,.08);margin-top:14px}
+.oact .ob.pr{order:9}
+@media (min-width:900px){.odb{width:min(1040px,100%)}.odm{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:14px;padding:16px 18px 0}.odm .odg{padding:0}.odm .oit{margin:0;align-self:start}
+ .oact{grid-template-columns:2fr 1fr 1fr;align-items:stretch}.oact .ob.big{grid-row:span 1}.oact>.orow{grid-column:1/3}.oact .ob.pr{height:auto}.oc b.big{font-size:20px}}
+.orow{display:flex;gap:10px}.orow .ob{flex:1}
+.ob{height:56px;border-radius:16px;font-weight:900;font-size:16px;color:#fff}
+.ob.big{height:72px;font-size:22px;letter-spacing:.03em}
+.ob.ok{background:#16A34A}.ob.cook{background:#0F9488}.ob.road{background:#2563EB}.ob.done{background:#15803D}.ob.no{background:#FEE4E2;color:#B42318}
+.ob.pr{background:#F2F4F7;color:#344054;height:48px;font-size:15px}
+.ob:hover{filter:brightness(1.06)}.ob:disabled{opacity:.5}
+.odn{color:#667085;font-size:13px;margin:0;padding:0 18px 18px}
+.sigl{padding:14px 18px;display:grid;gap:10px}
+.sg{display:flex;align-items:center;gap:12px;padding:12px;border-radius:16px;background:#F7F8FA;border:2px solid transparent}
+.sg.on{border-color:#7048E8;background:#F4F0FF}
+.sg>div{flex:1;min-width:0}.sg b{display:block;font-size:16px}.sg small{color:#667085;font-size:13px}
+.sg .pl{width:48px;height:48px;border-radius:50%;background:#7048E8;color:#fff;font-size:18px;flex:none}
+@media (max-width:760px){.odg{grid-template-columns:1fr 1fr}.oc.wm{grid-column:1/-1}.oact{grid-template-columns:1fr 1fr}.oact .ob.big{grid-column:1/-1}.oact>.orow{grid-column:1/-1}.ob.pr{height:56px}.kds>.sum{order:2}.kds>div{order:1}.od{padding:0;align-items:flex-end}.odb{border-radius:22px 22px 0 0;max-height:94vh}.orow{flex-wrap:wrap}.orow .ob{flex:1 1 45%}.sec-h .hint{display:none}.tgrid{grid-template-columns:1fr}}
+@media print{body.pr *{visibility:hidden!important}body.pr #od,body.pr #od *{visibility:visible!important}body.pr #od{position:absolute;inset:0;background:none;display:block;padding:0}body.pr .odb{width:80mm;box-shadow:none;max-height:none;animation:none}body.pr .oact,body.pr .odh .x,body.pr .mini{display:none!important}body.pr .odh{background:none!important;color:#000}body.pr .odg{grid-template-columns:1fr}}
 </style>
 </head>
 <body>
@@ -510,12 +563,20 @@ label{color:var(--mute)}
       <div><h1 id="title">Asosiy</h1><span class="hi" id="hi"></span></div><span class="sp"></span>
       <span class="chip" id="net"><span class="dot"></span><span id="netTxt">Ulangan</span></span>
       <button class="chip" id="snd">🔊 Ovoz yoqilgan</button>
-      <button class="chip" id="test">🔔 Sinash</button>
+      <button class="chip" id="test">🔔 Signal: <b id="sigName"></b></button>
       <span class="chip clock" id="clock"></span>
     </div>
 
     <section id="t-orders">
-      <div class="stats" id="stats"></div>
+      <div class="sec-h" id="zakazlar"><h2>Zakazlar</h2><span class="hint">Kartochka ustiga bosing — to‘liq ma’lumot va «Qabul qilish» chiqadi</span></div>
+      <div class="kds">
+        <aside class="sum" id="sum"></aside>
+        <div>
+          <div class="filters" id="filters"></div>
+          <div class="unpaid" id="unpaid" hidden></div>
+          <div class="tgrid" id="board"></div>
+        </div>
+      </div>
       <section class="gr" id="gr">
         <div class="sec-h"><h2>Grafik</h2>
           <div class="gnav"><button data-gd="-1" aria-label="Oldingi kun">‹</button><button data-gd="0">Bugun</button><button data-gd="1" aria-label="Keyingi kun">›</button><button class="calt" data-calt aria-label="Kalendar">📅</button><b id="gDate"></b></div>
@@ -527,24 +588,8 @@ label{color:var(--mute)}
           <div><div class="gsum" id="gsum"></div><div class="gf" id="gf"></div><div class="rgrid" id="rgrid"></div></div>
         </div>
       </section>
-      <div class="sec-h" id="zakazlar"><h2>Zakazlar</h2></div>
-      <div class="kds">
-        <aside class="sum" id="sum"></aside>
-        <div>
-          <div class="filters" id="filters"></div>
-          <div class="unpaid" id="unpaid" hidden></div>
-          <div class="tgrid" id="board"></div>
-        </div>
-      </div>
-      <nav class="abar" id="abar">
-        <button class="b1" data-bar="a"><span>✅</span>Qabul</button>
-        <button class="b2" data-bar="c"><span>👨‍🍳</span>Pishirilmoqda</button>
-        <button class="b3" data-bar="r"><span>🚗</span>Yo‘lda</button>
-        <button class="b4" data-bar="d"><span>📦</span>Yetkazildi</button>
-        <button class="b5" data-bar="print"><span>🖨</span>Chop etish</button>
-        <button class="b6" data-bar="call"><span>📞</span>Qo‘ng‘iroq</button>
-        <button class="b7" data-bar="x"><span>✖</span>Bekor</button>
-      </nav>
+      <div class="sec-h"><h2>Bugungi ko‘rsatkichlar</h2></div>
+      <div class="stats" id="stats"></div>
     </section>
     <section id="t-history" hidden>
       <div class="tools"><select id="hDays" style="max-width:200px;height:42px"><option value="24">Oxirgi 24 soat</option><option value="72">3 kun</option><option value="168" selected>7 kun</option><option value="720">30 kun</option></select><input id="hq" placeholder="Qidirish: ism, telefon, №"></div>
@@ -573,6 +618,8 @@ label{color:var(--mute)}
 
 <div class="alarm" id="alarm" hidden></div>
 <div class="rm" id="rm" hidden></div>
+<div class="od" id="od" hidden></div>
+<div class="od" id="sig" hidden></div>
 <div class="toast" id="toast"></div>
 
 <script>
@@ -599,19 +646,45 @@ async function boot(){try{const j=await api('/api/panel/me');ME=j;}catch(e){retu
  document.querySelector('[data-tab="staff"]').lastChild.textContent=ME.me.role==='owner'?'Xodimlar':'Parol';
  $('#hi').textContent=`Xush kelibsiz, ${ME.me.name} 👋 Bugun choyxonada nimalar bo‘layapti`;if(!started)$('#start').hidden=false;poll();loadGr()}
 
-/* ---------- ovoz: siren (qabul qilinmaguncha) ---------- */
-let ac=null,sirenNode=null,sirenGain=null;
+/* ---------- ovoz: signal (qabul qilinmaguncha) ---------- */
+let ac=null,sirenNode=null,sirenGain=null,loopT=null,master=null;
 function audio(){if(!ac)ac=new (window.AudioContext||window.webkitAudioContext)();if(ac.state==='suspended')ac.resume();return ac}
-function startSiren(){if(!soundOn||sirenNode)return;try{const a=audio();const o=a.createOscillator(),lfo=a.createOscillator(),lg=a.createGain(),g=a.createGain(),comp=a.createDynamicsCompressor();
- o.type='sawtooth';o.frequency.value=900;lfo.type='triangle';lfo.frequency.value=1.6;lg.gain.value=420;lfo.connect(lg).connect(o.frequency);
- g.gain.value=0;g.gain.linearRampToValueAtTime(.9,a.currentTime+.15);o.connect(g).connect(comp).connect(a.destination);o.start();lfo.start();sirenNode=[o,lfo];sirenGain=g}catch(e){}}
-function stopSiren(){if(!sirenNode)return;try{sirenGain.gain.linearRampToValueAtTime(0,ac.currentTime+.1);const n=sirenNode;setTimeout(()=>n.forEach(x=>x.stop()),150)}catch(e){}sirenNode=null}
-function chime(){try{const a=audio();[660,880,1320].forEach((f,i)=>{const o=a.createOscillator(),g=a.createGain();o.frequency.value=f;g.gain.setValueAtTime(.0001,a.currentTime+i*.12);g.gain.exponentialRampToValueAtTime(.5,a.currentTime+i*.12+.02);g.gain.exponentialRampToValueAtTime(.0001,a.currentTime+i*.12+.25);o.connect(g).connect(a.destination);o.start(a.currentTime+i*.12);o.stop(a.currentTime+i*.12+.3)})}catch(e){}}
+// qo'ng'iroqsimon nota: asosiy ton + obertonlar, tez ko'tarilib sekin so'nadi
+function bellNote(a,out,t,f,dur,vol,parts){(parts||[[1,1]]).forEach(([m,g])=>{const o=a.createOscillator(),v=a.createGain();o.type='sine';o.frequency.value=f*m;
+ v.gain.setValueAtTime(0.0001,t);v.gain.exponentialRampToValueAtTime(vol*g,t+0.008);v.gain.exponentialRampToValueAtTime(0.0001,t+dur*(m>2?0.45:1));o.connect(v).connect(out);o.start(t);o.stop(t+dur+0.05)})}
+function beep(a,out,t,f,dur,vol,type){const o=a.createOscillator(),v=a.createGain();o.type=type||'square';o.frequency.value=f;v.gain.setValueAtTime(0.0001,t);v.gain.exponentialRampToValueAtTime(vol,t+0.01);v.gain.setValueAtTime(vol,t+dur-0.02);v.gain.exponentialRampToValueAtTime(0.0001,t+dur);o.connect(v).connect(out);o.start(t);o.stop(t+dur+0.02)}
+const BELL=[[1,1],[2.76,.45],[5.4,.22],[8.93,.1]],TUBE=[[1,1],[2,.35],[3,.15]],MAR=[[1,1],[4,.25],[9.2,.06]];
+const SOUNDS={
+ dingdong:{n:'Eshik qo‘ng‘irog‘i',d:'«Din-don» — yumshoq, lekin uzoqdan eshitiladi',every:2.6,play:(a,o,t)=>{bellNote(a,o,t,659,1.6,.9,TUBE);bellNote(a,o,t+.55,523,2,.9,TUBE)}},
+ kassa:{n:'Restoran qo‘ng‘irog‘i',d:'Stol ustidagi «ding!» — 3 marta, oshxonadagidek',every:2.4,play:(a,o,t)=>{[0,.32,.64].forEach(x=>bellNote(a,o,t+x,1568,1.1,.75,BELL))}},
+ marimba:{n:'Kuy (marimba)',d:'Ko‘tariluvchi quvnoq kuy',every:2.8,play:(a,o,t)=>{[523,659,784,1047,784,1047].forEach((f,i)=>bellNote(a,o,t+i*.14,f,.5,.8,MAR))}},
+ phone:{n:'Telefon',d:'Klassik telefon jiringlashi',every:3,play:(a,o,t)=>{[0,.55].forEach(x=>{for(let i=0;i<10;i++){beep(a,o,t+x+i*.04,i%2?480:440,.035,.95,'triangle')}})}},
+ timer:{n:'Oshxona taymeri',d:'Bip-bip-bip — qisqa va aniq',every:2,play:(a,o,t)=>{[0,.18,.36,.54].forEach(x=>beep(a,o,t+x,2093,.11,.8,'square'))}},
+ siren:{n:'Siren (eski)',d:'To‘xtovsiz siren — eng baland',every:0}
+};
+let SND='dingdong';try{const v=localStorage.getItem('mvr_sound');if(v&&SOUNDS[v])SND=v}catch(e){}
+function setSound(k){if(!SOUNDS[k])return;const was=!!(sirenNode||loopT);stopSiren();SND=k;try{localStorage.setItem('mvr_sound',k)}catch(e){}$('#sigName').textContent=SOUNDS[k].n;if(was&&started&&ORD.some(o=>o.status==='new'))startSiren()}
+function outNode(a){const g=a.createGain(),comp=a.createDynamicsCompressor();comp.threshold.value=-14;comp.ratio.value=4;g.gain.value=1;g.connect(comp).connect(a.destination);return g}
+function playOnce(k){try{const a=audio(),o=outNode(a),S=SOUNDS[k];if(k==='siren'){const x=a.createOscillator(),l=a.createOscillator(),lg=a.createGain(),g=a.createGain();x.type='sawtooth';x.frequency.value=900;l.type='triangle';l.frequency.value=1.6;lg.gain.value=420;l.connect(lg).connect(x.frequency);g.gain.value=.0001;g.gain.exponentialRampToValueAtTime(.9,a.currentTime+.1);g.gain.setValueAtTime(.9,a.currentTime+1.8);g.gain.exponentialRampToValueAtTime(.0001,a.currentTime+2);x.connect(g).connect(o);x.start();l.start();x.stop(a.currentTime+2.1);l.stop(a.currentTime+2.1);return}
+ S.play(a,o,a.currentTime+.05)}catch(e){}}
+function startSiren(){if(!soundOn||sirenNode||loopT)return;try{const a=audio();
+ if(SND==='siren'){const o=a.createOscillator(),lfo=a.createOscillator(),lg=a.createGain(),g=a.createGain(),comp=a.createDynamicsCompressor();
+  o.type='sawtooth';o.frequency.value=900;lfo.type='triangle';lfo.frequency.value=1.6;lg.gain.value=420;lfo.connect(lg).connect(o.frequency);
+  g.gain.value=0;g.gain.linearRampToValueAtTime(.9,a.currentTime+.15);o.connect(g).connect(comp).connect(a.destination);o.start();lfo.start();sirenNode=[o,lfo];sirenGain=g;return}
+ master=outNode(a);const S=SOUNDS[SND];const go=()=>{if(master)S.play(a,master,a.currentTime+.03)};go();loopT=setInterval(go,S.every*1000)}catch(e){}}
+function stopSiren(){if(loopT){clearInterval(loopT);loopT=null;const m=master;master=null;try{m.gain.setTargetAtTime(0,ac.currentTime,.05);setTimeout(()=>m.disconnect(),400)}catch(e){}}
+ if(!sirenNode)return;try{sirenGain.gain.linearRampToValueAtTime(0,ac.currentTime+.1);const n=sirenNode;setTimeout(()=>n.forEach(x=>x.stop()),150)}catch(e){}sirenNode=null}
+function chime(){playOnce('marimba')}
+window.MVR_SOUNDS=SOUNDS;
+function renderSig(){$('#sig').innerHTML=`<div class="odb" role="dialog" aria-label="Signal tanlash"><div class="odh" style="--hc:#7048E8"><div><b>🔔 Yangi zakaz signali</b><small>▶ bosib eshitib ko‘ring, keyin «Tanlash» ni bosing</small></div><button class="x" data-sigclose aria-label="Yopish">✕</button></div>
+ <div class="sigl">${Object.entries(SOUNDS).map(([k,x])=>`<div class="sg${SND===k?' on':''}"><button class="pl" data-sprev="${k}" aria-label="Eshitish">▶</button><div><b>${x.n}</b><small>${x.d}</small></div><button class="btn ${SND===k?'':'g'} s" data-spick="${k}">${SND===k?'✓ Tanlangan':'Tanlash'}</button></div>`).join('')}</div>
+ <p class="odn">Tanlov shu kompyuterda saqlanadi. Ovoz balandligini kompyuter karnayidan ham baland qilib qo‘ying.</p></div>`;$('#sig').hidden=false}
+$('#sigName').textContent=SOUNDS[SND].n;
 let wake=null;async function keepAwake(){try{if('wakeLock' in navigator&&document.visibilityState==='visible')wake=await navigator.wakeLock.request('screen')}catch(e){}}
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')keepAwake()});
 $('#go').onclick=()=>{started=true;audio();chime();keepAwake();try{Notification&&Notification.permission==='default'&&Notification.requestPermission()}catch(e){}$('#start').hidden=true;render()};
 $('#snd').onclick=()=>{soundOn=!soundOn;$('#snd').textContent=soundOn?'🔊 Ovoz yoqilgan':'🔇 Ovoz o‘chiq';$('#snd').classList.toggle('mute',!soundOn);if(!soundOn)stopSiren();else{audio();render()}};
-$('#test').onclick=()=>{audio();if(sirenNode){stopSiren();return}const was=soundOn;soundOn=true;startSiren();soundOn=was;setTimeout(()=>{if(!ORD.some(o=>o.status==='new'))stopSiren()},2500)};
+$('#test').onclick=()=>{audio();renderSig()};
 
 /* ---------- ma'lumot ---------- */
 let known=new Set(),first=true,polling=false;
@@ -637,16 +710,16 @@ function ticket(o){const c=colOf(o);const since=c==='new'?(o.paidAt||o.at):(o.st
  return `<div class="tk c-${c}${late?' late':''}${SEL===o.no?' sel':''}" data-tk="${o.no}"><div class="th"><span class="t1">${hm(o.at)}</span><span class="t2">${c==='done'?'✔ '+hm(o.stageAt||o.at):ago(since)}</span><span class="t3"><span>№${o.no} · ${CN[c][0]}</span><span>${o.pay==='cash'?'Naqd':PAY[o.pay]+' ✓'}</span></span></div>
  <div class="tb">${o.lines.map(l=>`<div class="ki"><span class="q">${qty(l)||'1×'}</span><span class="nm">${esc(nameOf(l))}</span></div>`).join('')}${o.gifts?`<div class="ki gift"><span class="q">${o.gifts}×</span><span class="nm">Qalampir sho‘rva (sovg‘a)</span></div>`:''}
  ${o.note?`<div class="mod">✎ ${esc(o.note)}</div>`:''}
- <div class="cust"><b>${esc(o.name)}${o.user?` · @${esc(o.user)}`:''}</b><a href="tel:${esc(String(o.phone).replace(/\s/g,''))}">${esc(o.phone)}</a><span>📍 ${esc(o.addr)}</span>${o.time&&o.time!=='Hozir'?`<span>🕒 ${esc(o.time)}</span>`:''}</div>
+ <div class="cust"><b>${esc(o.name)}${o.user?` · @${esc(o.user)}`:''}</b><span class="ph">📞 ${esc(o.phone)}</span><span>📍 ${esc(o.addr)}</span>${o.time&&o.time!=='Hozir'?`<span>🕒 ${esc(o.time)}</span>`:''}</div>
  <div class="ft"><span class="pb ${o.pay==='cash'?'cash':'on'}">${o.pay==='cash'?'Naqd — kuryerga':PAY[o.pay]+' — to‘langan'}</span><b class="price">${fmt(o.total)}</b></div>
- ${c==='new'?`<button class="go" data-a="a" data-no="${o.no}">✅ QABUL QILISH</button>`:''}${o.by?`<div class="by">Qabul qildi: ${esc(o.by)}${o.acceptedAt?' · '+hm(o.acceptedAt):''}</div>`:''}</div></div>`}
+ ${c==='new'?`<button class="go" data-od="${o.no}">👁 Ko‘rish va qabul qilish</button>`:`<button class="more" data-od="${o.no}">Batafsil →</button>`}${o.by?`<div class="by">Qabul qildi: ${esc(o.by)}${o.acceptedAt?' · '+hm(o.acceptedAt):''}</div>`:''}</div></div>`}
 function kitchenSum(list){const g={};list.forEach(o=>o.lines.forEach(l=>{const k=l.id||l.txt;const c=l.c||'other';g[c]=g[c]||{};const x=g[c][k]=g[c][k]||{n:nameOf(l),kg:l.kg,v:0};x.v+=l.v||1}));
  const order=(ME&&ME.cats||[]).map(c=>c[0]).concat(['other']);const cn=Object.fromEntries((ME&&ME.cats||[]).concat([['other','Boshqa']]));
  const body=order.filter(c=>g[c]).map(c=>`<h4>${esc(cn[c])}</h4>`+Object.values(g[c]).sort((a,b)=>b.v-a.v).map(x=>`<div class="si"><span>${esc(x.n)}</span><b>${x.kg?(x.v/1000).toString().replace('.',',')+' kg':x.v}</b></div>`).join('')).join('');
  return `<h3><span>OSHXONA UCHUN JAMI</span><span>${list.length} zakaz</span></h3><div class="sc">${body||'<div class="none">Faol zakaz yo‘q</div>'}</div>`}
 function render(soft){const news=ORD.filter(o=>o.status==='new').sort((a,b)=>new Date(a.at)-new Date(b.at));
  $('#nNew').textContent=news.length||'';document.title=news.length?`🔔 (${news.length}) YANGI ZAKAZ`:'Movarounnahr · Admin panel';
- if(started&&news.length)startSiren();else stopSiren();
+ const odNew=OD&&news.some(x=>x.no===OD);if(started&&news.length&&!odNew)startSiren();else stopSiren();
  renderAlarm(news);
  if(tab!=='orders')return;
  const S=STATS||{};const dl=(a,b)=>{if(!b&&!a)return'<span class="dl eq">kechagidek</span>';if(!b)return'<span class="dl up">↑ kecha yo‘q edi</span>';const p=Math.round((a-b)/b*100);return p===0?'<span class="dl eq">kechagidek</span>':`<span class="dl ${p>0?'up':'dn'}">${p>0?'↑':'↓'} ${Math.abs(p)}% kechagidan</span>`};
@@ -663,22 +736,62 @@ function render(soft){const news=ORD.filter(o=>o.status==='new').sort((a,b)=>new
  $('#board').innerHTML=list.map(ticket).join('')||'<div class="empty" style="grid-column:1/-1">Hozircha zakaz yo‘q</div>';
  $('#sum').innerHTML=kitchenSum(active.filter(o=>colOf(o)!=='road'));
  if(SEL&&!live.some(o=>o.no===SEL))SEL=0;syncBar()}
-function syncBar(){const o=ORD.find(x=>x.no===SEL),c=o?colOf(o):null;$('#abar').classList.toggle('on',!!o);document.body.classList.toggle('selbar',!!o);const can={a:c==='new',c:c==='acc',r:c==='acc'||c==='cook',d:c==='road'||c==='cook'||c==='acc',print:!!o,call:!!o,x:c==='new'};
- document.querySelectorAll('[data-bar]').forEach(b=>b.disabled=!can[b.dataset.bar])}
+function syncBar(){if(OD)renderOD()}
 let alarmHidden=new Set();
-function renderAlarm(news){const a=$('#alarm');const o=news.find(x=>!alarmHidden.has(x.no));if(!started||!o){a.hidden=true;return}
+function renderAlarm(news){const a=$('#alarm');const o=news.find(x=>!alarmHidden.has(x.no));if(!started||!o||OD){a.hidden=true;return}
  a.hidden=false;if(a.dataset.no===String(o.no)&&a.dataset.n===String(news.length))return;a.dataset.no=o.no;a.dataset.n=news.length;
  a.innerHTML=`<div class="abox"><div class="bell">🔔</div><h2>Yangi zakaz №${o.no}</h2><p class="sub">${esc(o.name)} · ${esc(o.phone)} · ${o.pay==='cash'?'Naqd':PAY[o.pay]+' — to‘langan'}${news.length>1?` · yana ${news.length-1} ta kutmoqda`:''}</p>
  <div class="items">${o.lines.map(l=>`<div><span>${esc(l.txt)}</span><span class="price">${fmt(l.sum)}</span></div>`).join('')}</div>
  <div class="tot" style="justify-content:center;gap:12px"><b class="price" style="font-size:26px">${fmt(o.total)}</b></div>
  <button class="btn big" data-a="a" data-no="${o.no}">✅ QABUL QILISH</button>
- <div class="row2"><button class="btn g" data-see="${o.no}">Doskada ko‘rish</button><button class="btn r" data-x="${o.no}">Bekor qilish</button></div>
- <p style="color:#F3B3B1;font-size:12.5px;margin:12px 0 0">Siren qabul qilinmaguncha chalib turadi.</p></div>`}
+ <div class="row2"><button class="btn g" data-od="${o.no}">👁 Batafsil ko‘rish</button><button class="btn r" data-x="${o.no}">Bekor qilish</button></div>
+ <p style="color:#98A2B3;font-size:12.5px;margin:12px 0 0">Signal qabul qilinmaguncha chalib turadi. Batafsil oynasi ochiq turganda ovoz to‘xtab turadi.</p></div>`}
 
+
+/* ---------- zakaz tafsilotlari ---------- */
+let OD=0;const touch=matchMedia('(pointer:coarse)').matches;
+function openOD(no){OD=no;$('#alarm').hidden=true;renderOD();render()}
+function closeOD(){OD=0;$('#od').hidden=true;$('#od').dataset.sig='';render()}
+function copyTxt(t){const done=()=>toast('Nusxa olindi: '+t);try{navigator.clipboard.writeText(t).then(done,()=>fb())}catch(e){fb()}
+ function fb(){const i=document.createElement('textarea');i.value=t;document.body.appendChild(i);i.select();try{document.execCommand('copy');done()}catch(e){}i.remove()}}
+function renderOD(){const o=ORD.find(x=>x.no===OD);if(!o){closeOD();return}const c=colOf(o)||'done';const st=o.status==='cancel'?['Bekor qilingan','#6B7280']:CN[c];
+ const ph=String(o.phone||'').replace(/[^\d+]/g,'');const paid=o.pay!=='cash';
+ const btn=(a,t,cl)=>`<button class="ob ${cl}" data-a="${a}" data-no="${o.no}">${t}</button>`;
+ let acts='';
+ if(c==='new')acts=`<button class="ob big ok" data-a="a" data-no="${o.no}">✅ QABUL QILISH</button><button class="ob no" data-x="${o.no}">✖ Bekor qilish</button>`;
+ else if(c==='acc')acts=`<div class="orow">${btn('c','👨‍🍳 Pishirilmoqda','cook')}${btn('r','🚗 Yo‘lda','road')}${btn('d','📦 Yetkazildi','done')}</div>`;
+ else if(c==='cook')acts=`<div class="orow">${btn('r','🚗 Yo‘lda','road')}${btn('d','📦 Yetkazildi','done')}</div>`;
+ else if(c==='road')acts=`<div class="orow">${btn('d','📦 Yetkazildi','done big2')}</div>`;
+ const since=c==='new'?(o.paidAt||o.at):(o.stageAt||o.acceptedAt||o.at);
+ const sig=JSON.stringify(o)+ago(since);if(!$('#od').hidden&&$('#od').dataset.sig===sig)return;$('#od').dataset.sig=sig;const sc=$('#od .odb')?$('#od .odb').scrollTop:0;
+ $('#od').innerHTML=`<div class="odb" role="dialog" aria-label="Zakaz №${o.no}"><div class="odh" style="--hc:${st[1]}"><div><b>№${o.no} · ${st[0]}</b><small>${dmy(o.at)} · ${ago(since)} oldin${o.by?' · qabul qildi: '+esc(o.by):''}</small></div><button class="x" data-odclose aria-label="Yopish">✕</button></div>
+ <div class="odm"><div class="odg">
+  <div class="oc wm"><small>👤 Mijoz</small><b>${esc(o.name)||'—'}</b>${o.user?`<a href="https://t.me/${esc(o.user)}" target="_blank" rel="noopener">@${esc(o.user)} · Telegramda yozish</a>`:''}</div>
+  <div class="oc wm"><small>📞 Telefon</small><b class="big">${esc(o.phone)||'—'}</b><div class="mini">${ph?`<button data-copy="${esc(ph)}">📋 Nusxa</button>`:''}${ph&&touch?`<a href="tel:${esc(ph)}">📞 Qo‘ng‘iroq</a>`:''}</div></div>
+  <div class="oc wide"><small>📍 Manzil</small><b>${esc(o.addr)||'—'}</b><div class="mini">${o.addr?`<a href="https://yandex.uz/maps/?text=${encodeURIComponent(o.addr)}" target="_blank" rel="noopener">🗺 Xaritada</a><button data-copy="${esc(o.addr)}">📋 Nusxa</button>`:''}</div></div>
+  <div class="oc"><small>🕒 Qachonga</small><b>${esc(o.time||'Hozir')}</b></div>
+  <div class="oc"><small>💳 To‘lov</small><b class="${paid?'gr':''}">${paid?PAY[o.pay]+' — to‘langan ✓':'Naqd — kuryerga'}</b></div>
+  ${o.note?`<div class="oc wide note"><small>✎ Izoh</small><b>${esc(o.note)}</b></div>`:''}
+ </div>
+ <div class="oit"><div class="oith"><span>Nima zakaz qilindi</span><span>${o.lines.length+(o.gifts?1:0)} xil</span></div>
+  ${o.lines.map(l=>`<div class="oi"><span class="q">${qty(l)||'1×'}</span><span class="nm">${esc(nameOf(l))}</span><span class="pr">${fmt(l.sum)}</span></div>`).join('')}
+  ${o.gifts?`<div class="oi gift"><span class="q">${o.gifts}×</span><span class="nm">Qalampir sho‘rva (sovg‘a)</span><span class="pr">0 so‘m</span></div>`:''}
+  <div class="ot">${o.sub&&o.sub!==o.total?`<div><span>Taomlar</span><span>${fmt(o.sub)}</span></div>`:''}${o.fee?`<div><span>Yetkazib berish</span><span>${fmt(o.fee)}</span></div>`:''}${o.used?`<div><span>Keshbekdan</span><span>−${fmt(o.used)}</span></div>`:''}<div class="tt"><span>Jami</span><span>${fmt(o.total)}</span></div></div></div></div>
+ <div class="oact">${acts}<button class="ob pr" data-odprint>🖨 Chek chiqarish</button></div></div>`;
+ $('#od').hidden=false;if(sc)$('#od .odb').scrollTop=sc}
+document.addEventListener('keydown',e=>{if(e.key==='Escape'){if(!$('#sig').hidden)$('#sig').hidden=true;else if(OD)closeOD()}});
+$('#od').addEventListener('click',e=>{if(e.target.id==='od')closeOD()});$('#sig').addEventListener('click',e=>{if(e.target.id==='sig')$('#sig').hidden=true});
 /* ---------- harakatlar ---------- */
-document.addEventListener('click',e=>{const t=e.target.closest('[data-tk]');if(t&&!e.target.closest('button,a')){SEL=SEL===+t.dataset.tk?0:+t.dataset.tk;document.querySelectorAll('.tk').forEach(x=>x.classList.toggle('sel',+x.dataset.tk===SEL));syncBar()}});
+document.addEventListener('click',e=>{const t=e.target.closest('[data-tk]');if(t&&!e.target.closest('button,a'))openOD(+t.dataset.tk)});
 document.addEventListener('click',async e=>{const b=e.target.closest('button');if(!b)return;const d=b.dataset;
  if(d.filter){FILTER=d.filter;render();return}
+ if(d.od){openOD(+d.od);return}
+ if('odclose' in d){closeOD();return}
+ if(d.copy){copyTxt(d.copy);return}
+ if('odprint' in d){document.body.classList.add('pr');window.print();setTimeout(()=>document.body.classList.remove('pr'),500);return}
+ if(d.sprev){playOnce(d.sprev);return}
+ if(d.spick){setSound(d.spick);renderSig();return}
+ if('sigclose' in d){$('#sig').hidden=true;if(!ORD.some(o=>o.status==='new'))stopSiren();return}
  if(d.bar){const o=ORD.find(x=>x.no===SEL);if(!o)return;if(d.bar==='print'){window.print();return}if(d.bar==='call'){location.href='tel:'+String(o.phone).replace(/\s/g,'');return}
   if(d.bar==='x'){if(b.dataset.sure!=='1'){b.dataset.sure='1';b.lastChild.textContent='Rostdanmi?';setTimeout(()=>{b.dataset.sure='';b.lastChild.textContent='Bekor'},3000);return}b.dataset.sure=''}
   b.disabled=true;try{const r=await api('/api/panel/act',{no:o.no,act:d.bar});toast(r.msg||({c:'Mijozga yuborildi: pishirilmoqda',r:'Mijozga yuborildi: yo‘lda',d:'Yetkazildi — keshbek tushdi'})[d.bar]||'Bajarildi')}catch(er){toast(er.message)}poll();return}
