@@ -333,6 +333,142 @@ body.selbar main{padding-bottom:90px}
 @media (max-width:1200px){.stats{grid-template-columns:repeat(3,minmax(0,1fr))}}
 @media (max-width:760px){.app{grid-template-columns:1fr}.side{position:static;height:auto;flex-direction:row;overflow-x:auto;padding:10px}.side .logo,.side .me{display:none}.nv{width:auto;flex:none}.board{grid-template-columns:1fr}.stats{grid-template-columns:repeat(2,minmax(0,1fr))}.grid2{grid-template-columns:1fr}main{padding:14px}}
 @media (prefers-reduced-motion:reduce){*{animation:none!important}}
+
+/* =====================================================================
+   OCH USLUB (pinlar: PosyMart POS + Delivero): och fon, oq kartalar,
+   rangli chap menyu — har bo'limda o'z rangi. Zakazlar B uslubida (rangli sarlavhali chiptalar).
+   ===================================================================== */
+:root{color-scheme:light}
+body,body[data-tab]{--ink:#1D2433;--mute:#6B7385;--line:#E6E9EF;--card:#fff;--card2:#F3F5F8;background:#F3F5F8!important;color:var(--ink)}
+body[data-tab=orders]{--acc:#2A9D8F;--acc2:#21867A;--accSoft:#E3F4F1;--accInk:#fff;--side:#2A9D8F}
+body[data-tab=history]{--acc:#4B33C9;--acc2:#3A27A6;--accSoft:#ECE9FC;--accInk:#fff;--side:#241A57}
+body[data-tab=customers]{--acc:#0E9F6E;--acc2:#0B815A;--accSoft:#DEF5EC;--accInk:#fff;--side:#0B6B4C}
+body[data-tab=reviews]{--acc:#D6336C;--acc2:#B82A5C;--accSoft:#FCE6EE;--accInk:#fff;--side:#8E1F48}
+body[data-tab=staff]{--acc:#7048E8;--acc2:#5B37CC;--accSoft:#EEE8FD;--accInk:#fff;--side:#3F2A8C}
+/* chap menyu */
+.side{background:var(--side);border-right:0;transition:background .4s}
+.side .logo b{color:#fff}.side .logo small{color:rgba(255,255,255,.7)}
+.side .logo i{background:#fff;color:var(--side)}
+.nv{color:rgba(255,255,255,.82)}
+.nv svg{color:inherit!important}
+.nv:hover{background:rgba(255,255,255,.12);color:#fff}
+.nv.on{background:#fff;color:var(--side);box-shadow:0 8px 18px rgba(0,0,0,.15)}
+body[data-tab=history] .nv.on{background:#FFC93C;color:#241A57}
+.nv em{background:#FF5A4E}
+.side .me{background:rgba(255,255,255,.12);color:#fff}
+.side .me small{color:rgba(255,255,255,.75)}
+.side .me .btn.g{background:rgba(255,255,255,.18);color:#fff}
+/* tepa */
+main{background:transparent}
+.top h1{font-family:'Plus Jakarta Sans',system-ui,sans-serif;font-weight:800;font-size:26px;color:var(--ink)}
+.top .hi{display:block;font-size:13.5px;color:var(--mute);font-weight:600;margin-top:4px}
+.chip{background:#fff;border:1px solid var(--line);color:var(--ink);box-shadow:0 2px 6px rgba(16,24,40,.04)}
+.chip.mute{color:#D92D20;border-color:#FDA29B}
+.chip.off{color:#D92D20}
+/* statistika (KPI) */
+.stats .st,.st{background:#fff;border:1px solid var(--line);box-shadow:0 4px 16px rgba(16,24,40,.05);border-radius:18px}
+.st small{color:var(--mute)}
+.st b{color:var(--ink)}
+.st i{background:var(--accSoft)!important;border-radius:50%}
+.st.hot i{background:#FEE4E2!important}
+.st .dl{display:block;font-size:12px;font-weight:700;margin-top:2px}
+.st .dl.up{color:#12B76A}.st .dl.dn{color:#F04438}.st .dl.eq{color:var(--mute)}
+/* bo'lim sarlavhalari */
+.sec-h h2{font-family:'Plus Jakarta Sans',system-ui,sans-serif;font-weight:800;font-size:22px;color:var(--ink)}
+/* grafik */
+.gr{background:#fff;border:1px solid var(--line);box-shadow:0 4px 16px rgba(16,24,40,.05)}
+.gnav button{background:#F3F5F8;color:var(--ink)}
+.gnav button:hover{background:#E9EDF2}
+.gnav b{color:var(--ink)}
+.glegend{color:var(--mute)}
+.cal{background:#F7F8FA}
+.calh b{color:var(--ink)}
+.calh button{background:#fff;color:var(--ink);border:1px solid var(--line)}
+.calg .wd{color:#98A2B3}
+.cd{background:#fff;color:var(--ink);border:1px solid #EEF0F4}
+.cd:hover{background:#F3F5F8}
+.cd.today{box-shadow:inset 0 0 0 2px var(--acc)}
+.cd.sel{background:var(--acc);color:#fff;border-color:var(--acc)}
+.cd .ld{background:#EEF0F4}.cd .ld i{background:var(--acc)}
+.cd.sel .ld{background:rgba(255,255,255,.35)}.cd.sel .ld i{background:#fff}
+.cd .nb{color:var(--acc2)}.cd.sel .nb{color:#fff}
+.calf{color:#98A2B3}
+.gsum div{background:#F7F8FA;border:1px solid #EEF0F4}
+.gsum small{color:var(--mute)}.gsum b{color:var(--ink)}.gsum .free b{color:#12B76A}
+.gf button{background:#F3F5F8;color:#475467}
+.gf button.on{background:var(--acc);color:#fff}
+.rc{background:#fff;border:1.5px solid #EAECF0;color:var(--ink);box-shadow:0 2px 8px rgba(16,24,40,.04)}
+.rc:hover{border-color:#D0D5DD}
+.rc .rh b{color:var(--ink)}
+.rc .rh small{color:#98A2B3}
+.rc .rs{background:#DCFAE6;color:#067647}
+.rc.busy{border-color:#FDA29B;background:#FFFBFA}.rc.busy .rs{background:#FEE4E2;color:#B42318}
+.rc.part .rs{background:#FEF0C7;color:#B54708}
+.rc.closed .rs{background:#F2F4F7;color:#667085}
+.tl{background:#F2F4F7}.tl .mid{background:#D0D5DD}
+.tl .nowl{background:#1D2433;box-shadow:none}
+.tlx{color:#98A2B3}
+.rl{color:#475467}.rl em{color:#98A2B3}
+/* xona oynasi */
+.rm{background:rgba(16,24,40,.45)}
+.rmb{background:#fff;border:0;color:var(--ink)}
+.rmh .n{background:var(--acc);color:#fff}
+.rmh h3{color:var(--ink)}.rmh small{color:var(--mute)}
+.rmh .x{background:#F2F4F7;color:var(--ink)}
+.bi{background:#F7F8FA}
+.bi .bt{color:#475467}.bi .bt b{color:var(--ink)}.bi .bt a{color:#1570EF}
+.tag{background:#EAECF0;color:#475467}
+.bcan{background:#FEE4E2;color:#B42318}
+.kind{background:#F7F8FA;color:var(--ink);border-color:transparent}
+.kind small{color:#98A2B3}
+.kind.on{background:color-mix(in srgb,var(--kc) 12%,#fff)}
+.chips button{background:#F2F4F7;color:#344054}
+.chips button.on{background:#2A9D8F;color:#fff}
+.rmf label{color:var(--mute)}
+.rmf input{background:#fff;border:1px solid #D0D5DD;color:var(--ink)}
+.step3 button{background:#F2F4F7;color:var(--ink)}.step3 b{color:var(--ink)}
+.rmf .btn{background:var(--acc);color:#fff}
+.rmf .btn.g{background:#F2F4F7;color:var(--ink)}
+/* zakazlar (B chiptalar) */
+.sum{background:#fff;border:1px solid var(--line);box-shadow:0 4px 16px rgba(16,24,40,.05)}
+.sum h3{background:var(--accSoft);color:var(--acc2)}
+.sum h4{color:var(--acc)}
+.sum .si{color:#344054}.sum .si b{background:#F2F4F7;color:var(--ink)}
+.sum .none{color:#98A2B3}
+.fb{background:#fff;border:1px solid var(--line);color:#344054}
+.fb em{background:#F2F4F7}
+.fb.on{background:var(--ink);color:#fff;border-color:var(--ink)}.fb.on em{background:rgba(255,255,255,.18)}
+.tk{background:#fff;border:1px solid #EAECF0;box-shadow:0 6px 18px rgba(16,24,40,.08)}
+.tk.sel{outline-color:var(--acc)}
+.ki{border-bottom-color:#EAECF0}
+.unpaid{color:var(--mute)}.unpaid span{background:#fff;border-color:#D0D5DD}
+.empty{border-color:#D0D5DD;color:#98A2B3;background:#fff}
+.abar{left:220px;right:0;background:#fff;border-top:1px solid var(--line);box-shadow:0 -10px 30px rgba(16,24,40,.08);padding:10px;gap:8px}
+.abar button{border-radius:14px;border-right:0;height:56px}
+/* jadvallar va formalar */
+.tbl{background:#fff;border:1px solid var(--line);box-shadow:0 4px 16px rgba(16,24,40,.05)}
+.tbl th{background:var(--accSoft)!important;color:var(--acc2)!important}
+.tbl td{border-top-color:#EAECF0;color:#344054}
+.tbl tr:hover td{background:#F9FAFB}
+.tools input,.tools select,input,select,textarea{background:#fff;border:1px solid #D0D5DD;color:var(--ink)}
+.cardx{background:#fff;border:1px solid var(--line);box-shadow:0 4px 16px rgba(16,24,40,.05)}
+.cardx h3{color:var(--ink)}
+label{color:var(--mute)}
+.btn{background:var(--acc);color:#fff}
+.btn.g{background:#F2F4F7;color:var(--ink)}
+.btn.r{background:#FEE4E2;color:#B42318}
+.err{color:#D92D20}
+.stt{background:#F2F4F7;color:#344054}.stt.ok{background:#DCFAE6;color:#067647}.stt.x{background:#FEE4E2;color:#B42318}.stt.n{background:#F04438;color:#fff}
+.rv{background:#fff;border:1px solid var(--line);box-shadow:0 4px 16px rgba(16,24,40,.05)}
+.rv p{color:#344054}
+.toast{background:var(--ink);color:#fff}
+/* kirish */
+.login{background:radial-gradient(60% 50% at 80% 10%,#D7F0EC 0,transparent 70%),radial-gradient(50% 40% at 10% 90%,#E9E4FB 0,transparent 70%),#F3F5F8}
+.lbox{background:#fff;border:1px solid var(--line);box-shadow:0 30px 70px rgba(16,24,40,.12);backdrop-filter:none}
+.lbox .logo b{color:var(--ink)}.lbox .logo small{color:var(--mute)}
+.lbox .logo i{background:#2A9D8F;color:#fff}
+.lbox .btn{background:#2A9D8F;color:#fff}
+@media (max-width:760px){.side{background:var(--side)}.abar{left:0;padding:8px;gap:6px}.abar button{height:50px}}
 </style>
 </head>
 <body>
@@ -364,7 +500,7 @@ body.selbar main{padding-bottom:90px}
   </aside>
   <main>
     <div class="top">
-      <h1 id="title">Asosiy</h1><span class="sp"></span>
+      <div><h1 id="title">Asosiy</h1><span class="hi" id="hi"></span></div><span class="sp"></span>
       <span class="chip" id="net"><span class="dot"></span><span id="netTxt">Ulangan</span></span>
       <button class="chip" id="snd">🔊 Ovoz yoqilgan</button>
       <button class="chip" id="test">🔔 Sinash</button>
@@ -454,7 +590,7 @@ async function boot(){try{const j=await api('/api/panel/me');ME=j;}catch(e){retu
  $('#meBox').innerHTML=`<b>${esc(ME.me.name)}</b><small>${ME.me.role==='owner'?'Rahbar':'Xodim'} · ${esc(ME.me.login)}</small>${ME.pay&&ME.pay.demo?'<div style="margin-top:6px;color:#F2D27A;font-weight:700">To‘lov: sinov rejimi</div>':''}<button class="btn g s" id="out" style="margin-top:10px;width:100%">Chiqish</button>`;
  $('#out').onclick=async()=>{await api('/api/panel/logout',{}).catch(()=>{});location.reload()};
  document.querySelector('[data-tab="staff"]').lastChild.textContent=ME.me.role==='owner'?'Xodimlar':'Parol';
- if(!started)$('#start').hidden=false;poll();loadGr()}
+ $('#hi').textContent=`Xush kelibsiz, ${ME.me.name} 👋 Bugun choyxonada nimalar bo‘layapti`;if(!started)$('#start').hidden=false;poll();loadGr()}
 
 /* ---------- ovoz: siren (qabul qilinmaguncha) ---------- */
 let ac=null,sirenNode=null,sirenGain=null;
@@ -506,7 +642,8 @@ function render(soft){const news=ORD.filter(o=>o.status==='new').sort((a,b)=>new
  if(started&&news.length)startSiren();else stopSiren();
  renderAlarm(news);
  if(tab!=='orders')return;
- const S=STATS||{};$('#stats').innerHTML=[['🧾','Bugungi zakazlar',S.orders||0],['💰','Tushum (qabul qilingan)',fmt(S.revenue)],['💳','Onlayn to‘langan',fmt(S.online)],['👥','Mijozlar',`${S.customers||0}${S.newCustomers?` <small style="display:inline;color:#3CCFB8">+${S.newCustomers}</small>`:''}`],['🔔','Qabul kutmoqda',news.length,news.length?'hot':'']].map(([i,t,v,c])=>`<div class="st ${c||''}"><i>${i}</i><div><small>${t}</small><b>${v}</b></div></div>`).join('');
+ const S=STATS||{};const dl=(a,b)=>{if(!b&&!a)return'<span class="dl eq">kechagidek</span>';if(!b)return'<span class="dl up">↑ kecha yo‘q edi</span>';const p=Math.round((a-b)/b*100);return p===0?'<span class="dl eq">kechagidek</span>':`<span class="dl ${p>0?'up':'dn'}">${p>0?'↑':'↓'} ${Math.abs(p)}% kechagidan</span>`};
+ $('#stats').innerHTML=[['🧾','Bugungi zakazlar',S.orders||0,dl(S.orders||0,S.ordersY||0)],['💰','Tushum (qabul qilingan)',fmt(S.revenue),dl(S.revenue||0,S.revenueY||0)],['💳','Onlayn to‘langan',fmt(S.online),dl(S.online||0,S.onlineY||0)],['👥','Mijozlar',S.customers||0,S.newCustomers?`<span class="dl up">+${S.newCustomers} yangi (24 soat)</span>`:'<span class="dl eq">yangi yo‘q</span>'],['🔔','Qabul kutmoqda',news.length,news.length?'<span class="dl dn">qabul qiling!</span>':'<span class="dl eq">hammasi qabul qilingan</span>',news.length?'hot':'']].map(([i,t,v,d,c])=>`<div class="st ${c||''}"><i>${i}</i><div><small>${t}</small><b>${v}</b>${d}</div></div>`).join('');
  const un=ORD.filter(o=>o.status==='unpaid');$('#unpaid').hidden=!un.length;$('#unpaid').innerHTML=`⏳ To‘lov kutilmoqda (hali oshxonaga tushmagan): `+un.map(o=>`<span>№${o.no} · ${esc(o.name)} · ${PAY[o.pay]} · ${fmt(o.total)}</span>`).join('');
  const today=new Date().toDateString();
  const live=ORD.filter(o=>{const c=colOf(o);return c&&(c!=='done'||new Date(o.stageAt||o.at).toDateString()===today)});
@@ -547,7 +684,7 @@ document.addEventListener('click',async e=>{const b=e.target.closest('button');i
  if(d.rsstaff){const pw=Math.random().toString(36).slice(2,8)+Math.floor(Math.random()*90+10);try{await api('/api/panel/staff/reset',{id:+d.rsstaff,password:pw});b.outerHTML=`<span class="stt ok">Yangi parol: <b style="user-select:all">${pw}</b></span>`}catch(er){toast(er.message)}return}
 });
 function setTab(t){tab=t;document.body.dataset.tab=t;document.querySelectorAll('.nv').forEach(n=>n.classList.toggle('on',n.dataset.tab===t));document.querySelectorAll('main>section').forEach(s=>s.hidden=s.id!=='t-'+t);
- $('#title').textContent={orders:'Asosiy',history:'Tarix',customers:'Mijozlar',reviews:'Sharhlar',staff:ME&&ME.me.role==='owner'?'Xodimlar':'Parol'}[t];
+ $('#hi').textContent=t==='orders'?`Xush kelibsiz, ${ME?ME.me.name:''} 👋 Bugun choyxonada nimalar bo‘layapti`:'';$('#title').textContent={orders:'Asosiy',history:'Tarix',customers:'Mijozlar',reviews:'Sharhlar',staff:ME&&ME.me.role==='owner'?'Xodimlar':'Parol'}[t];
  if(t==='orders')render();if(t==='history')loadHist();if(t==='customers')loadCust();if(t==='reviews')loadReviews();if(t==='staff')loadStaff();
  if(t==='orders')loadGr()}
 

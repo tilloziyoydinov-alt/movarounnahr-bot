@@ -257,14 +257,22 @@ async function panelOrders(hours = 24) {
 }
 async function panelStats() {
   if (!pool) return {};
-  const r = await pool.query(`SELECT
-      count(*) FILTER (WHERE status IN ('new','ok'))::int AS orders,
-      COALESCE(sum(total) FILTER (WHERE status = 'ok'), 0)::bigint AS revenue,
-      COALESCE(sum(total) FILTER (WHERE status = 'ok' AND pay_method <> 'cash'), 0)::bigint AS online,
-      count(*) FILTER (WHERE status = 'cancel')::int AS cancelled
-    FROM orders WHERE created_at >= date_trunc('day', now() AT TIME ZONE 'Asia/Tashkent') AT TIME ZONE 'Asia/Tashkent'`);
-  const c = await pool.query("SELECT count(*)::int n, count(*) FILTER (WHERE created_at >= now() - interval '1 day')::int d FROM customers");
-  return { ...r.rows[0], revenue: +r.rows[0].revenue, online: +r.rows[0].online, customers: c.rows[0].n, newCustomers: c.rows[0].d };
+  /* bugun va kecha (shu soatgacha) — "kechagidan +%" uchun */
+  const r = await pool.query(`WITH d AS (SELECT date_trunc('day', now() AT TIME ZONE 'Asia/Tashkent') AT TIME ZONE 'Asia/Tashkent' AS t0)
+    SELECT
+      count(*) FILTER (WHERE created_at >= d.t0 AND status IN ('new','ok'))::int AS orders,
+      COALESCE(sum(total) FILTER (WHERE created_at >= d.t0 AND status = 'ok'), 0)::bigint AS revenue,
+      COALESCE(sum(total) FILTER (WHERE created_at >= d.t0 AND status = 'ok' AND pay_method <> 'cash'), 0)::bigint AS online,
+      count(*) FILTER (WHERE created_at >= d.t0 AND status = 'cancel')::int AS cancelled,
+      count(*) FILTER (WHERE created_at >= d.t0 - interval '1 day' AND created_at < now() - interval '1 day' AND status IN ('new','ok'))::int AS orders_y,
+      COALESCE(sum(total) FILTER (WHERE created_at >= d.t0 - interval '1 day' AND created_at < now() - interval '1 day' AND status = 'ok'), 0)::bigint AS revenue_y,
+      COALESCE(sum(total) FILTER (WHERE created_at >= d.t0 - interval '1 day' AND created_at < now() - interval '1 day' AND status = 'ok' AND pay_method <> 'cash'), 0)::bigint AS online_y
+    FROM orders, d WHERE created_at >= d.t0 - interval '1 day'
+    GROUP BY d.t0`);
+  const x = r.rows[0] || { orders: 0, revenue: 0, online: 0, cancelled: 0, orders_y: 0, revenue_y: 0, online_y: 0 };
+  const c = await pool.query("SELECT count(*)::int n, count(*) FILTER (WHERE created_at >= now() - interval '1 day')::int d, count(*) FILTER (WHERE created_at >= now() - interval '2 day' AND created_at < now() - interval '1 day')::int dy FROM customers");
+  return { orders: x.orders, revenue: +x.revenue, online: +x.online, cancelled: x.cancelled, ordersY: x.orders_y, revenueY: +x.revenue_y, onlineY: +x.online_y,
+    customers: c.rows[0].n, newCustomers: c.rows[0].d, newCustomersY: c.rows[0].dy };
 }
 async function customers(q, limit = 100) {
   if (!pool) return [];
