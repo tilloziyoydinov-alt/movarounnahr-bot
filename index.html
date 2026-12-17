@@ -368,6 +368,7 @@ section.band h2{margin-top:20px}
 .panel:not(.on){visibility:hidden;transition:transform .35s cubic-bezier(.2,.9,.3,1),visibility 0s .35s}
 
 /* ===== to'lov ===== */
+.paycash{display:flex;align-items:center;gap:12px;padding:12px 14px;border-radius:16px;background:#fff;border:1.5px solid var(--or,#F2862E)}.paycash .pi{font-size:22px}.paycash span:nth-child(2){flex:1;display:flex;flex-direction:column}.paycash small{color:var(--mute,#8a8a8a);font-size:12.5px}.paycash em{font-style:normal;font-weight:800;font-size:12.5px;color:#16794C;background:#E7F6EC;padding:4px 8px;border-radius:999px;white-space:nowrap}
 .pays{display:grid;gap:8px}
 .pay{display:flex;align-items:center;gap:12px;width:100%;text-align:left;padding:12px 14px;border-radius:18px;background:rgba(255,255,255,.07);border:1.5px solid var(--gline);transition:border-color .2s,background .2s,transform .15s}
 .pay:active{transform:scale(.98)}
@@ -811,7 +812,9 @@ function nudge(){const s=$('#sheet');s.dataset.id='';const opts=['cola','fanta',
 /* ---------- checkout ---------- */
 const F={name:'',phone:'',addr:'',time:'Hozir',pay:'cash',cardId:0,note:''};
 let PM=null;const CBK=window.MENU.CASHBACK;
-const PAYS=()=>{const m=PM||(LIVE?{}:{payme:true,click:true,demo:true});const L=[{k:'cash',ic:'💵',t:'Naqd',s:'Kuryerga to‘laysiz'}];
+/* funksiyalar: server /api/club/me dan keladi (FEATURE_PAY, FEATURE_BRON). Standart — o'chiq */
+let FT={pay:false,bron:false};
+const PAYS=()=>{const m=PM||(LIVE?{}:{payme:true,click:true,demo:true});const L=[{k:'cash',ic:'💵',t:'Naqd',s:'Kuryerga to‘laysiz'}];if(!FT.pay)return L;
  if(m.cardSave&&ME&&ME.cards)ME.cards.forEach(c=>L.push({k:'card',id:c.id,ic:'💳',t:'Karta •••• '+String(c.number).slice(-4),s:'Ulangan karta · SMS kodsiz'}));
  if(m.payme)L.push({k:'payme',ic:'🟦',t:'Payme',s:'Uzcard, Humo — bir martalik'});
  if(m.click)L.push({k:'click',ic:'🔵',t:'Click',s:'Click ilovasi yoki karta'});return L};
@@ -824,9 +827,9 @@ function checkout(){const p=$('#panel'),t=totals();p.dataset.v='co';
  <label for="fp">Telefon</label><input id="fp" type="tel" inputmode="tel" autocomplete="tel" placeholder="+998 __ ___ __ __" value="">
  <label for="fa">Manzil</label><input id="fa" autocomplete="street-address" placeholder="Ko'cha, uy, mo'ljal" value="">
  <label>Qachon yetkazamiz?</label>${o('time',['Hozir','1 soatdan keyin','Kechki 19:00'])}
- <label>To'lov usuli</label><div class="pays">${PAYS().map(x=>`<button class="pay${F.pay===x.k&&(x.k!=='card'||F.cardId===x.id)?' on':''}" data-paym="${x.k}"${x.id?` data-card="${x.id}"`:''}><span class="pi">${x.ic}</span><span><b>${x.t}</b><small>${x.s}</small></span><em>${pctOf(x.k)}% keshbek</em></button>`).join('')}</div>
+ ${!FT.pay?`<label>To'lov</label><div class="paycash"><span class="pi">💵</span><span><b>Naqd</b><small>Yetkazib berilganda kuryerga to‘laysiz</small></span><em>${pctOf('cash')}% keshbek</em></div>`:`<label>To'lov usuli</label><div class="pays">${PAYS().map(x=>`<button class="pay${F.pay===x.k&&(x.k!=='card'||F.cardId===x.id)?' on':''}" data-paym="${x.k}"${x.id?` data-card="${x.id}"`:''}><span class="pi">${x.ic}</span><span><b>${x.t}</b><small>${x.s}</small></span><em>${pctOf(x.k)}% keshbek</em></button>`).join('')}</div>`}
  ${(PM||{}).demo&&F.pay!=='cash'?'<p class="demo">Sinov rejimi: haqiqiy pul yechilmaydi</p>':''}
- ${LIVE&&PM&&PM.cardSave&&ME&&!ME.cards.length?'<button class="linkbtn" data-addcard>+ Kartani ulash — keyingi safar SMS kodsiz</button>':''}
+ ${FT.pay&&LIVE&&PM&&PM.cardSave&&ME&&!ME.cards.length?'<button class="linkbtn" data-addcard>+ Kartani ulash — keyingi safar SMS kodsiz</button>':''}
  <label for="fc">Izoh</label><textarea id="fc" placeholder="Masalan: achchiqroq bo'lsin, 3-qavat"></textarea>
  ${cbUse(t)?`<button class="cbrow${F.useCb?' on':''}" data-usecb><span>💚 <b>Keshbek bilan to'lash</b><small>Balans ${fmt(ME.cashback)} · bu buyurtmada −${fmt(cbUse(t))}</small></span><span class="sw"></span></button>`:''}
  <div class="box sum"><div><span>Taomlar</span><span class="price">${fmt(t.sub)}</span></div><div><span>Dostavka</span><span class="price ${t.fee?'':'free'}">${t.fee?fmt(t.fee):'Bepul'}</span></div>${t.gifts?`<div><span>${SHORVA.n} × ${t.gifts}</span><span class="free">Sovg'a</span></div>`:''}${F.useCb&&cbUse(t)?`<div><span>Keshbekdan</span><span class="price free">−${fmt(cbUse(t))}</span></div>`:''}<div class="tot"><span>To'lash kerak</span><span class="price">${fmt(payNow(t))}</span></div></div>
@@ -958,7 +961,7 @@ document.addEventListener('click',e=>{const el=e.target.closest('button,[data-op
  if(d.star){setStar(+d.star);return}
  if('sendrev' in d){sendReview();return}
  if(d.repeat){repeat(+d.repeat);return}
- if('tobron' in d){location.href='/bron';return}
+ if('tobron' in d){if(FT.bron)location.href='/bron';return}
  if('tokab' in d){openKab();return}
  if(d.w){const id=$('#sheet').dataset.id,g=+d.w;if(qty(id)){cart[id]=g;refresh()}else{selW=g;sheetFoot()}hap('light');return}
  if(d.inc){e.stopPropagation();add(d.inc,el,d.g?+d.g:0);if('close' in d){if($('#sheet').dataset.id===''&&$('#panel').dataset.v==='cart'){closeSheet();nudged=true;checkout()}else closeSheet()}return}
@@ -1004,7 +1007,7 @@ function openCat(c){const k=CATS.find(x=>x[0]===c);if(!k)return;const p=$('#pane
 /* ---------- klub: kabinet, keshbek, sharhlar ---------- */
 let ME=null,BR=[],REV=null,meP=null;
 const api=(path,b)=>fetch(path,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({initData:tg.initData,...(b||{})})}).then(async r=>{const j=await r.json().catch(()=>({}));if(!r.ok||!j.ok)throw new Error(j.error||'Internet sekin, qayta urining');return j});
-function loadMe(){if(!LIVE)return Promise.resolve(null);meP=api('/api/club/me').then(j=>{ME=j.me;BR=j.bron||[];PM=j.pay||null;if(F.pay==='card'&&!(ME.cards||[]).some(c=>c.id===F.cardId))F.pay='cash';if(ME&&ME.phone&&!F.phone)F.phone=ME.phone;return ME}).catch(()=>null);return meP}
+function loadMe(){if(!LIVE)return Promise.resolve(null);meP=api('/api/club/me').then(j=>{ME=j.me;BR=j.bron||[];PM=j.pay||null;FT=Object.assign({pay:false,bron:false},j.features||{});if(!FT.pay)F.pay='cash';renderFoot();if(F.pay==='card'&&!(ME.cards||[]).some(c=>c.id===F.cardId))F.pay='cash';if(ME&&ME.phone&&!F.phone)F.phone=ME.phone;return ME}).catch(()=>null);return meP}
 const stars=n=>'★'.repeat(n)+'<span style="opacity:.25">'+'★'.repeat(5-n)+'</span>';
 const MON=['yan','fev','mar','apr','may','iyun','iyul','avg','sen','okt','noy','dek'];const dt=s=>{const d=new Date(s);return isNaN(d)?'':d.getDate()+'-'+MON[d.getMonth()]};
 const ini=s=>(String(s||'M').trim()[0]||'M').toUpperCase();
@@ -1037,14 +1040,14 @@ function openKab(){closeSheet();const p=$('#panel');p.dataset.v='kab';
  p.scrollTop=0;open('#panel')}
 function renderKab(){const m=ME,p=$('#panel');if(!m)return;
  p.innerHTML=`<div class="phead"><button class="back" data-back aria-label="Orqaga">←</button><h3>Kabinet</h3></div><div class="pbody">
- <div class="kh"><span class="kav">${esc(ini(m.name))}</span><div><h3>${esc(m.name||'Mehmon')}</h3><small>${m.phone?esc(m.phone):'Telefon yo‘q — botda /start bosib kontakt yuboring'}</small><span class="lvl">💚 Klub a’zosi · naqd ${m.pct.cash}% · karta ${m.pct.card}%</span></div></div>
- <div class="cbk"><small>Keshbek balansi</small><span class="big">${fmt(m.cashback)}</span><p>${m.cashback?`Yig‘ilib boradi: har buyurtmada taomlar summasining ${m.maxUse}% igacha shu bilan to‘lash mumkin.`:`Har xariddan shu yerga tushadi: naqd ${m.pct.cash}%, karta bilan ${m.pct.card}%.`}</p></div>
+ <div class="kh"><span class="kav">${esc(ini(m.name))}</span><div><h3>${esc(m.name||'Mehmon')}</h3><small>${m.phone?esc(m.phone):'Telefon yo‘q — botda /start bosib kontakt yuboring'}</small><span class="lvl">💚 Klub a’zosi · ${FT.pay?`naqd ${m.pct.cash}% · karta ${m.pct.card}%`:`har xariddan ${m.pct.cash}%`}</span></div></div>
+ <div class="cbk"><small>Keshbek balansi</small><span class="big">${fmt(m.cashback)}</span><p>${m.cashback?`Yig‘ilib boradi: har buyurtmada taomlar summasining ${m.maxUse}% igacha shu bilan to‘lash mumkin.`:(FT.pay?`Har xariddan shu yerga tushadi: naqd ${m.pct.cash}%, karta bilan ${m.pct.card}%.`:`Har xariddan shu yerga ${m.pct.cash}% tushadi.`)}</p></div>
  <div class="kst"><div><small>Buyurtmalar</small><b>${m.orders}</b></div><div><small>Jami xarid</small><b class="price">${fmt(m.spent)}</b></div></div>
  <h4 class="kt">Buyurtmalarim</h4>${m.history.length?m.history.map(h=>{const s=h.status==='ok'&&h.stage?[STG[h.stage]||'Qabul qilindi','sok']:STX[h.status]||[h.status,''];return `<div class="ho"><div class="t"><b>№${h.no} · <span class="price">${fmt(h.total)}</span> <small style="color:var(--mute);font-weight:600">· ${PAYNAME[h.pay]||'Naqd'}</small></b><span class="st ${s[1]}">${s[0]}</span></div><div class="l">${h.lines.map(l=>esc(l.txt)).join(', ')}<br>${dt(h.at)}${h.earned?` · <span class="free">+${fmt(h.earned)} keshbek</span>`:''}${h.used?` · keshbekdan ${fmt(h.used)}`:''}</div><div class="a"><button class="sm" data-repeat="${h.no}">🔁 Takrorlash</button>${h.status!=='cancel'&&!h.reviewed?`<button class="sm g" data-rev="${h.no}">⭐ Baho berish</button>`:h.reviewed?'<span class="st sok">Baholangan</span>':''}</div></div>`}).join(''):'<p class="note">Hali buyurtma yo‘q. Birinchi buyurtmadan keshbek yig‘ila boshlaydi.</p>'}
- <h4 class="kt">Kartalarim</h4>${(m.cards||[]).map(c=>`<div class="cardrow"><span class="pi"></span><div><b>•••• ${esc(String(c.number).slice(-4))}</b><small>${esc(c.expire||'')} · SMS kodsiz to‘lov</small></div><button class="sm" data-rmcard="${c.id}">O‘chirish</button></div>`).join('')}
- ${PM&&PM.cardSave?`<div class="rbtns"><button class="ghost" data-addcard>+ Karta ulash</button></div>`:`<p class="note">Kartani ulash (SMS kodsiz to‘lov) Payme shartnomasi tuzilgach yoqiladi. Hozir naqd${PM&&(PM.payme||PM.click)?', Payme yoki Click':''} bilan to‘lash mumkin.</p>`}
- <h4 class="kt">Bronlarim</h4>${BR.length?BR.map(b=>`<div class="ho"><div class="t"><b>🚪 ${b.room}-xona</b><span class="st ${b.status==='active'?'sok':'sx'}">${b.status==='active'?'Faol':'Bekor'}</span></div><div class="l">${dt(b.date+'T00:00:00')} · ${b.slot==='day'?'18:00 gacha':'18:00 dan keyin'} · ${b.guests} kishi</div></div>`).join(''):'<p class="note">Faol bron yo‘q.</p>'}
- <div class="rbtns"><button class="ghost" data-tobron>🪑 Joy band qilish</button></div>
+ ${FT.pay?`<h4 class="kt">Kartalarim</h4>${(m.cards||[]).map(c=>`<div class="cardrow"><span class="pi"></span><div><b>•••• ${esc(String(c.number).slice(-4))}</b><small>${esc(c.expire||'')} · SMS kodsiz to‘lov</small></div><button class="sm" data-rmcard="${c.id}">O‘chirish</button></div>`).join('')}
+ ${PM&&PM.cardSave?`<div class="rbtns"><button class="ghost" data-addcard>+ Karta ulash</button></div>`:`<p class="note">Kartani ulash (SMS kodsiz to‘lov) Payme shartnomasi tuzilgach yoqiladi. Hozir naqd${PM&&(PM.payme||PM.click)?', Payme yoki Click':''} bilan to‘lash mumkin.</p>`}`:''}
+ ${FT.bron?`<h4 class="kt">Bronlarim</h4>${BR.length?BR.map(b=>`<div class="ho"><div class="t"><b>🚪 ${b.room}-xona</b><span class="st ${b.status==='active'?'sok':'sx'}">${b.status==='active'?'Faol':'Bekor'}</span></div><div class="l">${dt(b.date+'T00:00:00')} · ${b.slot==='day'?'18:00 gacha':'18:00 dan keyin'} · ${b.guests} kishi</div></div>`).join(''):'<p class="note">Faol bron yo‘q.</p>'}
+ <div class="rbtns"><button class="ghost" data-tobron>🪑 Joy band qilish</button></div>`:''}
  ${m.tx.length?`<h4 class="kt">Keshbek tarixi</h4>${m.tx.map(x=>`<div class="tx"><span>${x.kind==='earn'?'Tushdi':x.kind==='spend'?'Ishlatildi':'Qaytarildi'}${x.order_no?' · №'+x.order_no:''} · ${dt(x.created_at)}</span><span class="${x.amount>0?'p':'m'}">${x.amount>0?'+':'−'}${fmt(Math.abs(x.amount))}</span></div>`).join('')}`:''}
  <div class="rbtns" style="margin-top:22px"><button class="cta" data-rev>⭐ Choyxonaga sharh qoldirish</button></div></div>`;rise(p)}
 function repeat(no){const h=ME&&ME.history.find(x=>x.no===no);if(!h)return;let n=0;h.lines.forEach(l=>{if(l.id&&BY[l.id]){cart[l.id]=W(BY[l.id])?l.v:(cart[l.id]||0)+l.v;n++}});if(!n){toast('Bu buyurtmani takrorlab bo‘lmadi');return}hap('ok');refresh();openCart()}
@@ -1052,7 +1055,7 @@ function repeat(no){const h=ME&&ME.history.find(x=>x.no===no);if(!h)return;let n
 /* ---------- pastki blok ---------- */
 function renderFoot(){const I=window.MENU.INFO||{};$('#ft').innerHTML=`<span class="script">Movarounnahr</span><div class="tag">choyxona</div>
  <p>📞 <a href="tel:${PHONE.replace(/\s/g,'')}">${PHONE}</a></p>${I.addr?`<p>📍 ${esc(I.addr)}</p>`:''}${I.hours?`<p>🕒 ${esc(I.hours)}</p>`:''}${I.insta?`<p>📷 <a href="https://instagram.com/${esc(I.insta)}">@${esc(I.insta)}</a></p>`:''}
- <div class="rbtns"><button class="ghost" data-tobron>🪑 Joy band qilish</button><button class="ghost" data-tokab>👤 Kabinet</button></div>`}
+ <div class="rbtns">${FT.bron?'<button class="ghost" data-tobron>🪑 Joy band qilish</button>':''}<button class="ghost" data-tokab>👤 Kabinet</button></div>`}
 
 /* ---------- pastki menyu holati ---------- */
 function syncNav(){const p=$('#panel'),on=p.classList.contains('on'),v=p.dataset.v;const hide=$('#sheet').classList.contains('on')||on&&['cart','co','done','admin','pay'].includes(v);$('#nav').classList.toggle('hide',hide);

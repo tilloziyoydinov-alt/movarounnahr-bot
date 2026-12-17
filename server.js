@@ -13,6 +13,8 @@ const path = require('path');
 const crypto = require('crypto');
 const MENU = require('./menu.js');
 const BRON = require('./bron.js');
+const FEAT = require('./features.js');
+const POSTER = require('./poster.js');
 const CLUB = require('./club.js');
 const PAY = require('./pay.js');
 const PANEL = require('./panel.js');
@@ -148,6 +150,7 @@ async function dispatch(no, chatId, v, willEarn, pct) {
   const paidLine = v.payMethod && v.payMethod !== 'cash' ? `💳 To'landi (${PAY_SHORT[v.payMethod]}): <b>${som(v.total)}</b>` : `💵 Kuryerga to'lanadi: <b>${som(v.total)}</b>`;
   await safe(tg('sendMessage', { chat_id: chatId, parse_mode: 'HTML', text: `✅ Buyurtmangiz <b>№${no}</b> choyxonaga yuborildi!\n\n` + v.lines.map((l) => `• ${esc(l.txt)}`).join('\n') + (v.gifts ? `\n🎁 Qalampir sho'rva — sovg'a` : '') + (v.used ? `\n💚 Keshbekdan to'landi: ${som(v.used)}` : '') + `\n\n${paidLine}` + (willEarn ? `\n💚 Yetkazilgach <b>+${som(willEarn)}</b> keshbek tushadi (${pct}%)` : '') + `\n\nChoyxona qabul qilishi bilan shu yerda xabar beramiz.` }));
   log('order', no, v.total, v.payMethod || 'cash');
+  if (POSTER.enabled()) POSTER.sendOrder(no, v).catch((e) => log('poster', e.message));
 }
 
 /* onlayn to'lov tasdiqlandi (Payme / Click / karta / sinov) */
@@ -177,7 +180,7 @@ async function newOrder(user, body) {
   if (name.length < 2 || phone.replace(/\D/g, '').length < 9 || addr.length < 4) throw new Error("Ism, telefon va manzilni to'ldiring");
   const pr = priceOrder(body.items);
   const M = PAY.methods();
-  const method = ['cash', 'payme', 'click', 'card'].includes(body.pay) ? body.pay : 'cash';
+  const method = FEAT.pay && ['cash', 'payme', 'click', 'card'].includes(body.pay) ? body.pay : 'cash';
   if (method !== 'cash' && !CLUB.enabled()) throw new Error("Onlayn to'lov vaqtincha ishlamayapti. Naqd to'lovni tanlang");
   if ((method === 'payme' && !M.payme) || (method === 'click' && !M.click) || (method === 'card' && !M.cardSave)) throw new Error("Bu to'lov usuli hozir ishlamayapti");
   let card = null;
@@ -266,7 +269,7 @@ function bronText(b) {
   return `🪑 <b>YANGI BRON №${b.id}</b>\n\n🚪 <b>${b.room}-xona</b> · ${esc(BRON.TYPES[b.type].label)}\n📅 ${dTxt(b.date)} · ${SLOT_TXT[b.slot]}\n👥 <b>${b.guests} kishi</b> · ${b.serving ? '🍽 servirovka bilan' : 'servirovkasiz'}\n${who}${b.note ? '\n💬 ' + esc(b.note) : ''}`;
 }
 const panelUrl = (kind, q = '') => `${BASE}/admin${kind === 'bron' ? '/bron' : ''}?k=${ADMIN_KEY}${q}`;
-const adminKb = () => ({ keyboard: [[{ text: '🧾 Buyurtmalar paneli', web_app: { url: panelUrl('kassa') } }, { text: '🗓 Bronlar paneli', web_app: { url: panelUrl('bron') } }]], resize_keyboard: true, is_persistent: true });
+const adminKb = () => ({ keyboard: [[{ text: '🧾 Buyurtmalar paneli', web_app: { url: panelUrl('kassa') } }, ...(FEAT.bron ? [{ text: '🗓 Bronlar paneli', web_app: { url: panelUrl('bron') } }] : [])]], resize_keyboard: true, is_persistent: true });
 async function bronCreated(b) {
   const text = bronText(b), list = [];
   for (const chat of ADMINS) {
@@ -303,29 +306,29 @@ async function onUpdate(u) {
     }
     if ((t === '/kabinet' || t.startsWith('/kabinet@')) && BASE) {
       await CLUB.touch(m.from).catch(() => null);
-      return tg('sendMessage', { chat_id: chat, parse_mode: 'HTML', text: '👤 <b>Shaxsiy kabinet</b>\nKeshbek balansi, buyurtmalar tarixi, bronlaringiz va sharhlaringiz.', reply_markup: { inline_keyboard: [[{ text: '👤 Kabinetni ochish', web_app: { url: `${BASE}/#kabinet` } }]] } });
+      return tg('sendMessage', { chat_id: chat, parse_mode: 'HTML', text: '👤 <b>Shaxsiy kabinet</b>\nKeshbek balansi, buyurtmalar tarixi' + (FEAT.bron ? ', bronlaringiz' : '') + ' va sharhlaringiz.', reply_markup: { inline_keyboard: [[{ text: '👤 Kabinetni ochish', web_app: { url: `${BASE}/#kabinet` } }]] } });
     }
     if (t === '/myid' || t.startsWith('/myid@')) return tg('sendMessage', { chat_id: chat, parse_mode: 'HTML', text: `Sizning Telegram ID: <code>${m.from.id}</code>\n${isAdmin(m.from.id) ? '✅ Siz adminsiz.' : 'Admin qilish uchun shu raqamni ADMIN_IDS ga qo\'shing.'}` });
     if ((t === '/kassa' || t.startsWith('/kassa@')) && isAdmin(m.from.id) && BASE) {
       const link = `${BASE}/admin?k=${ADMIN_KEY}`;
       return tg('sendMessage', { chat_id: chat, parse_mode: 'HTML', text: "🔔 <b>Kassa sahifasi</b>\n\nChoyxonadagi telefon yoki planshetda oching. Zakaz kelsa, <b>Qabul qilish</b> bosilmaguncha baland ovozda chalib turadi.\n\n• Brauzerda (Chrome/Safari) ochish tavsiya qilinadi\n• Ekran o'chmasin, quvvatga ulab qo'ying\n• Havolani begonalarga bermang", reply_markup: { inline_keyboard: [[{ text: '🌐 Brauzerda ochish', url: link }], [{ text: '📱 Telegram ichida ochish', web_app: { url: link } }]] } });
     }
-    if ((t === '/bron' || t.startsWith('/bron@')) && isAdmin(m.from.id) && BASE) {
+    if ((t === '/bron' || t.startsWith('/bron@')) && isAdmin(m.from.id) && BASE && FEAT.bron) {
       const link = `${BASE}/admin/bron?k=${ADMIN_KEY}`;
       return tg('sendMessage', { chat_id: chat, parse_mode: 'HTML', text: "🗓 <b>Bronlar jadvali</b>\n\n30 ta xona, kunduzi va kechqurun. Bo'sh katakni bossangiz qo'lda bron qo'shasiz, band katakni bossangiz bekor qilasiz.\n\n• Havolani begonalarga bermang", reply_markup: { inline_keyboard: [[{ text: '🌐 Brauzerda ochish', url: link }], [{ text: '📱 Telegram ichida ochish', web_app: { url: link } }]] } });
     }
     if (/^\/(kassa|bron)(@|$)/.test(t) && !isAdmin(m.from.id)) return tg('sendMessage', { chat_id: chat, parse_mode: 'HTML', text: `Bu bo'lim faqat adminlar uchun.\nSizning Telegram ID: <code>${m.from.id}</code>\nAdmin bo'lish uchun shu raqamni Render'dagi ADMIN_IDS ga qo'shish kerak.` });
     if (t.startsWith('/start') || t) {
       const cu = await CLUB.touch(m.from).catch((e) => { log('club', e.message); return null; });
-      if (isAdmin(m.from.id) && BASE) await safe(tg('sendMessage', { chat_id: chat, parse_mode: 'HTML', text: "👨‍💼 <b>Admin panellari</b> pastdagi tugmalarda doim turadi:\n🧾 <b>Buyurtmalar paneli</b> — taom zakazlari\n🗓 <b>Bronlar paneli</b> — 30 xona grafigi, qo'lda bron qo'shish", reply_markup: adminKb() }));
+      if (isAdmin(m.from.id) && BASE) await safe(tg('sendMessage', { chat_id: chat, parse_mode: 'HTML', text: "👨‍💼 <b>Admin panel</b> pastdagi tugmada doim turadi:\n🧾 <b>Buyurtmalar paneli</b> — taom zakazlari" + (FEAT.bron ? "\n🗓 <b>Bronlar paneli</b> — 30 xona grafigi, qo'lda bron qo'shish" : ''), reply_markup: adminKb() }));
       await tg('sendMessage', {
         chat_id: chat, parse_mode: 'HTML',
-        text: `Assalomu alaykum, <b>${esc(m.from.first_name || '')}</b>! 👋\n\n<b>Movarounnahr choyxonasi</b>ga xush kelibsiz.\n\nNima qilamiz?\n🍽 <b>Taom buyurtma qilish</b> — osh, qozon kabob, siltama va boshqalar uyingizga\n🪑 <b>Joy band qilish</b> — davrangiz uchun xona: kunduzi yoki 18:00 dan keyin` + (isAdmin(m.from.id) ? '\n\n<i>Siz adminsiz. Buyurtma va bronlar shu chatga keladi. Kompyuterdagi admin panel sayti: /panel</i>' : ''),
-        reply_markup: BASE ? { inline_keyboard: [[{ text: '🍽 Taom buyurtma qilish', web_app: { url: BASE } }], [{ text: '🪑 Joy band qilish', web_app: { url: BASE + '/bron' } }],
+        text: `Assalomu alaykum, <b>${esc(m.from.first_name || '')}</b>! 👋\n\n<b>Movarounnahr choyxonasi</b>ga xush kelibsiz.\n\nNima qilamiz?\n🍽 <b>Taom buyurtma qilish</b> — osh, qozon kabob, siltama va boshqalar uyingizga` + (FEAT.bron ? `\n🪑 <b>Joy band qilish</b> — davrangiz uchun xona: kunduzi yoki 18:00 dan keyin` : '') + (isAdmin(m.from.id) ? '\n\n<i>Siz adminsiz. Buyurtmalar shu chatga keladi. Kompyuterdagi admin panel sayti: /panel</i>' : ''),
+        reply_markup: BASE ? { inline_keyboard: [[{ text: '🍽 Taom buyurtma qilish', web_app: { url: BASE } }], ...(FEAT.bron ? [[{ text: '🪑 Joy band qilish', web_app: { url: BASE + '/bron' } }]] : []),
           [{ text: '👤 Shaxsiy kabinet', web_app: { url: BASE + '/#kabinet' } }],
-          ...(isAdmin(m.from.id) ? [[{ text: '🧾 Buyurtmalar paneli', web_app: { url: `${BASE}/admin?k=${ADMIN_KEY}` } }, { text: '🗓 Bronlar paneli', web_app: { url: `${BASE}/admin/bron?k=${ADMIN_KEY}` } }]] : [])] } : undefined,
+          ...(isAdmin(m.from.id) ? [[{ text: '🧾 Buyurtmalar paneli', web_app: { url: `${BASE}/admin?k=${ADMIN_KEY}` } }, ...(FEAT.bron ? [{ text: '🗓 Bronlar paneli', web_app: { url: `${BASE}/admin/bron?k=${ADMIN_KEY}` } }] : [])]] : [])] } : undefined,
       });
-      if (cu && !cu.phone) await safe(tg('sendMessage', { chat_id: chat, parse_mode: 'HTML', text: (cu.is_new ? "✅ Siz klub a'zosi sifatida ro'yxatdan o'tdingiz!\n\n" : '') + `💚 Har bir xariddan keshbek: naqd — <b>${CLUB.CB.cash}%</b>, karta bilan — <b>${CLUB.CB.card}%</b>.\n📱 Raqamingizni yuboring — buyurtmada qayta yozmaysiz:`, reply_markup: { keyboard: [[{ text: '📱 Kontaktni yuborish', request_contact: true }]], resize_keyboard: true, one_time_keyboard: true } }));
+      if (cu && !cu.phone) await safe(tg('sendMessage', { chat_id: chat, parse_mode: 'HTML', text: (cu.is_new ? "✅ Siz klub a'zosi sifatida ro'yxatdan o'tdingiz!\n\n" : '') + (FEAT.pay ? `💚 Har bir xariddan keshbek: naqd — <b>${CLUB.CB.cash}%</b>, karta bilan — <b>${CLUB.CB.card}%</b>.\n` : `💚 Har bir xariddan <b>${CLUB.CB.cash}%</b> keshbek.\n`) + `📱 Raqamingizni yuboring — buyurtmada qayta yozmaysiz:`, reply_markup: { keyboard: [[{ text: '📱 Kontaktni yuborish', request_contact: true }]], resize_keyboard: true, one_time_keyboard: true } }));
       else if (cu && cu.cashback > 0) await safe(tg('sendMessage', { chat_id: chat, parse_mode: 'HTML', text: `💚 Keshbek balansingiz: <b>${som(cu.cashback)}</b>` }));
       return;
     }
@@ -378,9 +381,9 @@ async function setup() {
   if (!BASE) { setupInfo = { webhook: "PUBLIC_URL yo'q" }; return; }
   try {
     await tg('setWebhook', { url: `${BASE}/telegram/webhook`, secret_token: SECRET, allowed_updates: ['message', 'callback_query'], drop_pending_updates: false });
-    await safe(tg('setMyCommands', { commands: [{ command: 'start', description: 'Taom buyurtma / Joy band qilish' }, { command: 'kabinet', description: 'Shaxsiy kabinet va keshbek' }, { command: 'myid', description: 'Telegram ID' }] }));
+    await safe(tg('setMyCommands', { commands: [{ command: 'start', description: FEAT.bron ? 'Taom buyurtma / Joy band qilish' : 'Taom buyurtma qilish' }, { command: 'kabinet', description: 'Shaxsiy kabinet va keshbek' }, { command: 'myid', description: 'Telegram ID' }] }));
     await safe(tg('setChatMenuButton', { menu_button: { type: 'web_app', text: 'Menyu', web_app: { url: BASE } } }));
-    for (const a of ADMINS) await safe(tg('setMyCommands', { scope: { type: 'chat', chat_id: a }, commands: [{ command: 'start', description: 'Bosh menyu' }, { command: 'kabinet', description: 'Shaxsiy kabinet' }, { command: 'panel', description: 'Admin panel sayti (login/parol)' }, { command: 'kassa', description: 'Buyurtmalar paneli' }, { command: 'bron', description: 'Bronlar paneli (grafik)' }, { command: 'myid', description: 'Telegram ID' }] }));
+    for (const a of ADMINS) await safe(tg('setMyCommands', { scope: { type: 'chat', chat_id: a }, commands: [{ command: 'start', description: 'Bosh menyu' }, { command: 'kabinet', description: 'Shaxsiy kabinet' }, { command: 'panel', description: 'Admin panel sayti (login/parol)' }, { command: 'kassa', description: 'Buyurtmalar paneli' }, ...(FEAT.bron ? [{ command: 'bron', description: 'Bronlar paneli (grafik)' }] : []), { command: 'myid', description: 'Telegram ID' }] }));
     const me = await tg('getMe');
     setupInfo = { webhook: 'ok', bot: '@' + me.username };
     log('setup ok', setupInfo.bot);
@@ -438,8 +441,8 @@ async function clubApi(req, res, url) {
     if (!user || !user.id) return send(res, 401, { ok: false, error: 'Botni qayta oching' });
     if (!CLUB.enabled()) return send(res, 503, { ok: false, error: 'Kabinet vaqtincha ishlamayapti' });
     if (p === '/api/club/me') {
-      const [me, br] = await Promise.all([CLUB.profile(user), BRON.enabled() ? BRON.mine(user.id).catch(() => []) : []]);
-      return send(res, 200, { ok: true, me, bron: br, pay: PAY.methods() });
+      const [me, br] = await Promise.all([CLUB.profile(user), FEAT.bron && BRON.enabled() ? BRON.mine(user.id).catch(() => []) : []]);
+      return send(res, 200, { ok: true, me, bron: br, pay: FEAT.pay ? PAY.methods() : { off: true }, features: FEAT.pub() });
     }
     if (p === '/api/club/order') { // to'lov holatini tekshirish
       const r = await CLUB.getOrder(b.no);
@@ -493,7 +496,7 @@ function panelOrderOut(r) {
   const f = r.form || {};
   return { no: r.no, status: r.status, stage: r.stage, pay: r.pay_method, payStatus: r.pay_status, total: r.total, sub: r.sub, fee: r.fee, used: r.cb_used, earned: r.cb_earned,
     lines: (r.lines || []).map((l) => { const x = BY[l.id]; return { txt: l.txt, sum: l.sum, id: l.id || '', v: l.v || 0, n: x ? x.n : '', c: x ? x.c : '', kg: !!(x && x.kg) }; }), gifts: r.gifts, name: f.name || '', phone: f.phone || r.c_phone || '', addr: f.addr || '', time: f.time || '', note: f.note || '', user: f.user || '',
-    at: r.created_at, paidAt: r.paid_at, by: r.accepted_by, acceptedAt: r.accepted_at, stageAt: r.stage_at };
+    at: r.created_at, paidAt: r.paid_at, by: r.accepted_by, acceptedAt: r.accepted_at, stageAt: r.stage_at, poster: r.poster_id ? { id: +r.poster_id, st: r.poster_status || '' } : null, posterErr: r.poster_error || '' };
 }
 async function panelApi(req, res, url) {
   const p = url.pathname;
@@ -512,7 +515,7 @@ async function panelApi(req, res, url) {
     if (!me) return send(res, 401, { ok: false, error: 'Kirish kerak' });
     const owner = me.role === 'owner';
     if (req.method === 'GET') {
-      if (p === '/api/panel/me') return send(res, 200, { ok: true, cats: MENU.CATS.map((c) => [c[0], c[1]]), me: PANEL.pub(me), bronKey: ADMIN_KEY, pay: PAY.methods(), phone: MENU.PHONE, bot: setupInfo.bot || '' });
+      if (p === '/api/panel/me') return send(res, 200, { ok: true, cats: MENU.CATS.map((c) => [c[0], c[1]]), me: PANEL.pub(me), bronKey: ADMIN_KEY, pay: FEAT.pay ? PAY.methods() : { off: true }, features: FEAT.pub(), poster: POSTER.status(), phone: MENU.PHONE, bot: setupInfo.bot || '' });
       if (p === '/api/panel/orders') {
         const [list, stats] = await Promise.all([CLUB.panelOrders(+url.searchParams.get('hours') || 24), CLUB.panelStats()]);
         return send(res, 200, { ok: true, now: Date.now(), orders: list.map(panelOrderOut), stats });
@@ -520,6 +523,10 @@ async function panelApi(req, res, url) {
       if (p === '/api/panel/customers') return send(res, 200, { ok: true, list: await CLUB.customers(url.searchParams.get('q')) });
       if (p === '/api/panel/reviews') return send(res, 200, { ok: true, ...(await CLUB.reviews(100, true)) });
       if (p === '/api/panel/staff') return send(res, 200, { ok: true, list: await PANEL.list() });
+      if (p === '/api/panel/poster') {
+        if (!POSTER.enabled()) return send(res, 200, { ok: true, status: POSTER.status(), items: [], products: [] });
+        try { return send(res, 200, { ok: true, status: POSTER.status(), ...(await POSTER.mapping()) }); } catch (e) { return send(res, 200, { ok: true, status: { ...POSTER.status(), lastError: e.message }, items: [], products: [] }); }
+      }
       if (p === '/api/panel/bron') { try { return send(res, 200, { ok: true, types: BRON.TYPES, ...(await BRON.schedule(url.searchParams.get('date') || BRON.today())) }); } catch (e) { if (e instanceof BRON.BronError) return send(res, e.status, { ok: false, error: e.message }); throw e; } }
       if (p === '/api/panel/bron/month') { try { return send(res, 200, { ok: true, ...(await BRON.month(url.searchParams.get('ym') || BRON.today().slice(0, 7))) }); } catch (e) { if (e instanceof BRON.BronError) return send(res, e.status, { ok: false, error: e.message }); throw e; } }
       return send(res, 404, { ok: false });
@@ -550,7 +557,21 @@ async function panelApi(req, res, url) {
       res.setHeader('Set-Cookie', PANEL.cookieHeader(PANEL.sign(s), PANEL.DAYS * 86400));
       return send(res, 200, { ok: true, me: PANEL.pub(s) });
     }
+    if (p === '/api/panel/poster/retry') {
+      if (!POSTER.enabled()) return send(res, 400, { ok: false, error: "Poster ulanmagan" });
+      const r = await CLUB.getOrder(+b.no).catch(() => null); if (!r) return send(res, 404, { ok: false, error: 'Zakaz topilmadi' });
+      const id = await POSTER.retry(r.no, orderView(r));
+      return id ? send(res, 200, { ok: true, id }) : send(res, 400, { ok: false, error: POSTER.status().lastError || "Posterga yuborib bo'lmadi" });
+    }
     if (!owner) return send(res, 403, { ok: false, error: 'Faqat rahbar uchun' });
+    if (p === '/api/panel/poster/map') {
+      if (!POSTER.enabled()) return send(res, 400, { ok: false, error: "Poster ulanmagan" });
+      try { return send(res, 200, { ok: true, status: POSTER.status(), ...(await POSTER.saveMapping(b.list)) }); } catch (e) { return send(res, 400, { ok: false, error: e.message }); }
+    }
+    if (p === '/api/panel/poster/refresh') {
+      if (!POSTER.enabled()) return send(res, 400, { ok: false, error: "Poster ulanmagan" });
+      try { await POSTER.products(true); return send(res, 200, { ok: true, status: POSTER.status(), ...(await POSTER.mapping()) }); } catch (e) { return send(res, 400, { ok: false, error: e.message }); }
+    }
     if (p === '/api/panel/staff/add') { try { return send(res, 200, { ok: true, staff: await PANEL.add(b) }); } catch (e) { return send(res, 400, { ok: false, error: e.message }); } }
     if (p === '/api/panel/staff/remove') { await PANEL.remove(b.id); return send(res, 200, { ok: true }); }
     if (p === '/api/panel/staff/reset') { try { await PANEL.setPassword(Math.round(+b.id), b.password); return send(res, 200, { ok: true }); } catch (e) { return send(res, 400, { ok: false, error: e.message }); } }
@@ -564,6 +585,12 @@ const server = http.createServer(async (req, res) => {
     if (url.pathname === '/health') {
       if (TOKEN && setupInfo.webhook !== 'ok') await setup();
       return send(res, 200, { ok: true, token: !!TOKEN, admins: ADMINS.length, managers: MANAGERS.length, url: BASE || null, pending: [...orders.values()].filter((o) => o.status === 'new').length, ...setupInfo, bron: await BRON.ping(), club: CLUB.enabled() ? 'ok' : "o'chiq", panel: PANEL.enabled() ? 'ok' : "o'chiq", pay: PAY.methods(), customers: await CLUB.customersCount().catch(() => 0) });
+    }
+    if (!FEAT.bron && (url.pathname.startsWith('/api/bron') || url.pathname.startsWith('/api/admin/bron') || url.pathname.startsWith('/api/panel/bron'))) return send(res, 404, { ok: false, error: "Joy band qilish hozircha o'chirilgan" });
+    if (!FEAT.pay && (url.pathname.startsWith('/api/pay/') || url.pathname.startsWith('/api/club/card/') || url.pathname === '/api/club/demopay')) return send(res, 404, { ok: false, error: "Onlayn to'lov hozircha o'chirilgan" });
+    if (req.method === 'POST' && url.pathname === '/api/poster/webhook') {
+      let ok = false; try { ok = await POSTER.webhook(JSON.parse(await readBody(req, 16384)), posterHooks); } catch (e) { log('poster hook', e.message); }
+      return send(res, ok ? 200 : 403, ok ? { status: 'accept' } : { ok: false });
     }
     if (url.pathname.startsWith('/api/club/')) return clubApi(req, res, url);
     if (url.pathname.startsWith('/api/panel/')) return panelApi(req, res, url);
@@ -589,6 +616,7 @@ const server = http.createServer(async (req, res) => {
       return res.end(`<!DOCTYPE html><html lang="uz"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Movarounnahr</title><body style="margin:0;min-height:100vh;display:grid;place-items:center;background:#132A1F;color:#EEF6F0;font:17px/1.5 system-ui,sans-serif;text-align:center;padding:24px"><div><div style="font-size:64px">${ok ? '✅' : '⏳'}</div><h1 style="font-size:26px;margin:8px 0">${ok ? "To'lov qabul qilindi" : "To'lov tekshirilmoqda"}</h1><p style="color:#A9C2B2">${ok ? `Buyurtma №${r.no} choyxonaga yuborildi.` : "Bir necha soniyada botga xabar keladi."}<br>Telegram'ga qayting.</p>${setupInfo.bot ? `<a href="https://t.me/${setupInfo.bot.slice(1)}" style="display:inline-block;margin-top:14px;padding:14px 22px;border-radius:999px;background:#A8E0B4;color:#0F2A1C;font-weight:800;text-decoration:none">Botga qaytish</a>` : ''}</div></body></html>`);
     }
     if (url.pathname.startsWith('/api/bron') || url.pathname.startsWith('/api/admin/bron')) return bronApi(req, res, url);
+    if (!FEAT.bron && (url.pathname === '/bron' || url.pathname === '/admin/bron')) { res.writeHead(302, { Location: '/' }); return res.end(); }
     if ((url.pathname === '/bron' || url.pathname === '/admin/bron') && (req.method === 'GET' || req.method === 'HEAD')) {
       const f = url.pathname === '/bron' ? 'bron.html' : 'bron-admin.html';
       res.writeHead(200, { 'Content-Type': TYPES['.html'], 'Cache-Control': 'no-cache', 'X-Content-Type-Options': 'nosniff', ...(f !== 'bron.html' ? { 'X-Robots-Tag': 'noindex', 'Referrer-Policy': 'no-referrer' } : {}) });
@@ -640,6 +668,11 @@ const server = http.createServer(async (req, res) => {
   } catch (e) { log('http', e.message); if (!res.headersSent) send(res, 500, { ok: false, error: 'Server xatosi' }); }
 });
 
+/* Poster kassasida qabul/rad qilinsa — bot va panelda ham shunday bo'ladi */
+const posterHooks = {
+  accepted: async (no) => { const r = await decide(no, 0, true, 'Poster (kassa)'); log('poster qabul', no, r && r.ok !== false ? 'ok' : (r && r.msg)); },
+  cancelled: async (no) => { const r = await decide(no, 0, false, 'Poster (kassa)'); log('poster rad', no, r && r.ok !== false ? 'ok' : (r && r.msg)); },
+};
 function initClub(n) { // kabinet/keshbek jadvallari
   CLUB.init(BRON.db()).then(async () => {
     log('club db: ok');
@@ -647,6 +680,8 @@ function initClub(n) { // kabinet/keshbek jadvallari
     if (await PANEL.applyEnvOwner(env('PANEL_LOGIN'), env('PANEL_PASSWORD'))) log('panel: rahbar login/paroli Environment dan qo\'yildi');
     log('pay:', JSON.stringify(PAY.methods()), 'panel: ok');
     await restorePending().catch((e) => log('restore', e.message));
+    if (await POSTER.init(BRON.db(), MENU).catch((e) => { log('poster init', e.message); return false; })) { POSTER.startPolling(posterHooks); log('poster: yoqilgan, spot', POSTER.status().spot); }
+    log('funksiyalar:', JSON.stringify(FEAT.pub()), 'poster:', POSTER.status().on ? 'token bor' : "token yo'q");
     setInterval(() => CLUB.expireUnpaid(30).then((list) => list.forEach((r) => safe(tg('sendMessage', { chat_id: r.telegram_id, text: `⌛ Buyurtma №${r.no} 30 daqiqada to'lanmadi va bekor qilindi.${r.cb_used ? `\n💚 ${som(r.cb_used)} keshbek qaytarildi.` : ''}` })))).catch((e) => log('expire', e.message)), 60e3);
   }).catch((e) => { log('club db xato:', e.message); if (n < 20) setTimeout(() => initClub(n + 1), Math.min(60, 5 * n) * 1000); });
 }

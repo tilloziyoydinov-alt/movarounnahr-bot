@@ -15,6 +15,31 @@ Bot `/start` da ikkita tugma beradi: **🍽 Taom buyurtma qilish** va **🪑 Joy
 - `server.js` — bot, buyurtma qabul qilish, adminga eslatmalar
 - `*.webp` — taom rasmlari
 
+## Funksiyalarni yoqish / o'chirish (features.js)
+Hozir **to'lov tizimi va joy band qilish o'chiq** — bot faqat taom buyurtma qiladi, to'lov naqd.
+Kod o'chirilmagan; kerak bo'lganda Render → Environment'ga qo'shing va saqlang:
+
+| O'zgaruvchi | Qiymat | Nima yoqiladi |
+|---|---|---|
+| `FEATURE_PAY` | `1` | Payme, Click, karta ulash (Mini App to'lov tanlovi, kabinetdagi kartalar, panelda «Onlayn to'langan») |
+| `FEATURE_BRON` | `1` | Joy band qilish (botdagi tugma, /bron sahifasi, kabinetdagi bronlar, paneldagi grafik) |
+
+## Poster integratsiyasi (poster.js)
+Token qo'yilmaguncha hech narsa qilmaydi. Qo'yilganda:
+1. Har bir onlayn zakaz Posterga **онлайн-заказ** bo'lib tushadi (mijoz ismi, telefon, manzil, taomlar, izoh).
+2. Kassir Posterda qabul qilsa — botda mijozga «qabul qilindi» boradi, admin paneldagi signal to'xtaydi. Rad etsa — bekor bo'ladi.
+3. Admin panel → **Poster** bo'limida har bir taom Posterdagi tovarga moslanadi (nomi bo'yicha avtomatik taklif bor).
+   Moslanmagan taom Posterga izoh sifatida boradi; zakaz yo'qolmaydi, panelda «Qayta yuborish» tugmasi bor.
+
+| O'zgaruvchi | Misol | Izoh |
+|---|---|---|
+| `POSTER_TOKEN` | `123456:abc...` | Poster API tokeni — yoqish uchun shu yetarli |
+| `POSTER_SPOT_ID` | `1` | Zavedeniye raqami (bitta bo'lsa 1) |
+| `POSTER_SEND_PRICE` | `1` | 1 — botdagi narx chekka yoziladi; 0 — Posterdagi narx |
+| `POSTER_APP_SECRET` | | Ixtiyoriy: dasturchi ilovasi bo'lsa webhook `/api/poster/webhook` (aks holda har 20 soniyada tekshiriladi) |
+
+Bron yoqilganda xonalar Posterda stol sifatida bo'lishi kerak (Poster bron qilishni Pro tarifda, ilovalarda qo'llaydi).
+
 ## Render Environment
 | Nomi | Nima |
 |---|---|
