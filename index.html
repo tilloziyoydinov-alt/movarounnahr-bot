@@ -8,6 +8,7 @@
 <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@600;700;800&family=Barlow+Condensed:wght@300;600;800&family=Playfair+Display:ital,wght@0,700;0,800;1,700&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <script src="https://telegram.org/js/telegram-web-app.js"></script>
 <script src="menu.js"></script>
+<script src="i18n.js"></script>
 <style>
 /* VOICE: issiq, ishtahani ochadigan choyxona — qisqa, samimiy, o'zbekcha
    IDEA: choyxonaning qora-yog'och posterlari, oltin sarlavhalar (mijozning Instagram uslubi)
@@ -29,6 +30,10 @@ h1,h2,h3,.disp{font-family:'Plus Jakarta Sans',sans-serif;margin:0;line-height:1
 .top b{display:block;font-family:'Plus Jakarta Sans';font-weight:800;font-size:17px;letter-spacing:.02em}
 .top small{color:var(--mute);font-size:13px;display:flex;align-items:center;gap:6px}
 .dot{width:8px;height:8px;border-radius:50%;background:var(--green);box-shadow:0 0 0 4px #4cc27e33}
+.langbtn{margin-left:auto;height:44px;padding:0 6px;border-radius:14px;background:var(--card2);font-weight:800;font-size:12px;display:flex;align-items:center;gap:2px;flex:none}
+.langbtn span{padding:6px 7px;border-radius:10px;opacity:.45}
+.langbtn span.on{opacity:1;background:var(--gold);color:#fff}
+.langbtn+.callbtn{margin-left:0}
 .callbtn{margin-left:auto;height:44px;padding:0 14px;border-radius:14px;background:var(--card2);font-weight:700;font-size:14px}
 /* hero */
 .hero{position:relative;margin:4px 12px 0;border-radius:26px;overflow:hidden;min-height:300px;background:radial-gradient(120% 90% at 85% 40%,#3a2a17 0,#18130f 55%,#100d0b 100%);isolation:isolate}
@@ -422,7 +427,7 @@ body{background:#E9E6E0}
 .top b{font-family:var(--cond);font-weight:800;letter-spacing:.08em;font-size:19px}
 .top small{color:var(--mute)}
 .logo{border:2px solid #fff;box-shadow:0 6px 16px rgba(0,0,0,.12)}
-.callbtn,.back{background:#fff;color:var(--ink);border:0;box-shadow:var(--sh);backdrop-filter:none}
+.callbtn,.back,.langbtn{background:#fff;color:var(--ink);border:0;box-shadow:var(--sh);backdrop-filter:none}
 /* --- vitrina --- */
 .vitrina{position:relative;padding:6px 16px 8px;text-align:center}
 .sh-top{display:flex;align-items:center;justify-content:space-between;gap:10px;min-height:34px}
@@ -599,6 +604,7 @@ label{color:#6B6966}
   <header class="top">
     <img class="logo" src="store.webp" alt="Movarounnahr choyxona">
     <div><b>MOVAROUNNAHR</b><small><span class="dot"></span>Ochiq · yetkazish 30–45 daq</small></div>
+    <button class="langbtn" data-lang data-notr aria-label="Til / Язык"><span>UZ</span><span>RU</span></button>
     <button class="callbtn" id="call">Qo'ng'iroq</button>
   </header>
 
@@ -940,6 +946,7 @@ function showReorder(){let l=null;try{l=JSON.parse(localStorage.getItem('mvr_las
 
 /* ---------- events ---------- */
 document.addEventListener('click',e=>{const el=e.target.closest('button,[data-open],[data-cat]');if(!el)return;const d=el.dataset;
+ if(d.lang!==undefined){switchLang();return}
  if(d.shgo){goShow(+d.shgo);return}
  if(d.si!==undefined&&el.classList.contains('tb')){SI=+d.si;placeShow(0);infoShow();hap('light');return}
  if(d.shw){shW=+d.shw;document.querySelectorAll('#shW button').forEach(b=>b.classList.toggle('on',+b.dataset.shw===shW));shPrice();hap('light');return}
@@ -1006,6 +1013,8 @@ function openCat(c){const k=CATS.find(x=>x[0]===c);if(!k)return;const p=$('#pane
 
 /* ---------- klub: kabinet, keshbek, sharhlar ---------- */
 let ME=null,BR=[],REV=null,meP=null;
+const LANG=window.I18N?I18N.lang:'uz';
+function switchLang(){const to=LANG==='ru'?'uz':'ru';hap('light');try{sessionStorage.setItem('mvr_cart',JSON.stringify(cart))}catch(e){}const go=()=>window.I18N&&I18N.go(to);if(LIVE){api('/api/club/lang',{lang:to}).catch(()=>{}).then(go);setTimeout(go,1500)}else go()}
 const api=(path,b)=>fetch(path,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({initData:tg.initData,...(b||{})})}).then(async r=>{const j=await r.json().catch(()=>({}));if(!r.ok||!j.ok)throw new Error(j.error||'Internet sekin, qayta urining');return j});
 function loadMe(){if(!LIVE)return Promise.resolve(null);meP=api('/api/club/me').then(j=>{ME=j.me;BR=j.bron||[];PM=j.pay||null;FT=Object.assign({pay:false,bron:false},j.features||{});if(!FT.pay)F.pay='cash';renderFoot();if(F.pay==='card'&&!(ME.cards||[]).some(c=>c.id===F.cardId))F.pay='cash';if(ME&&ME.phone&&!F.phone)F.phone=ME.phone;return ME}).catch(()=>null);return meP}
 const stars=n=>'★'.repeat(n)+'<span style="opacity:.25">'+'★'.repeat(5-n)+'</span>';
@@ -1017,13 +1026,13 @@ function renderRevs(){const r=REV,el=$('#s-rate');const rt=$('#rate');
  if(r&&r.count){rt.hidden=false;rt.innerHTML=`<span class="stars">★</span><b>${r.avg.toFixed(1)}</b> · ${r.count} ta sharh`}else rt.hidden=true;
  const head=`<h2 data-k="Mehmonlar fikri">Sharhlar</h2>`;
  $('#s-rev').innerHTML=r&&r.count?`${head}<div class="revtop"><b>${r.avg.toFixed(1)}</b><div><span class="stars">${stars(Math.round(r.avg))}</span><small>${r.count} ta baho</small></div></div>
-  <div class="revs">${r.list.slice(0,10).map(x=>`<div class="rv"><div class="rvh"><span class="av">${esc(ini(x.name))}</span><div><b>${esc(x.name||'Mehmon')}</b><small><span class="stars">${stars(x.rating)}</span> · ${dt(x.created_at)}</small></div></div>${x.text?`<p>${esc(x.text)}</p>`:''}</div>`).join('')}</div>
+  <div class="revs">${r.list.slice(0,10).map(x=>`<div class="rv"><div class="rvh"><span class="av">${esc(ini(x.name))}</span><div><b>${esc(x.name||'Mehmon')}</b><small><span class="stars">${stars(x.rating)}</span> · ${dt(x.created_at)}</small></div></div>${x.text?`<p data-notr>${esc(x.text)}</p>`:''}</div>`).join('')}</div>
   <div class="rbtns"><button class="ghost" data-allrev>Barcha sharhlar</button><button class="cta" data-rev>Sharh qoldirish</button></div>`
   :`${head}<p class="sub">Hali sharh yo'q — birinchi bo'lib fikringizni yozing.</p><div class="rbtns"><button class="cta" data-rev>Sharh qoldirish</button></div>`;
  rise($('#s-rev'))}
 function openRevs(){const p=$('#panel'),r=REV||{list:[],count:0,avg:0};p.dataset.v='rev';
  p.innerHTML=`<div class="phead"><button class="back" data-back aria-label="Orqaga">←</button><h3>Sharhlar</h3></div><div class="pbody">${r.count?`<div class="revtop"><b>${r.avg.toFixed(1)}</b><div><span class="stars">${stars(Math.round(r.avg))}</span><small>${r.count} ta baho</small></div></div>`:''}
- ${r.list.map(x=>`<div class="ho"><div class="rvh"><span class="av">${esc(ini(x.name))}</span><div><b>${esc(x.name||'Mehmon')}</b><small><span class="stars">${stars(x.rating)}</span> · ${dt(x.created_at)}</small></div></div>${x.text?`<p style="margin:8px 0 0;color:#DCEBE0">${esc(x.text)}</p>`:''}</div>`).join('')||'<p class="note">Hali sharh yo\'q.</p>'}
+ ${r.list.map(x=>`<div class="ho"><div class="rvh"><span class="av">${esc(ini(x.name))}</span><div><b>${esc(x.name||'Mehmon')}</b><small><span class="stars">${stars(x.rating)}</span> · ${dt(x.created_at)}</small></div></div>${x.text?`<p data-notr style="margin:8px 0 0;color:#DCEBE0">${esc(x.text)}</p>`:''}</div>`).join('')||'<p class="note">Hali sharh yo\'q.</p>'}
  <div class="rbtns"><button class="cta" data-rev>Sharh qoldirish</button></div></div>`;p.scrollTop=0;open('#panel');rise(p)}
 const RL=['','Yoqmadi','Yaxshi emas','O‘rtacha','Yaxshi','Zo‘r!'];let rStar=0,rOrder=0;
 function openReview(no){if(!LIVE){toast('Sharhni Telegram botda qoldiring');return}rStar=0;rOrder=no||0;const s=$('#sheet');s.dataset.id='';
@@ -1083,6 +1092,8 @@ function rise(root){if(!root)return;let i=0;root.querySelectorAll('.card,.hit,.z
 }
 
 /* chip scrollspy */
+document.querySelectorAll('.langbtn span').forEach((b,i)=>b.classList.toggle('on',(i?'ru':'uz')===LANG));
+try{const c=JSON.parse(sessionStorage.getItem('mvr_cart')||'null');sessionStorage.removeItem('mvr_cart');if(c)for(const k in c)if(BY[k]&&c[k]>0)cart[k]=c[k]}catch(e){}
 renderMenu();renderBar();showReorder();
 if(LIVE){document.querySelector('.foot').hidden=true;try{const u=tg.initDataUnsafe.user;if(u&&!F.name)F.name=[u.first_name,u.last_name].filter(Boolean).join(' ')}catch(e){}try{const sv=JSON.parse(localStorage.getItem('mvr_form')||'null');if(sv){F.phone=sv.phone||'';F.addr=sv.addr||''}}catch(e){}}
 const spy=new IntersectionObserver(es=>{es.forEach(en=>{if(en.isIntersecting){document.querySelectorAll('.chip').forEach(c=>c.classList.toggle('on',c.dataset.go===en.target.id));const on=document.querySelector('.chip.on'),bx=$('#chips');if(on)bx.scrollTo({left:on.offsetLeft-bx.clientWidth/2+on.offsetWidth/2,behavior:'smooth'})}})},{rootMargin:'-45% 0px -50% 0px'});

@@ -42,6 +42,11 @@ const SLOT_TXT = { day: "Kunduzi · 18:00 gacha", evening: '18:00 dan keyin' };
 const WD = ['Yak', 'Du', 'Se', 'Chor', 'Pay', 'Ju', 'Sha'];
 const MON = ['yan', 'fev', 'mar', 'apr', 'may', 'iyun', 'iyul', 'avg', 'sen', 'okt', 'noy', 'dek'];
 const dTxt = (d) => { const x = new Date(d + 'T00:00:00Z'); return `${x.getUTCDate()}-${MON[x.getUTCMonth()]}, ${WD[x.getUTCDay()]}`; };
+const somRu = (n) => String(Math.round(n)).replace(/\B(?=(\d{3})+(?!\d))/g, ' ') + ' сум';
+const smL = (l, n) => (l === 'ru' ? somRu(n) : som(n));
+const I18 = require('./i18n.js'); // mijoz tili: uz / ru (taom nomlari tarjimasi)
+async function langOf(id) { if (!id) return 'uz'; const l = await CLUB.getLang(id).catch(() => null); return l === 'ru' ? 'ru' : 'uz'; }
+const app = (l, hash = '') => `${BASE}/?lang=${l === 'ru' ? 'ru' : 'uz'}${hash}`;
 const hhmm = () => new Date(Date.now() + 5 * 3600e3).toISOString().slice(11, 16); // UZ/KZ vaqti (UTC+5)
 
 async function tg(method, body) {
@@ -98,9 +103,11 @@ const lastOrderAt = new Map();
 let orderSeq = 1000 + (Math.floor(Date.now() / 60000) % 8000); // baza yo'q bo'lganda
 const kbNew = (o) => ({ inline_keyboard: [[{ text: '✅ Qabul qilish', callback_data: `a:${o.no}:${o.chatId}` }], [{ text: '❌ Bekor qilish', callback_data: `x:${o.no}:${o.chatId}` }]] });
 const kbStatus = (no, chatId) => ({ inline_keyboard: [[{ text: '👨‍🍳 Tayyorlanmoqda', callback_data: `s:${no}:${chatId}:c` }, { text: "🚗 Yo'lda", callback_data: `s:${no}:${chatId}:r` }], [{ text: '📦 Yetkazildi', callback_data: `s:${no}:${chatId}:d` }]] });
+const ST_RU = { c: ['👨‍🍳 Готовится', 'Наши повара готовят ваш заказ 🔥'], r: ['🚗 В пути', 'Курьер выехал и скоро будет у вас!'], d: ['📦 Доставлен', 'Приятного аппетита! Спасибо, что выбрали Movarounnahr 🙏'] };
 const ST = { c: ["👨‍🍳 Tayyorlanmoqda", 'Oshpazlarimiz buyurtmangizni tayyorlayapti 🔥'], r: ["🚗 Yo'lda", "Kuryer yo'lga chiqdi, tez orada yetib boradi!"], d: ['📦 Yetkazildi', "Yoqimli ishtaha! Movarounnahr'ni tanlaganingiz uchun rahmat 🙏"] };
 const PAY_TXT = { cash: '💵 Naqd (kuryerga)', payme: '💳 Payme — TO\'LANGAN', click: '💳 Click — TO\'LANGAN', card: '💳 Ulangan karta — TO\'LANGAN' };
 const PAY_SHORT = { cash: 'Naqd', payme: 'Payme', click: 'Click', card: 'Karta' };
+const PAY_SHORT_RU = { cash: 'Наличные', payme: 'Payme', click: 'Click', card: 'Карта' };
 
 async function remind(o) {
   if (o.status !== 'new') return stopRemind(o);
@@ -147,8 +154,14 @@ async function dispatch(no, chatId, v, willEarn, pct) {
     if (m) o.adminMsgs.push({ chat, id: m.message_id });
   }
   o.timer = setInterval(() => remind(o).catch((e) => log('remind', e.message)), REMIND_MS);
+  const lg = await langOf(chatId);
+  if (lg === 'ru') {
+    const paidRu = v.payMethod && v.payMethod !== 'cash' ? `💳 Оплачено (${PAY_SHORT_RU[v.payMethod] || PAY_SHORT[v.payMethod]}): <b>${somRu(v.total)}</b>` : `💵 Оплата курьеру: <b>${somRu(v.total)}</b>`;
+    await safe(tg('sendMessage', { chat_id: chatId, parse_mode: 'HTML', text: `✅ Ваш заказ <b>№${no}</b> отправлен в чайхану!\n\n` + v.lines.map((l) => `• ${esc(I18.tr(l.txt))}`).join('\n') + (v.gifts ? `\n🎁 Шурпа с перцем — в подарок` : '') + (v.used ? `\n💚 Оплачено кэшбэком: ${somRu(v.used)}` : '') + `\n\n${paidRu}` + (willEarn ? `\n💚 После доставки начислим <b>+${somRu(willEarn)}</b> кэшбэка (${pct}%)` : '') + `\n\nКак только чайхана примет заказ, мы сообщим здесь.` }));
+  } else {
   const paidLine = v.payMethod && v.payMethod !== 'cash' ? `💳 To'landi (${PAY_SHORT[v.payMethod]}): <b>${som(v.total)}</b>` : `💵 Kuryerga to'lanadi: <b>${som(v.total)}</b>`;
   await safe(tg('sendMessage', { chat_id: chatId, parse_mode: 'HTML', text: `✅ Buyurtmangiz <b>№${no}</b> choyxonaga yuborildi!\n\n` + v.lines.map((l) => `• ${esc(l.txt)}`).join('\n') + (v.gifts ? `\n🎁 Qalampir sho'rva — sovg'a` : '') + (v.used ? `\n💚 Keshbekdan to'landi: ${som(v.used)}` : '') + `\n\n${paidLine}` + (willEarn ? `\n💚 Yetkazilgach <b>+${som(willEarn)}</b> keshbek tushadi (${pct}%)` : '') + `\n\nChoyxona qabul qilishi bilan shu yerda xabar beramiz.` }));
+  }
   log('order', no, v.total, v.payMethod || 'cash');
   if (POSTER.enabled()) POSTER.sendOrder(no, v).catch((e) => log('poster', e.message));
 }
@@ -165,6 +178,7 @@ async function onPaid(no, provider) {
 }
 async function onCancelUnpaid(no) {
   const r = await CLUB.dropUnpaid(no);
+  if (r && (await langOf(r.telegram_id)) === 'ru') return safe(tg('sendMessage', { chat_id: r.telegram_id, text: `❌ Оплата заказа №${no} не прошла, заказ отменён.${r.cb_used ? `\n💚 ${somRu(r.cb_used)} кэшбэка возвращено.` : ''}\nПопробуйте ещё раз или выберите оплату наличными.` }));
   if (r) safe(tg('sendMessage', { chat_id: r.telegram_id, text: `❌ Buyurtma №${no} uchun to'lov o'tmadi, buyurtma bekor qilindi.${r.cb_used ? `\n💚 ${som(r.cb_used)} keshbek qaytarildi.` : ''}\nQayta urinib ko'ring yoki naqd to'lovni tanlang.` }));
 }
 async function onRefund(no) { // Payme to'langan pulni qaytardi
@@ -229,7 +243,8 @@ async function decide(no, chatId, ok, whoName, src) {
   for (const am of msgs) safe(tg('editMessageText', { chat_id: am.chat, message_id: am.id, text: baseText + mark, parse_mode: 'HTML', reply_markup: ok ? kbStatus(no, chatId) : undefined }));
   if (src && !msgs.some((x) => x.id === src.id && x.chat === src.chat)) safe(tg('deleteMessage', { chat_id: src.chat, message_id: src.id }));
   const paidOnline = o && o.view && o.view.payMethod && o.view.payMethod !== 'cash';
-  await safe(tg('sendMessage', { chat_id: chatId, text: ok ? `✅ Choyxona buyurtmangizni (№${no}) qabul qildi! Tez orada tayyor bo'ladi.` : `❌ Kechirasiz, buyurtma №${no} bekor qilindi.${back ? `\n💚 ${som(back)} keshbek hisobingizga qaytarildi.` : ''}${paidOnline ? "\n💳 To'langan pul choyxona tomonidan qaytariladi." : ''}\nSavollar uchun: ${MENU.PHONE}` }));
+  if ((await langOf(chatId)) === 'ru') await safe(tg('sendMessage', { chat_id: chatId, text: ok ? `✅ Чайхана приняла ваш заказ (№${no})! Скоро всё будет готово.` : `❌ Извините, заказ №${no} отменён.${back ? `\n💚 ${somRu(back)} кэшбэка возвращено на ваш счёт.` : ''}${paidOnline ? '\n💳 Чайхана вернёт оплаченные деньги.' : ''}\nПо вопросам: ${MENU.PHONE}` }));
+  else await safe(tg('sendMessage', { chat_id: chatId, text: ok ? `✅ Choyxona buyurtmangizni (№${no}) qabul qildi! Tez orada tayyor bo'ladi.` : `❌ Kechirasiz, buyurtma №${no} bekor qilindi.${back ? `\n💚 ${som(back)} keshbek hisobingizga qaytarildi.` : ''}${paidOnline ? "\n💳 To'langan pul choyxona tomonidan qaytariladi." : ''}\nSavollar uchun: ${MENU.PHONE}` }));
   if (!ok && paidOnline) for (const chat of ADMINS) safe(tg('sendMessage', { chat_id: chat, text: `⚠️ №${no} onlayn to'langan edi (${o.view.pay}). Pulni mijozga Payme/Click kabinetidan qaytaring.` }));
   return { ok: true, msg: ok ? 'Qabul qilindi ✅' : 'Bekor qilindi' };
 }
@@ -237,12 +252,14 @@ async function setStage(no, chatId, st, src) {
   const o = orders.get(no);
   if (o) o.stage = st;
   if (CLUB.enabled()) { const r = await CLUB.getOrder(no).catch(() => null); if (r) { chatId = r.telegram_id; if (r.stage === st) return; } }
-  await safe(tg('sendMessage', { chat_id: chatId, text: `${ST[st][0]} — №${no}\n${ST[st][1]}` }));
+  const lg = await langOf(chatId), S = lg === 'ru' ? ST_RU : ST;
+  await safe(tg('sendMessage', { chat_id: chatId, text: `${S[st][0]} — №${no}\n${S[st][1]}` }));
   if (st !== 'd') CLUB.setStage(no, st).catch((e) => log('club', e.message));
   if (st === 'd') {
     const c = await CLUB.delivered(no).catch((e) => { log('club', e.message); return null; });
-    if (c && c.earn) await safe(tg('sendMessage', { chat_id: c.telegramId, parse_mode: 'HTML', text: `💚 <b>+${som(c.earn)} keshbek</b> hisobingizga tushdi (${c.pct}%).\nBalans: <b>${som(c.balance)}</b> — keyingi buyurtmalarda ${CLUB.CB.maxUse}% gacha ishlatishingiz mumkin.` }));
-    if (BASE) await safe(tg('sendMessage', { chat_id: chatId, text: `Taom yoqdimi? Bir daqiqada baho qoldiring — bu choyxonaga juda yordam beradi 🙏`, reply_markup: { inline_keyboard: [[{ text: '⭐️ Baho qoldirish', web_app: { url: `${BASE}/#review-${no}` } }]] } }));
+    if (c && c.earn && (await langOf(c.telegramId)) === 'ru') await safe(tg('sendMessage', { chat_id: c.telegramId, parse_mode: 'HTML', text: `💚 <b>+${somRu(c.earn)} кэшбэка</b> начислено на ваш счёт (${c.pct}%).\nБаланс: <b>${somRu(c.balance)}</b> — в следующих заказах им можно оплатить до ${CLUB.CB.maxUse}% суммы.` }));
+    else if (c && c.earn) await safe(tg('sendMessage', { chat_id: c.telegramId, parse_mode: 'HTML', text: `💚 <b>+${som(c.earn)} keshbek</b> hisobingizga tushdi (${c.pct}%).\nBalans: <b>${som(c.balance)}</b> — keyingi buyurtmalarda ${CLUB.CB.maxUse}% gacha ishlatishingiz mumkin.` }));
+    if (BASE) await safe(tg('sendMessage', { chat_id: chatId, text: lg === 'ru' ? 'Понравилась еда? Оставьте оценку за минуту — это очень поможет чайхане 🙏' : `Taom yoqdimi? Bir daqiqada baho qoldiring — bu choyxonaga juda yordam beradi 🙏`, reply_markup: { inline_keyboard: [[{ text: lg === 'ru' ? '⭐️ Оставить оценку' : '⭐️ Baho qoldirish', web_app: { url: app(lg, `#review-${no}`) } }]] } }));
     const done = { inline_keyboard: [[{ text: `📦 Yetkazildi · ${hhmm()}`, callback_data: 'n' }]] };
     const msgs = o ? o.adminMsgs : src ? [src] : [];
     for (const am of msgs) safe(tg('editMessageReplyMarkup', { chat_id: am.chat, message_id: am.id, reply_markup: done }));
@@ -291,23 +308,54 @@ function bronCancelled(b, by) {
 
 /* ---------- bot yangilanishlari ---------- */
 const isAdmin = (id) => ADMINS.includes(String(id));
+const LANG_CMD = /^\/(lang|til|language|язык)(@\S+)?$/i;
+const langPicker = (chat) => tg('sendMessage', { chat_id: chat, text: '🌐 Tilni tanlang\nВыберите язык', reply_markup: { inline_keyboard: [[{ text: "🇺🇿 O'zbekcha", callback_data: 'lang:uz' }, { text: '🇷🇺 Русский', callback_data: 'lang:ru' }]] } });
+const menuBtn = (chat, l) => (BASE ? safe(tg('setChatMenuButton', { chat_id: chat, menu_button: { type: 'web_app', text: l === 'ru' ? 'Меню' : 'Menyu', web_app: { url: app(l) } } })) : null);
+async function sendWelcome(chat, from, l, wasNew) {
+  const cu = await CLUB.touch(from).catch((e) => { log('club', e.message); return null; });
+  const ru = l === 'ru', adm = isAdmin(from.id);
+  if (adm && BASE) await safe(tg('sendMessage', { chat_id: chat, parse_mode: 'HTML', text: "👨‍💼 <b>Admin panel</b> pastdagi tugmada doim turadi:\n🧾 <b>Buyurtmalar paneli</b> — taom zakazlari" + (FEAT.bron ? "\n🗓 <b>Bronlar paneli</b> — 30 xona grafigi, qo'lda bron qo'shish" : ''), reply_markup: adminKb() }));
+  const name = esc(from.first_name || '');
+  const text = ru
+    ? `Здравствуйте, <b>${name}</b>! 👋\n\nДобро пожаловать в <b>чайхану Movarounnahr</b>.\n\nЧто сделаем?\n🍽 <b>Заказать еду</b> — плов, казан-кабоб, силтама и другое с доставкой домой` + (FEAT.bron ? `\n🪑 <b>Забронировать место</b> — комната для вашей компании: днём или после 18:00` : '')
+    : `Assalomu alaykum, <b>${name}</b>! 👋\n\n<b>Movarounnahr choyxonasi</b>ga xush kelibsiz.\n\nNima qilamiz?\n🍽 <b>Taom buyurtma qilish</b> — osh, qozon kabob, siltama va boshqalar uyingizga` + (FEAT.bron ? `\n🪑 <b>Joy band qilish</b> — davrangiz uchun xona: kunduzi yoki 18:00 dan keyin` : '');
+  await tg('sendMessage', {
+    chat_id: chat, parse_mode: 'HTML',
+    text: text + (adm ? '\n\n<i>Siz adminsiz. Buyurtmalar shu chatga keladi. Kompyuterdagi admin panel sayti: /panel</i>' : ''),
+    reply_markup: BASE ? { inline_keyboard: [[{ text: ru ? '🍽 Заказать еду' : '🍽 Taom buyurtma qilish', web_app: { url: app(l) } }], ...(FEAT.bron ? [[{ text: ru ? '🪑 Забронировать место' : '🪑 Joy band qilish', web_app: { url: BASE + '/bron' } }]] : []),
+      [{ text: ru ? '👤 Личный кабинет' : '👤 Shaxsiy kabinet', web_app: { url: app(l, '#kabinet') } }],
+      [{ text: ru ? "🌐 O'zbek tili" : '🌐 Русский язык', callback_data: ru ? 'lang:uz' : 'lang:ru' }],
+      ...(adm ? [[{ text: '🧾 Buyurtmalar paneli', web_app: { url: `${BASE}/admin?k=${ADMIN_KEY}` } }, ...(FEAT.bron ? [{ text: '🗓 Bronlar paneli', web_app: { url: `${BASE}/admin/bron?k=${ADMIN_KEY}` } }] : [])]] : [])] } : undefined,
+  });
+  const isNew = (cu && cu.is_new) || wasNew;
+  if (cu && !cu.phone) {
+    const t = ru
+      ? (isNew ? '✅ Вы зарегистрированы как участник клуба!\n\n' : '') + (FEAT.pay ? `💚 Кэшбэк с каждой покупки: наличными — <b>${CLUB.CB.cash}%</b>, картой — <b>${CLUB.CB.card}%</b>.\n` : `💚 <b>${CLUB.CB.cash}%</b> кэшбэка с каждой покупки.\n`) + '📱 Отправьте свой номер — при заказе не придётся вводить его заново:'
+      : (isNew ? "✅ Siz klub a'zosi sifatida ro'yxatdan o'tdingiz!\n\n" : '') + (FEAT.pay ? `💚 Har bir xariddan keshbek: naqd — <b>${CLUB.CB.cash}%</b>, karta bilan — <b>${CLUB.CB.card}%</b>.\n` : `💚 Har bir xariddan <b>${CLUB.CB.cash}%</b> keshbek.\n`) + `📱 Raqamingizni yuboring — buyurtmada qayta yozmaysiz:`;
+    await safe(tg('sendMessage', { chat_id: chat, parse_mode: 'HTML', text: t, reply_markup: { keyboard: [[{ text: ru ? '📱 Отправить контакт' : '📱 Kontaktni yuborish', request_contact: true }]], resize_keyboard: true, one_time_keyboard: true } }));
+  } else if (cu && cu.cashback > 0) await safe(tg('sendMessage', { chat_id: chat, parse_mode: 'HTML', text: ru ? `💚 Ваш баланс кэшбэка: <b>${somRu(cu.cashback)}</b>` : `💚 Keshbek balansingiz: <b>${som(cu.cashback)}</b>` }));
+}
 async function onUpdate(u) {
   if (u.message) {
     const m = u.message, chat = m.chat.id, t = (m.text || '').trim();
     if (m.chat.type !== 'private') return;
+    const lg = await langOf(m.from.id), ru = lg === 'ru';
     if (m.contact) {
-      if (String(m.contact.user_id || '') !== String(m.from.id)) return tg('sendMessage', { chat_id: chat, text: "Iltimos, o'zingizning kontaktingizni pastdagi tugma orqali yuboring." });
+      if (String(m.contact.user_id || '') !== String(m.from.id)) return tg('sendMessage', { chat_id: chat, text: ru ? 'Пожалуйста, отправьте свой контакт кнопкой ниже.' : "Iltimos, o'zingizning kontaktingizni pastdagi tugma orqali yuboring." });
       await CLUB.touch(m.from, m.contact.phone_number).catch((e) => log('club', e.message));
-      return tg('sendMessage', { chat_id: chat, parse_mode: 'HTML', text: `✅ Rahmat! Raqamingiz saqlandi: <b>${esc(m.contact.phone_number)}</b>\nEndi buyurtma berishda telefonni qayta yozmaysiz. Shaxsiy kabinet: /kabinet`, reply_markup: isAdmin(m.from.id) && BASE ? adminKb() : { remove_keyboard: true } });
+      return tg('sendMessage', { chat_id: chat, parse_mode: 'HTML', text: ru ? `✅ Спасибо! Номер сохранён: <b>${esc(m.contact.phone_number)}</b>\nТеперь при заказе не нужно вводить телефон. Личный кабинет: /kabinet` : `✅ Rahmat! Raqamingiz saqlandi: <b>${esc(m.contact.phone_number)}</b>\nEndi buyurtma berishda telefonni qayta yozmaysiz. Shaxsiy kabinet: /kabinet`, reply_markup: isAdmin(m.from.id) && BASE ? adminKb() : { remove_keyboard: true } });
     }
+    if (LANG_CMD.test(t)) return langPicker(chat);
     if ((t === '/panel' || t.startsWith('/panel@')) && isAdmin(m.from.id)) {
       if (!PANEL.enabled() || !BASE) return tg('sendMessage', { chat_id: chat, text: "Admin panel uchun baza (DATABASE_URL) kerak." });
       return tg('sendMessage', { chat_id: chat, parse_mode: 'HTML', text: `🖥 <b>Admin panel</b> — choyxonadagi kompyuterda doim ochiq turadigan sayt:\n${BASE}/panel\n\nLogin va parolni panelning «Xodimlar» bo'limida o'zgartirish mumkin.`, reply_markup: { inline_keyboard: [[{ text: '🌐 Panelni ochish', url: `${BASE}/panel` }], [{ text: '🆘 Parol esdan chiqdi — yangisini berish', callback_data: 'pw' }]] } });
     }
     if ((t === '/kabinet' || t.startsWith('/kabinet@')) && BASE) {
       await CLUB.touch(m.from).catch(() => null);
-      return tg('sendMessage', { chat_id: chat, parse_mode: 'HTML', text: '👤 <b>Shaxsiy kabinet</b>\nKeshbek balansi, buyurtmalar tarixi' + (FEAT.bron ? ', bronlaringiz' : '') + ' va sharhlaringiz.', reply_markup: { inline_keyboard: [[{ text: '👤 Kabinetni ochish', web_app: { url: `${BASE}/#kabinet` } }]] } });
+      if (ru) return tg('sendMessage', { chat_id: chat, parse_mode: 'HTML', text: '👤 <b>Личный кабинет</b>\nБаланс кэшбэка, история заказов' + (FEAT.bron ? ', ваши брони' : '') + ' и ваши отзывы.', reply_markup: { inline_keyboard: [[{ text: '👤 Открыть кабинет', web_app: { url: app(lg, '#kabinet') } }]] } });
+      return tg('sendMessage', { chat_id: chat, parse_mode: 'HTML', text: '👤 <b>Shaxsiy kabinet</b>\nKeshbek balansi, buyurtmalar tarixi' + (FEAT.bron ? ', bronlaringiz' : '') + ' va sharhlaringiz.', reply_markup: { inline_keyboard: [[{ text: '👤 Kabinetni ochish', web_app: { url: app(lg, '#kabinet') } }]] } });
     }
+    if ((t === '/myid' || t.startsWith('/myid@')) && ru) return tg('sendMessage', { chat_id: chat, parse_mode: 'HTML', text: `Ваш Telegram ID: <code>${m.from.id}</code>\n${isAdmin(m.from.id) ? '✅ Вы администратор.' : 'Чтобы стать администратором, этот номер нужно добавить в ADMIN_IDS.'}` });
     if (t === '/myid' || t.startsWith('/myid@')) return tg('sendMessage', { chat_id: chat, parse_mode: 'HTML', text: `Sizning Telegram ID: <code>${m.from.id}</code>\n${isAdmin(m.from.id) ? '✅ Siz adminsiz.' : 'Admin qilish uchun shu raqamni ADMIN_IDS ga qo\'shing.'}` });
     if ((t === '/kassa' || t.startsWith('/kassa@')) && isAdmin(m.from.id) && BASE) {
       const link = `${BASE}/admin?k=${ADMIN_KEY}`;
@@ -317,24 +365,24 @@ async function onUpdate(u) {
       const link = `${BASE}/admin/bron?k=${ADMIN_KEY}`;
       return tg('sendMessage', { chat_id: chat, parse_mode: 'HTML', text: "🗓 <b>Bronlar jadvali</b>\n\n30 ta xona, kunduzi va kechqurun. Bo'sh katakni bossangiz qo'lda bron qo'shasiz, band katakni bossangiz bekor qilasiz.\n\n• Havolani begonalarga bermang", reply_markup: { inline_keyboard: [[{ text: '🌐 Brauzerda ochish', url: link }], [{ text: '📱 Telegram ichida ochish', web_app: { url: link } }]] } });
     }
+    if (/^\/(kassa|bron)(@|$)/.test(t) && !isAdmin(m.from.id) && ru) return tg('sendMessage', { chat_id: chat, parse_mode: 'HTML', text: `Этот раздел только для администраторов.\nВаш Telegram ID: <code>${m.from.id}</code>\nЧтобы стать администратором, этот номер нужно добавить в ADMIN_IDS на Render.` });
     if (/^\/(kassa|bron)(@|$)/.test(t) && !isAdmin(m.from.id)) return tg('sendMessage', { chat_id: chat, parse_mode: 'HTML', text: `Bu bo'lim faqat adminlar uchun.\nSizning Telegram ID: <code>${m.from.id}</code>\nAdmin bo'lish uchun shu raqamni Render'dagi ADMIN_IDS ga qo'shish kerak.` });
     if (t.startsWith('/start') || t) {
-      const cu = await CLUB.touch(m.from).catch((e) => { log('club', e.message); return null; });
-      if (isAdmin(m.from.id) && BASE) await safe(tg('sendMessage', { chat_id: chat, parse_mode: 'HTML', text: "👨‍💼 <b>Admin panel</b> pastdagi tugmada doim turadi:\n🧾 <b>Buyurtmalar paneli</b> — taom zakazlari" + (FEAT.bron ? "\n🗓 <b>Bronlar paneli</b> — 30 xona grafigi, qo'lda bron qo'shish" : ''), reply_markup: adminKb() }));
-      await tg('sendMessage', {
-        chat_id: chat, parse_mode: 'HTML',
-        text: `Assalomu alaykum, <b>${esc(m.from.first_name || '')}</b>! 👋\n\n<b>Movarounnahr choyxonasi</b>ga xush kelibsiz.\n\nNima qilamiz?\n🍽 <b>Taom buyurtma qilish</b> — osh, qozon kabob, siltama va boshqalar uyingizga` + (FEAT.bron ? `\n🪑 <b>Joy band qilish</b> — davrangiz uchun xona: kunduzi yoki 18:00 dan keyin` : '') + (isAdmin(m.from.id) ? '\n\n<i>Siz adminsiz. Buyurtmalar shu chatga keladi. Kompyuterdagi admin panel sayti: /panel</i>' : ''),
-        reply_markup: BASE ? { inline_keyboard: [[{ text: '🍽 Taom buyurtma qilish', web_app: { url: BASE } }], ...(FEAT.bron ? [[{ text: '🪑 Joy band qilish', web_app: { url: BASE + '/bron' } }]] : []),
-          [{ text: '👤 Shaxsiy kabinet', web_app: { url: BASE + '/#kabinet' } }],
-          ...(isAdmin(m.from.id) ? [[{ text: '🧾 Buyurtmalar paneli', web_app: { url: `${BASE}/admin?k=${ADMIN_KEY}` } }, ...(FEAT.bron ? [{ text: '🗓 Bronlar paneli', web_app: { url: `${BASE}/admin/bron?k=${ADMIN_KEY}` } }] : [])]] : [])] } : undefined,
-      });
-      if (cu && !cu.phone) await safe(tg('sendMessage', { chat_id: chat, parse_mode: 'HTML', text: (cu.is_new ? "✅ Siz klub a'zosi sifatida ro'yxatdan o'tdingiz!\n\n" : '') + (FEAT.pay ? `💚 Har bir xariddan keshbek: naqd — <b>${CLUB.CB.cash}%</b>, karta bilan — <b>${CLUB.CB.card}%</b>.\n` : `💚 Har bir xariddan <b>${CLUB.CB.cash}%</b> keshbek.\n`) + `📱 Raqamingizni yuboring — buyurtmada qayta yozmaysiz:`, reply_markup: { keyboard: [[{ text: '📱 Kontaktni yuborish', request_contact: true }]], resize_keyboard: true, one_time_keyboard: true } }));
-      else if (cu && cu.cashback > 0) await safe(tg('sendMessage', { chat_id: chat, parse_mode: 'HTML', text: `💚 Keshbek balansingiz: <b>${som(cu.cashback)}</b>` }));
-      return;
+      const saved = await CLUB.getLang(m.from.id).catch(() => null);
+      if (!saved && t.startsWith('/start')) return langPicker(chat); // birinchi marta: avval til tanlanadi
+      return sendWelcome(chat, m.from, lg);
     }
   }
   if (u.callback_query) {
     const q = u.callback_query, [k, noS, chatS, st] = String(q.data || '').split(':'), no = +noS, chatId = +chatS;
+    if (k === 'lang' && (noS === 'uz' || noS === 'ru')) { // har kim: tilni tanlash
+      const l = noS, ru = l === 'ru', chat = q.message ? q.message.chat.id : q.from.id;
+      const r = await CLUB.setLang(q.from, l).catch((e) => { log('club', e.message); return null; });
+      safe(tg('answerCallbackQuery', { callback_query_id: q.id, text: ru ? 'Русский язык' : "O'zbek tili" }));
+      if (q.message && /Tilni tanlang/.test(q.message.text || '')) safe(tg('editMessageText', { chat_id: chat, message_id: q.message.message_id, text: ru ? '✅ Выбран русский язык' : "✅ O'zbek tili tanlandi" }));
+      menuBtn(chat, l);
+      return sendWelcome(chat, q.from, l, !!(r && r.is_new));
+    }
     if (!isAdmin(q.from.id)) return tg('answerCallbackQuery', { callback_query_id: q.id, text: "Ruxsat yo'q", show_alert: true });
     if (k === 'pw') {
       const o = await PANEL.ensureOwner(true);
@@ -368,7 +416,7 @@ async function onUpdate(u) {
 
 /* ---------- HTTP server ---------- */
 const TYPES = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.webp': 'image/webp', '.svg': 'image/svg+xml' };
-const PUBLIC = new Set(['index.html', 'menu.js', 'bron.html', 'emblem.svg', ...fs.readdirSync(__dirname).filter((f) => f.endsWith('.webp'))]);
+const PUBLIC = new Set(['index.html', 'menu.js', 'i18n.js', 'bron.html', 'emblem.svg', ...fs.readdirSync(__dirname).filter((f) => f.endsWith('.webp'))]);
 let setupInfo = { webhook: 'tekshirilmagan' };
 
 function send(res, code, obj) { res.writeHead(code, { 'Content-Type': 'application/json; charset=utf-8' }); res.end(JSON.stringify(obj)); }
@@ -381,9 +429,10 @@ async function setup() {
   if (!BASE) { setupInfo = { webhook: "PUBLIC_URL yo'q" }; return; }
   try {
     await tg('setWebhook', { url: `${BASE}/telegram/webhook`, secret_token: SECRET, allowed_updates: ['message', 'callback_query'], drop_pending_updates: false });
-    await safe(tg('setMyCommands', { commands: [{ command: 'start', description: FEAT.bron ? 'Taom buyurtma / Joy band qilish' : 'Taom buyurtma qilish' }, { command: 'kabinet', description: 'Shaxsiy kabinet va keshbek' }, { command: 'myid', description: 'Telegram ID' }] }));
+    await safe(tg('setMyCommands', { commands: [{ command: 'start', description: FEAT.bron ? 'Taom buyurtma / Joy band qilish' : 'Taom buyurtma qilish' }, { command: 'kabinet', description: 'Shaxsiy kabinet va keshbek' }, { command: 'lang', description: 'Til / Язык' }, { command: 'myid', description: 'Telegram ID' }] }));
+    await safe(tg('setMyCommands', { language_code: 'ru', commands: [{ command: 'start', description: FEAT.bron ? 'Заказ еды / Бронь места' : 'Заказать еду' }, { command: 'kabinet', description: 'Личный кабинет и кэшбэк' }, { command: 'lang', description: 'Язык / Til' }, { command: 'myid', description: 'Telegram ID' }] }));
     await safe(tg('setChatMenuButton', { menu_button: { type: 'web_app', text: 'Menyu', web_app: { url: BASE } } }));
-    for (const a of ADMINS) await safe(tg('setMyCommands', { scope: { type: 'chat', chat_id: a }, commands: [{ command: 'start', description: 'Bosh menyu' }, { command: 'kabinet', description: 'Shaxsiy kabinet' }, { command: 'panel', description: 'Admin panel sayti (login/parol)' }, { command: 'kassa', description: 'Buyurtmalar paneli' }, ...(FEAT.bron ? [{ command: 'bron', description: 'Bronlar paneli (grafik)' }] : []), { command: 'myid', description: 'Telegram ID' }] }));
+    for (const a of ADMINS) await safe(tg('setMyCommands', { scope: { type: 'chat', chat_id: a }, commands: [{ command: 'start', description: 'Bosh menyu' }, { command: 'kabinet', description: 'Shaxsiy kabinet' }, { command: 'lang', description: 'Til / Язык' }, { command: 'panel', description: 'Admin panel sayti (login/parol)' }, { command: 'kassa', description: 'Buyurtmalar paneli' }, ...(FEAT.bron ? [{ command: 'bron', description: 'Bronlar paneli (grafik)' }] : []), { command: 'myid', description: 'Telegram ID' }] }));
     const me = await tg('getMe');
     setupInfo = { webhook: 'ok', bot: '@' + me.username };
     log('setup ok', setupInfo.bot);
@@ -439,6 +488,12 @@ async function clubApi(req, res, url) {
     let b; try { b = JSON.parse(await readBody(req, 8192)); } catch { return send(res, 400, { ok: false, error: "Noto'g'ri so'rov" }); }
     const user = checkInitData(b.initData);
     if (!user || !user.id) return send(res, 401, { ok: false, error: 'Botni qayta oching' });
+    if (p === '/api/club/lang') { // Mini App ichida til almashtirildi
+      const l = b.lang === 'ru' ? 'ru' : 'uz';
+      await CLUB.setLang(user, l).catch((e) => log('club', e.message));
+      menuBtn(user.id, l);
+      return send(res, 200, { ok: true, lang: l });
+    }
     if (!CLUB.enabled()) return send(res, 503, { ok: false, error: 'Kabinet vaqtincha ishlamayapti' });
     if (p === '/api/club/me') {
       const [me, br] = await Promise.all([CLUB.profile(user), FEAT.bron && BRON.enabled() ? BRON.mine(user.id).catch(() => []) : []]);
@@ -682,7 +737,7 @@ function initClub(n) { // kabinet/keshbek jadvallari
     await restorePending().catch((e) => log('restore', e.message));
     if (await POSTER.init(BRON.db(), MENU).catch((e) => { log('poster init', e.message); return false; })) { POSTER.startPolling(posterHooks); log('poster: yoqilgan, spot', POSTER.status().spot); }
     log('funksiyalar:', JSON.stringify(FEAT.pub()), 'poster:', POSTER.status().on ? 'token bor' : "token yo'q");
-    setInterval(() => CLUB.expireUnpaid(30).then((list) => list.forEach((r) => safe(tg('sendMessage', { chat_id: r.telegram_id, text: `⌛ Buyurtma №${r.no} 30 daqiqada to'lanmadi va bekor qilindi.${r.cb_used ? `\n💚 ${som(r.cb_used)} keshbek qaytarildi.` : ''}` })))).catch((e) => log('expire', e.message)), 60e3);
+    setInterval(() => CLUB.expireUnpaid(30).then((list) => list.forEach(async (r) => safe(tg('sendMessage', { chat_id: r.telegram_id, text: (await langOf(r.telegram_id)) === 'ru' ? `⌛ Заказ №${r.no} не был оплачен за 30 минут и отменён.${r.cb_used ? `\n💚 ${somRu(r.cb_used)} кэшбэка возвращено.` : ''}` : `⌛ Buyurtma №${r.no} 30 daqiqada to'lanmadi va bekor qilindi.${r.cb_used ? `\n💚 ${som(r.cb_used)} keshbek qaytarildi.` : ''}` })))).catch((e) => log('expire', e.message)), 60e3);
   }).catch((e) => { log('club db xato:', e.message); if (n < 20) setTimeout(() => initClub(n + 1), Math.min(60, 5 * n) * 1000); });
 }
 (function initDb(n) { // baza uyg'onguncha qayta urinadi

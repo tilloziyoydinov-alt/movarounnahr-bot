@@ -38,6 +38,7 @@ async function init(p) {
       stage       TEXT,
       created_at  TIMESTAMPTZ NOT NULL DEFAULT now()
     );
+    ALTER TABLE customers ADD COLUMN IF NOT EXISTS lang TEXT;
     ALTER TABLE orders ADD COLUMN IF NOT EXISTS pay_method  TEXT NOT NULL DEFAULT 'cash';
     ALTER TABLE orders ADD COLUMN IF NOT EXISTS pay_status  TEXT NOT NULL DEFAULT 'none';
     ALTER TABLE orders ADD COLUMN IF NOT EXISTS paid_at     TIMESTAMPTZ;
@@ -80,6 +81,29 @@ async function touch(user, phone) {
      RETURNING *, (xmax = 0) AS is_new`,
     [user.id, clean(user.first_name, 60), clean(user.last_name, 60), clean(user.username, 40), clean(phone, 30)]);
   return r.rows[0];
+}
+
+/* mijoz tili (uz / ru): bazada saqlanadi, xotirada tez kesh */
+const LANGS = new Map();
+async function getLang(id) {
+  const k = String(id);
+  if (LANGS.has(k)) return LANGS.get(k);
+  if (!pool) return null;
+  const r = await pool.query('SELECT lang FROM customers WHERE telegram_id = $1', [id]).catch(() => null);
+  const l = r && r.rows[0] ? r.rows[0].lang || null : null;
+  if (r) LANGS.set(k, l);
+  return l;
+}
+async function setLang(user, lang) {
+  if (lang !== 'ru' && lang !== 'uz') return false;
+  LANGS.set(String(user.id), lang);
+  if (!pool) return { is_new: false };
+  const r = await pool.query(
+    `INSERT INTO customers (telegram_id, first_name, last_name, username, lang) VALUES ($1,$2,$3,$4,$5)
+     ON CONFLICT (telegram_id) DO UPDATE SET lang = EXCLUDED.lang, last_seen = now()
+     RETURNING (xmax = 0) AS is_new`,
+    [user.id, clean(user.first_name, 60), clean(user.last_name, 60), clean(user.username, 40), lang]);
+  return r.rows[0] || { is_new: false };
 }
 
 async function profile(user) {
@@ -284,5 +308,5 @@ async function customers(q, limit = 100) {
 }
 async function customersCount() { if (!pool) return 0; return (await pool.query('SELECT count(*)::int n FROM customers')).rows[0].n; }
 
-module.exports = { init, enabled, db, touch, profile, createOrder, getOrder, markPaid, dropUnpaid, expireUnpaid, accept, setStage, cancelled, delivered,
+module.exports = { init, enabled, db, touch, profile, getLang, setLang, createOrder, getOrder, markPaid, dropUnpaid, expireUnpaid, accept, setStage, cancelled, delivered,
   saveCard, getCard, removeCard, addReview, reviews, hideReview, panelOrders, panelStats, customers, customersCount, ClubError, CB, ONLINE, pctFor };
